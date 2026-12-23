@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.domeni.kapita.jpa.autoconfigure.KapitaEclipseLinkJpaAutoConfigurationIT" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-21T12:37:32.360Z" hostname="domeni-ngameni-Latitude-5510" time="21.254">
+  <properties/>
+  <testcase name="allDeleteVariantsRemainSoftDelete()" classname="com.domeni.kapita.jpa.autoconfigure.KapitaEclipseLinkJpaAutoConfigurationIT" time="3.045"/>
+  <testcase name="deleteByIdPerformsSoftDeleteAndAdditionalCriteriaFiltersResult()" classname="com.domeni.kapita.jpa.autoconfigure.KapitaEclipseLinkJpaAutoConfigurationIT" time="0.047"/>
+  <testcase name="wiresInfrastructureAndUsesSoftDeleteRepositoryBaseClass()" classname="com.domeni.kapita.jpa.autoconfigure.KapitaEclipseLinkJpaAutoConfigurationIT" time="0.022"/>
+  <testcase name="scansEntitiesDeclaredThroughEntityScanPackages()" classname="com.domeni.kapita.jpa.autoconfigure.KapitaEclipseLinkJpaAutoConfigurationIT" time="0.039"/>
+  <system-out><![CDATA[
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-12-21T13:37:37.303+01:00  INFO 45627 --- [    Test worker] .KapitaEclipseLinkJpaAutoConfigurationIT : Starting KapitaEclipseLinkJpaAutoConfigurationIT using Java 25 with PID 45627 (started by domeni-ngameni in /home/domeni-ngameni/domeni/maCite/cm.macite.invoicing/platform-libs/kapita-jpa-eclipselink-autoconfigure)
+2026-12-21T13:37:37.328+01:00  INFO 45627 --- [    Test worker] .KapitaEclipseLinkJpaAutoConfigurationIT : No active profile set, falling back to 1 default profile: "default"
+2026-12-21T13:37:40.499+01:00  INFO 45627 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-21T13:37:41.316+01:00  INFO 45627 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 731 ms. Found 2 JPA repository interfaces.
+2026-12-21T13:37:46.383+01:00  INFO 45627 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-21T13:37:46.663+01:00  INFO 45627 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-21T13:37:47.851+01:00  INFO 45627 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:kapita-jpa-autoconfigure-it user=SA
+2026-12-21T13:37:47.861+01:00  INFO 45627 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-21T13:37:49.178+01:00  INFO 45627 --- [    Test worker] o.s.d.j.r.query.QueryEnhancerFactories   : EclipseLink is in classpath; If applicable, EQL parser will be used.
+2026-12-21T13:37:50.390+01:00  INFO 45627 --- [    Test worker] .KapitaEclipseLinkJpaAutoConfigurationIT : Started KapitaEclipseLinkJpaAutoConfigurationIT in 15.149 seconds (process running for 26.065)
+]]></system-out>
+  <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/home/domeni-ngameni/.gradle/caches/modules-2/files-2.1/net.bytebuddy/byte-buddy-agent/1.18.10/9426d28828bdcdf42666bb7a68c468279ea78f59/byte-buddy-agent-1.18.10.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+</testsuite>

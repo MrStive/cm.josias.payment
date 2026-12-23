@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.domeni.kapita.kafka.inbound.persistence.JdbcInboundEventInboxTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-22T11:06:55.347Z" hostname="domeni-ngameni-Latitude-5510" time="0.271">
+  <properties/>
+  <testcase name="constructorRejectsNonPositiveMaxAttempts()" classname="com.domeni.kapita.kafka.inbound.persistence.JdbcInboundEventInboxTest" time="0.205"/>
+  <testcase name="markProcessedUpdatesOnlyProcessingEvent()" classname="com.domeni.kapita.kafka.inbound.persistence.JdbcInboundEventInboxTest" time="0.025"/>
+  <testcase name="recordFailureReturnsRetryableWhenBelowMaxAttempts()" classname="com.domeni.kapita.kafka.inbound.persistence.JdbcInboundEventInboxTest" time="0.008"/>
+  <testcase name="recordFailureReturnsQuarantinedWhenMaxAttemptsReached()" classname="com.domeni.kapita.kafka.inbound.persistence.JdbcInboundEventInboxTest" time="0.003"/>
+  <testcase name="quarantineInsertsQuarantinedRow()" classname="com.domeni.kapita.kafka.inbound.persistence.JdbcInboundEventInboxTest" time="0.004"/>
+  <testcase name="markProcessingIfNewClaimsFailedEvent()" classname="com.domeni.kapita.kafka.inbound.persistence.JdbcInboundEventInboxTest" time="0.005"/>
+  <testcase name="recordFailureTruncatesLongError()" classname="com.domeni.kapita.kafka.inbound.persistence.JdbcInboundEventInboxTest" time="0.005"/>
+  <testcase name="markProcessingIfNewReturnsTrueWhenInsertSucceeds()" classname="com.domeni.kapita.kafka.inbound.persistence.JdbcInboundEventInboxTest" time="0.004"/>
+  <testcase name="markProcessingIfNewReturnsFalseForProcessedOrQuarantinedEvent()" classname="com.domeni.kapita.kafka.inbound.persistence.JdbcInboundEventInboxTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

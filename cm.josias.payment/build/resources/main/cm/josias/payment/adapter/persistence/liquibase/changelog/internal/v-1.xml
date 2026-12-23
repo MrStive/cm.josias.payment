@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.2.xsd">
+    <changeSet id="PAYMENT-1:1" author="domeni.ngameni">
+        <createTable tableName="t_inbox_event">
+            <column name="c_id" type="varchar(255)">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_inbox_event"/>
+            </column>
+            <column name="c_type" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_status" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_payload_hash" type="varchar(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_attempts" type="int" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_last_error" type="varchar(2000)"/>
+            <column name="c_created_at" type="timestamp with time zone" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_processed_at" type="timestamp with time zone"/>
+        </createTable>
+        <sql>
+            CREATE INDEX idx_inbox_event_failed ON t_inbox_event (c_attempts) WHERE c_status = 'FAILED'
+        </sql>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.domeni.kapita.security.jwt.autoconfigure.KapitaJwtSecurityAutoConfigurationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-21T12:37:00.220Z" hostname="domeni-ngameni-Latitude-5510" time="0.45">
+  <properties/>
+  <testcase name="createsJwtDecoderWhenConfigurationIsPresent()" classname="com.domeni.kapita.security.jwt.autoconfigure.KapitaJwtSecurityAutoConfigurationTest" time="0.163"/>
+  <testcase name="createsJwtDecoderWhenJwkSetConfigurationIsPresent()" classname="com.domeni.kapita.security.jwt.autoconfigure.KapitaJwtSecurityAutoConfigurationTest" time="0.202"/>
+  <testcase name="doesNotCreateJwtDecoderWhenRequiredPropertiesAreMissing()" classname="com.domeni.kapita.security.jwt.autoconfigure.KapitaJwtSecurityAutoConfigurationTest" time="0.056"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

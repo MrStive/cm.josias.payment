@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="cm.josias.payment.application.usecase.CreateDemoUseCaseTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-23T12:15:22.171Z" hostname="domeni-ngameni-Latitude-5510" time="0.431">
+  <properties/>
+  <testcase name="executeAllowsNullDescription()" classname="cm.josias.payment.application.usecase.CreateDemoUseCaseTest" time="0.024"/>
+  <testcase name="executePersistsDemoWithGeneratedReferenceAndPublishesCreatedEvent()" classname="cm.josias.payment.application.usecase.CreateDemoUseCaseTest" time="0.02"/>
+  <testcase name="executeRejectsNullCommand()" classname="cm.josias.payment.application.usecase.CreateDemoUseCaseTest" time="0.015"/>
+  <testcase name="executeRejectsDuplicateNameWithoutSideEffects()" classname="cm.josias.payment.application.usecase.CreateDemoUseCaseTest" time="0.012"/>
+  <testcase name="executeRejectsBlankNameBeforeTouchingTheRepository()" classname="cm.josias.payment.application.usecase.CreateDemoUseCaseTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

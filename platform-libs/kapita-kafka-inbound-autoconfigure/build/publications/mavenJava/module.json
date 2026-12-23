@@ -1,0 +1,148 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.domeni.kapita",
+    "module": "kapita-kafka-inbound-autoconfigure",
+    "version": "0.2.0-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.5.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-dependencies",
+          "version": {
+            "requires": "4.1.0"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        },
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-autoconfigure"
+        },
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-jackson"
+        },
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-jdbc"
+        },
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-kafka"
+        },
+        {
+          "group": "org.springframework.kafka",
+          "module": "spring-kafka"
+        },
+        {
+          "group": "org.slf4j",
+          "module": "slf4j-api"
+        },
+        {
+          "group": "org.jspecify",
+          "module": "jspecify",
+          "version": {
+            "requires": "1.0.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kapita-kafka-inbound-autoconfigure-0.2.0-SNAPSHOT.jar",
+          "url": "kapita-kafka-inbound-autoconfigure-0.2.0-SNAPSHOT.jar",
+          "size": 23881,
+          "sha512": "741c6f9469d587cb06798401f754e43fef6d8d7234e974b2f7e98b493393fa9cb0b09e598105a0c07d9b5c01f1613c80bce280fa22c4fe6a3b531de43e9e49fe",
+          "sha256": "699143a8bab820450a13296d0b12ff451fa733cf5de8424b7f738baa3a6bb2b9",
+          "sha1": "4d2337535e7ec1555313aa3bb112eb423166a0c6",
+          "md5": "5d82d77370111e67cf56df3344258297"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-dependencies",
+          "version": {
+            "requires": "4.1.0"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        },
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-autoconfigure"
+        },
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-jackson"
+        },
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-jdbc"
+        },
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-kafka"
+        },
+        {
+          "group": "org.springframework.kafka",
+          "module": "spring-kafka"
+        },
+        {
+          "group": "org.slf4j",
+          "module": "slf4j-api"
+        },
+        {
+          "group": "org.jspecify",
+          "module": "jspecify",
+          "version": {
+            "requires": "1.0.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kapita-kafka-inbound-autoconfigure-0.2.0-SNAPSHOT.jar",
+          "url": "kapita-kafka-inbound-autoconfigure-0.2.0-SNAPSHOT.jar",
+          "size": 23881,
+          "sha512": "741c6f9469d587cb06798401f754e43fef6d8d7234e974b2f7e98b493393fa9cb0b09e598105a0c07d9b5c01f1613c80bce280fa22c4fe6a3b531de43e9e49fe",
+          "sha256": "699143a8bab820450a13296d0b12ff451fa733cf5de8424b7f738baa3a6bb2b9",
+          "sha1": "4d2337535e7ec1555313aa3bb112eb423166a0c6",
+          "md5": "5d82d77370111e67cf56df3344258297"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.domeni.kapita",
+    "module": "kapita-platform-bom",
+    "version": "0.2.0-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.5.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "platform",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-dependencies",
+          "version": {
+            "requires": "4.1.0"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        }
+      ],
+      "dependencyConstraints": [
+        {
+          "group": "com.domeni.kapita",
+          "module": "kapita-domain-entity-core",
+          "version": {
+            "requires": "0.2.0-SNAPSHOT"
+          }
+        },
+        {
+          "group": "com.domeni.kapita",
+          "module": "kapita-kafka-inbound-autoconfigure",
+          "version": {
+            "requires": "0.2.0-SNAPSHOT"
+          }
+        },
+        {
+          "group": "com.domeni.kapita",
+          "module": "kapita-kafka-inbound-starter",
+          "version": {
+            "requires": "0.2.0-SNAPSHOT"
+          }
+        },
+        {
+          "group": "com.domeni.kapita",
+          "module": "kapita-security-jwt-autoconfigure",
+          "version": {
+            "requires": "0.2.0-SNAPSHOT"
+          }
+        },
+        {
+          "group": "com.domeni.kapita",
+          "module": "kapita-security-jwt-starter",
+          "version": {
+            "requires": "0.2.0-SNAPSHOT"
+          }
+        },
+        {
+          "group": "com.domeni.kapita",
+          "module": "kapita-jpa-eclipselink-autoconfigure",
+          "version": {
+            "requires": "0.2.0-SNAPSHOT"
+          }
+        },
+        {
+          "group": "com.domeni.kapita",
+          "module": "kapita-jpa-eclipselink-starter",
+          "version": {
+            "requires": "0.2.0-SNAPSHOT"
+          }
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "platform",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-dependencies",
+          "version": {
+            "requires": "4.1.0"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        }
+      ],
+      "dependencyConstraints": [
+        {
+          "group": "com.domeni.kapita",
+          "module": "kapita-domain-entity-core",
+          "version": {
+            "requires": "0.2.0-SNAPSHOT"
+          }
+        },
+        {
+          "group": "com.domeni.kapita",
+          "module": "kapita-kafka-inbound-autoconfigure",
+          "version": {
+            "requires": "0.2.0-SNAPSHOT"
+          }
+        },
+        {
+          "group": "com.domeni.kapita",
+          "module": "kapita-kafka-inbound-starter",
+          "version": {
+            "requires": "0.2.0-SNAPSHOT"
+          }
+        },
+        {
+          "group": "com.domeni.kapita",
+          "module": "kapita-security-jwt-autoconfigure",
+          "version": {
+            "requires": "0.2.0-SNAPSHOT"
+          }
+        },
+        {
+          "group": "com.domeni.kapita",
+          "module": "kapita-security-jwt-starter",
+          "version": {
+            "requires": "0.2.0-SNAPSHOT"
+          }
+        },
+        {
+          "group": "com.domeni.kapita",
+          "module": "kapita-jpa-eclipselink-autoconfigure",
+          "version": {
+            "requires": "0.2.0-SNAPSHOT"
+          }
+        },
+        {
+          "group": "com.domeni.kapita",
+          "module": "kapita-jpa-eclipselink-starter",
+          "version": {
+            "requires": "0.2.0-SNAPSHOT"
+          }
+        }
+      ]
+    }
+  ]
+}

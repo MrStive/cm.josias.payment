@@ -1,0 +1,100 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.domeni.kapita",
+    "module": "kapita-domain-entity-core",
+    "version": "0.2.0-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.5.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-dependencies",
+          "version": {
+            "requires": "4.1.0"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        },
+        {
+          "group": "jakarta.persistence",
+          "module": "jakarta.persistence-api",
+          "version": {
+            "requires": "3.2.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kapita-domain-entity-core-0.2.0-SNAPSHOT.jar",
+          "url": "kapita-domain-entity-core-0.2.0-SNAPSHOT.jar",
+          "size": 2582,
+          "sha512": "6ebc3d09870c1e4c9f9f3a311fd76e640c102a0d80fb1c76a0c12a9a8c54c2273bbfe160910dfb256892a4d29d19f5d8ca7e6485634f2f59c9ef4b6ffa3eb03e",
+          "sha256": "e561669042afe62a8be890d260d4dfc00fadbf3cb43acad1ef26357c5517a268",
+          "sha1": "94a0fa441ec69874018fc9c1a3d72a8e3d7a48ef",
+          "md5": "bf3542e496322813bbc856e81a5db491"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-dependencies",
+          "version": {
+            "requires": "4.1.0"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        },
+        {
+          "group": "jakarta.persistence",
+          "module": "jakarta.persistence-api",
+          "version": {
+            "requires": "3.2.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kapita-domain-entity-core-0.2.0-SNAPSHOT.jar",
+          "url": "kapita-domain-entity-core-0.2.0-SNAPSHOT.jar",
+          "size": 2582,
+          "sha512": "6ebc3d09870c1e4c9f9f3a311fd76e640c102a0d80fb1c76a0c12a9a8c54c2273bbfe160910dfb256892a4d29d19f5d8ca7e6485634f2f59c9ef4b6ffa3eb03e",
+          "sha256": "e561669042afe62a8be890d260d4dfc00fadbf3cb43acad1ef26357c5517a268",
+          "sha1": "94a0fa441ec69874018fc9c1a3d72a8e3d7a48ef",
+          "md5": "bf3542e496322813bbc856e81a5db491"
+        }
+      ]
+    }
+  ]
+}
