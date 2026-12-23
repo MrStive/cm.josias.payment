@@ -1,0 +1,154 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.domeni.kapita",
+    "module": "kapita-jpa-eclipselink-autoconfigure",
+    "version": "0.2.0-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.5.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-dependencies",
+          "version": {
+            "requires": "4.1.0"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        },
+        {
+          "group": "com.domeni.kapita",
+          "module": "kapita-domain-entity-core",
+          "version": {
+            "requires": "0.2.0-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-autoconfigure"
+        },
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-jdbc"
+        },
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-persistence"
+        },
+        {
+          "group": "org.springframework",
+          "module": "spring-orm"
+        },
+        {
+          "group": "org.springframework.data",
+          "module": "spring-data-jpa"
+        },
+        {
+          "group": "org.eclipse.persistence",
+          "module": "org.eclipse.persistence.jpa",
+          "version": {
+            "requires": "5.0.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kapita-jpa-eclipselink-autoconfigure-0.2.0-SNAPSHOT.jar",
+          "url": "kapita-jpa-eclipselink-autoconfigure-0.2.0-SNAPSHOT.jar",
+          "size": 11044,
+          "sha512": "24f6ff6cbd27424eda9a35be28fe2f5d5d4c6cdc78d53a75af89f6cf02753aca66063e578ba14ee94dfd9d9b6addc2ae3bb55353b3f71af9574c26f11c4eed9c",
+          "sha256": "ecab325f84c0dfa416a78e9c66b656ec200ff03d683b246a959110b78765262f",
+          "sha1": "85a89b378055ee85c69226e797eb361da2dd579b",
+          "md5": "f3257af2b171556c2e504cd253bb6830"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-dependencies",
+          "version": {
+            "requires": "4.1.0"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        },
+        {
+          "group": "com.domeni.kapita",
+          "module": "kapita-domain-entity-core",
+          "version": {
+            "requires": "0.2.0-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-autoconfigure"
+        },
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-jdbc"
+        },
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-persistence"
+        },
+        {
+          "group": "org.springframework",
+          "module": "spring-orm"
+        },
+        {
+          "group": "org.springframework.data",
+          "module": "spring-data-jpa"
+        },
+        {
+          "group": "org.eclipse.persistence",
+          "module": "org.eclipse.persistence.jpa",
+          "version": {
+            "requires": "5.0.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kapita-jpa-eclipselink-autoconfigure-0.2.0-SNAPSHOT.jar",
+          "url": "kapita-jpa-eclipselink-autoconfigure-0.2.0-SNAPSHOT.jar",
+          "size": 11044,
+          "sha512": "24f6ff6cbd27424eda9a35be28fe2f5d5d4c6cdc78d53a75af89f6cf02753aca66063e578ba14ee94dfd9d9b6addc2ae3bb55353b3f71af9574c26f11c4eed9c",
+          "sha256": "ecab325f84c0dfa416a78e9c66b656ec200ff03d683b246a959110b78765262f",
+          "sha1": "85a89b378055ee85c69226e797eb361da2dd579b",
+          "md5": "f3257af2b171556c2e504cd253bb6830"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.domeni.kapita.security.jwt.autoconfigure.SecurityContextCurrentUserProviderTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-21T12:37:00.674Z" hostname="domeni-ngameni-Latitude-5510" time="0.044">
+  <properties/>
+  <testcase name="requireCurrentUserIdWithInvalidSubjectShouldThrowIllegalStateExceptionTest()" classname="com.domeni.kapita.security.jwt.autoconfigure.SecurityContextCurrentUserProviderTest" time="0.025"/>
+  <testcase name="requireCurrentUserIdShouldExtractUuidFromJwtSubjectTest()" classname="com.domeni.kapita.security.jwt.autoconfigure.SecurityContextCurrentUserProviderTest" time="0.007"/>
+  <testcase name="getCurrentUserIdWithoutAuthenticationShouldReturnEmptyTest()" classname="com.domeni.kapita.security.jwt.autoconfigure.SecurityContextCurrentUserProviderTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

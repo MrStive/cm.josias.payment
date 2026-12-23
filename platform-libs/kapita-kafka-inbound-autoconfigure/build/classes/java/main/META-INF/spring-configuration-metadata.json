@@ -1,0 +1,45 @@
+{
+  "groups": [
+    {
+      "name": "kapita.kafka.inbound",
+      "type": "com.domeni.kapita.kafka.inbound.autoconfigure.KapitaKafkaInboundProperties",
+      "sourceType": "com.domeni.kapita.kafka.inbound.autoconfigure.KapitaKafkaInboundProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "kapita.kafka.inbound.auto-offset-reset",
+      "type": "java.lang.String",
+      "sourceType": "com.domeni.kapita.kafka.inbound.autoconfigure.KapitaKafkaInboundProperties",
+      "defaultValue": "earliest"
+    },
+    {
+      "name": "kapita.kafka.inbound.isolation-level",
+      "type": "java.lang.String",
+      "sourceType": "com.domeni.kapita.kafka.inbound.autoconfigure.KapitaKafkaInboundProperties",
+      "defaultValue": "read_committed"
+    },
+    {
+      "name": "kapita.kafka.inbound.max-attempts",
+      "type": "java.lang.Integer",
+      "sourceType": "com.domeni.kapita.kafka.inbound.autoconfigure.KapitaKafkaInboundProperties",
+      "defaultValue": 3
+    },
+    {
+      "name": "kapita.kafka.inbound.retry-interval-ms",
+      "type": "java.lang.Long",
+      "sourceType": "com.domeni.kapita.kafka.inbound.autoconfigure.KapitaKafkaInboundProperties",
+      "defaultValue": 1000
+    },
+    {
+      "name": "kapita.kafka.inbound.retry-max-attempts",
+      "type": "java.lang.Long",
+      "sourceType": "com.domeni.kapita.kafka.inbound.autoconfigure.KapitaKafkaInboundProperties",
+      "defaultValue": 2
+    }
+  ],
+  "hints": [],
+  "ignored": {
+    "properties": []
+  }
+}

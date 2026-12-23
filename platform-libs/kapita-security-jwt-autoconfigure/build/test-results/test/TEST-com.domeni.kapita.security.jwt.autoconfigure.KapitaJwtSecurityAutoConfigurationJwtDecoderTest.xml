@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.domeni.kapita.security.jwt.autoconfigure.KapitaJwtSecurityAutoConfigurationJwtDecoderTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-21T12:36:56.451Z" hostname="domeni-ngameni-Latitude-5510" time="3.761">
+  <properties/>
+  <testcase name="jwtDecoderAcceptsValidToken()" classname="com.domeni.kapita.security.jwt.autoconfigure.KapitaJwtSecurityAutoConfigurationJwtDecoderTest" time="2.804"/>
+  <testcase name="jwtDecoderRejectsInvalidAudience()" classname="com.domeni.kapita.security.jwt.autoconfigure.KapitaJwtSecurityAutoConfigurationJwtDecoderTest" time="0.143"/>
+  <testcase name="jwtDecoderRejectsInvalidIssuer()" classname="com.domeni.kapita.security.jwt.autoconfigure.KapitaJwtSecurityAutoConfigurationJwtDecoderTest" time="0.099"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

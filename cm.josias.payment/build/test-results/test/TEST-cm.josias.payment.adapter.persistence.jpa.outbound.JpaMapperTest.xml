@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="cm.josias.payment.adapter.persistence.jpa.outbound.JpaMapperTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-23T12:15:21.068Z" hostname="domeni-ngameni-Latitude-5510" time="0.09">
+  <properties/>
+  <testcase name="shouldMapDomainToJpaAndBack()" classname="cm.josias.payment.adapter.persistence.jpa.outbound.JpaMapperTest" time="0.027"/>
+  <testcase name="shouldUpdateManagedEntityWithoutOverwritingIdentityVersionOrDeletedFlag()" classname="cm.josias.payment.adapter.persistence.jpa.outbound.JpaMapperTest" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

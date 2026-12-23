@@ -1,0 +1,8 @@
+.openapi-generator-ignore
+README.md
+pom.xml
+src/main/java/cm/josias/generated/payment/adapter/rest/inbound/api/ApiUtil.java
+src/main/java/cm/josias/generated/payment/adapter/rest/inbound/api/DemoApi.java
+src/main/java/cm/josias/generated/payment/adapter/rest/inbound/dto/DemoCreateDTO.java
+src/main/java/cm/josias/generated/payment/adapter/rest/inbound/dto/DemoDTO.java
+src/main/java/cm/josias/generated/payment/adapter/rest/inbound/dto/DemoUpdateDTO.java

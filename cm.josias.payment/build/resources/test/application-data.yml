@@ -1,0 +1,35 @@
+---
+kapita:
+  kafka:
+    inbound:
+      max-attempts: 3
+      retry-interval-ms: 50
+      retry-max-attempts: 1
+  security:
+    jwt:
+      audience: "payment-api"
+      issuer: "http://auth-service.local"
+      public-key-location: "classpath:security/jwt-public.pem"
+payment:
+  messaging:
+    domain-events-topic: "payment.domain.events"
+    inbound-topic: "payment.demo.inbound"
+  outbox:
+    claim-lease-seconds: 30
+    claim-limit: 10
+    enabled: true
+    max-attempts: 2
+    poll-delay-ms: 60000
+    send-timeout-seconds: 5
+spring:
+  kafka:
+    bootstrap-servers: "localhost:19092"
+    listener:
+      auto-startup: false
+  liquibase:
+    change-log: "classpath:cm/josias/payment/adapter/persistence/liquibase/changelog/master.xml"
+    contexts: ""
+    enabled: true
+  task:
+    scheduling:
+      enabled: false

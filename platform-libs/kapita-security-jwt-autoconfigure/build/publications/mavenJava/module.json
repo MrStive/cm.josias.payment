@@ -1,0 +1,102 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.domeni.kapita",
+    "module": "kapita-security-jwt-autoconfigure",
+    "version": "0.2.0-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.5.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-dependencies",
+          "version": {
+            "requires": "4.1.0"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        },
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-autoconfigure"
+        },
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-starter-oauth2-resource-server"
+        }
+      ],
+      "files": [
+        {
+          "name": "kapita-security-jwt-autoconfigure-0.2.0-SNAPSHOT.jar",
+          "url": "kapita-security-jwt-autoconfigure-0.2.0-SNAPSHOT.jar",
+          "size": 7847,
+          "sha512": "8f64759f0014f2e3d656f369a238bcf2a78b5921d55fd14a4800b9431565ed178270bc2116bdbd63b1c6777946ff23daf5f3a22867a8f313c9689fda5d7dbd03",
+          "sha256": "d087bb63003bd3cdd5937020fda43ad7a47f747fce1f91f3ad2a09246f6ee064",
+          "sha1": "1b68da5fb6d9dd094c2cd60c8da3d5ab0a888ead",
+          "md5": "8caf107dc046e772a5b2bd3e5ba07e4a"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-dependencies",
+          "version": {
+            "requires": "4.1.0"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        },
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-autoconfigure"
+        },
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-starter-oauth2-resource-server"
+        }
+      ],
+      "files": [
+        {
+          "name": "kapita-security-jwt-autoconfigure-0.2.0-SNAPSHOT.jar",
+          "url": "kapita-security-jwt-autoconfigure-0.2.0-SNAPSHOT.jar",
+          "size": 7847,
+          "sha512": "8f64759f0014f2e3d656f369a238bcf2a78b5921d55fd14a4800b9431565ed178270bc2116bdbd63b1c6777946ff23daf5f3a22867a8f313c9689fda5d7dbd03",
+          "sha256": "d087bb63003bd3cdd5937020fda43ad7a47f747fce1f91f3ad2a09246f6ee064",
+          "sha1": "1b68da5fb6d9dd094c2cd60c8da3d5ab0a888ead",
+          "md5": "8caf107dc046e772a5b2bd3e5ba07e4a"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="cm.josias.payment.data.JdbcInboundEventInboxDataTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-23T12:16:24.031Z" hostname="domeni-ngameni-Latitude-5510" time="0.303">
+  <properties/>
+  <testcase name="shouldQuarantineInvalidEventDirectly()" classname="cm.josias.payment.data.JdbcInboundEventInboxDataTest" time="0.04"/>
+  <testcase name="shouldIgnoreDuplicateEventIdViaOnConflictDoNothing()" classname="cm.josias.payment.data.JdbcInboundEventInboxDataTest" time="0.058"/>
+  <testcase name="shouldIncrementAttemptsWithoutLeavingOrphanProcessingRowOnFailure()" classname="cm.josias.payment.data.JdbcInboundEventInboxDataTest" time="0.077"/>
+  <testcase name="shouldAllowOnlyOneConcurrentConsumerToProcessSameEventId()" classname="cm.josias.payment.data.JdbcInboundEventInboxDataTest" time="0.055"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
