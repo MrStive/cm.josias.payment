@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.2.xsd">
+    <changeSet id="PAYMENT-3:1" author="josias.payment">
+        <createTable tableName="t_idempotency_key">
+            <column name="c_id" type="uuid">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_idempotency_key"/>
+            </column>
+            <column name="c_application_id" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_operation" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_idempotency_key" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_request_hash" type="varchar(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_status" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_resource_id" type="varchar(100)"/>
+            <column name="c_response_payload" type="text"/>
+            <column name="c_created_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_completed_at" type="timestamp with time zone"/>
+            <column name="c_expires_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint
+            tableName="t_idempotency_key"
+            columnNames="c_application_id, c_operation, c_idempotency_key"
+            constraintName="uk_idempotency_app_op_key"/>
+        <createIndex indexName="idx_idempotency_expires_at" tableName="t_idempotency_key">
+            <column name="c_expires_at"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="PAYMENT-3:2" author="josias.payment">
+        <createTable tableName="t_payment_audit_log">
+            <column name="c_id" type="uuid">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_payment_audit_log"/>
+            </column>
+            <column name="c_application_id" type="varchar(100)"/>
+            <column name="c_entity_type" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_entity_id" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_action" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_actor_reference" type="varchar(255)"/>
+            <column name="c_actor_type" type="varchar(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_previous_state" type="varchar(50)"/>
+            <column name="c_new_state" type="varchar(50)"/>
+            <column name="c_reason" type="varchar(1000)"/>
+            <column name="c_provider_reference" type="varchar(255)"/>
+            <column name="c_correlation_id" type="varchar(100)"/>
+            <column name="c_details" type="text"/>
+            <column name="c_occurred_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_audit_log_app_occurred" tableName="t_payment_audit_log">
+            <column name="c_application_id"/>
+            <column name="c_occurred_at"/>
+            <column name="c_id"/>
+        </createIndex>
+        <createIndex indexName="idx_audit_log_entity" tableName="t_payment_audit_log">
+            <column name="c_entity_type"/>
+            <column name="c_entity_id"/>
+            <column name="c_occurred_at"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="PAYMENT-3:3" author="josias.payment">
+        <createTable tableName="t_payment_status_history">
+            <column name="c_id" type="uuid">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_payment_status_history"/>
+            </column>
+            <column name="c_application_id" type="varchar(100)"/>
+            <column name="c_entity_type" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_entity_id" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_previous_status" type="varchar(50)"/>
+            <column name="c_new_status" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_source" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_notification_reference" type="varchar(255)"/>
+            <column name="c_reason" type="varchar(1000)"/>
+            <column name="c_actor_reference" type="varchar(255)"/>
+            <column name="c_changed_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_status_history_entity" tableName="t_payment_status_history">
+            <column name="c_entity_type"/>
+            <column name="c_entity_id"/>
+            <column name="c_changed_at"/>
+            <column name="c_id"/>
+        </createIndex>
+        <createIndex indexName="idx_status_history_app_entity" tableName="t_payment_status_history">
+            <column name="c_application_id"/>
+            <column name="c_entity_type"/>
+            <column name="c_entity_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="PAYMENT-3:4" author="josias.payment" context="e2e">
+        <insert tableName="t_payment_audit_log">
+            <column name="c_id" value="b1111111-1111-4111-8111-111111111111"/>
+            <column name="c_application_id" value="APP-ALPHA"/>
+            <column name="c_entity_type" value="PAYMENT_REQUEST"/>
+            <column name="c_entity_id" value="req-alpha-1"/>
+            <column name="c_action" value="PAYMENT_REQUEST_CREATED"/>
+            <column name="c_actor_reference" value="USER-101"/>
+            <column name="c_actor_type" value="CLIENT_APPLICATION"/>
+            <column name="c_new_state" value="OPEN"/>
+            <column name="c_occurred_at" valueDate="2026-12-23T10:00:00"/>
+        </insert>
+        <insert tableName="t_payment_audit_log">
+            <column name="c_id" value="b2222222-2222-4222-8222-222222222222"/>
+            <column name="c_application_id" value="APP-ALPHA"/>
+            <column name="c_entity_type" value="PAYMENT_TRANSACTION"/>
+            <column name="c_entity_id" value="tx-alpha-1"/>
+            <column name="c_action" value="TRANSACTION_SUCCEEDED"/>
+            <column name="c_actor_reference" value="ORANGE_MONEY"/>
+            <column name="c_actor_type" value="PAYMENT_PROVIDER"/>
+            <column name="c_previous_state" value="PENDING"/>
+            <column name="c_new_state" value="SUCCEEDED"/>
+            <column name="c_provider_reference" value="OM-REF-001"/>
+            <column name="c_occurred_at" valueDate="2026-12-23T10:05:00"/>
+        </insert>
+        <insert tableName="t_payment_audit_log">
+            <column name="c_id" value="b3333333-3333-4333-8333-333333333333"/>
+            <column name="c_application_id" value="APP-BETA"/>
+            <column name="c_entity_type" value="PAYMENT_REQUEST"/>
+            <column name="c_entity_id" value="req-beta-1"/>
+            <column name="c_action" value="PAYMENT_REQUEST_CREATED"/>
+            <column name="c_actor_reference" value="USER-202"/>
+            <column name="c_actor_type" value="CLIENT_APPLICATION"/>
+            <column name="c_new_state" value="OPEN"/>
+            <column name="c_occurred_at" valueDate="2026-12-23T10:10:00"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

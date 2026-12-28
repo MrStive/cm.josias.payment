@@ -47,6 +47,9 @@ kapita:
     inbound:
       max-attempts: "${KAPITA_KAFKA_INBOUND_MAX_ATTEMPTS:3}"
 payment:
+  supported-currencies: "${PAYMENT_SUPPORTED_CURRENCIES:XAF}"
+  idempotency:
+    ttl-hours: "${PAYMENT_IDEMPOTENCY_TTL_HOURS:24}"
   messaging:
     domain-events-topic: "${PAYMENT_DOMAIN_EVENTS_TOPIC:payment.domain.events}"
     inbound-topic: "${PAYMENT_INBOUND_TOPIC:payment.demo.inbound}"

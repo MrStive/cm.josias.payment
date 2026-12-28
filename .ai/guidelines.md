@@ -89,6 +89,7 @@ Source fonctionnelle : `cm.josias.payment/specs/openapi/documentation.txt` (v2.0
 
 - Chaque prestataire est isolé derrière des ports communs dans `application/outbound/provider/` (initialisation, consultation de statut, remboursement, vérification des notifications, normalisation des réponses/erreurs).
 - L'ajout d'un prestataire ne modifie pas le cœur métier.
+- Agrégateur principal retenu : **Flutterwave API v3** (`specs/openapi/outbound/flutterwave-v3.yaml`, voir `docs/adr/0005-flutterwave-v3-provider-integration.md`). Route webhook dédiée `/webhooks/{providerCode}` (`/webhooks/flutterwave`), comparaison à temps constant de `verif-hash` (`MessageDigest.isEqual`), acquittement rapide (`< 60s`), **vérification serveur obligatoire** (`GET /v3/transactions/{id}/verify` ou `verify_by_reference`) avant toute confirmation `SUCCEEDED`.
 - Secrets externes (variables d'env / gestionnaire de secrets) référencés par `configurationReference` ; jamais stockés en clair en base ni exposés dans les API, erreurs ou logs.
 - Timeouts configurables, retries bornés avec backoff, circuit breaker isolé par prestataire (une panne d'un prestataire n'affecte pas les autres).
 - Une transaction conserve la référence/snapshot du prestataire utilisé ; modifier la configuration n'altère jamais l'historique.

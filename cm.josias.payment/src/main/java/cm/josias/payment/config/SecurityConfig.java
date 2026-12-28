@@ -1,5 +1,8 @@
 package cm.josias.payment.config;
 
+import static cm.josias.payment.domain.Constants.PATH_ADMIN_AUDIT_LOGS;
+import static cm.josias.payment.domain.Constants.PATH_AUDIT_LOGS;
+import static cm.josias.payment.domain.Constants.PATH_AUDIT_LOG_ID;
 import static cm.josias.payment.domain.Constants.PATH_DEMOS;
 import static cm.josias.payment.domain.Constants.PATH_DEMO_ID;
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
@@ -44,6 +47,12 @@ public class SecurityConfig {
                     .hasAuthority(Scopes.DEMO_WRITE)
                     .requestMatchers(HttpMethod.DELETE, PATH_DEMO_ID)
                     .hasAuthority(Scopes.DEMO_WRITE)
+                    .requestMatchers(HttpMethod.GET, PATH_AUDIT_LOGS)
+                    .hasAuthority(Scopes.AUDIT_READ)
+                    .requestMatchers(HttpMethod.GET, PATH_AUDIT_LOG_ID)
+                    .hasAuthority(Scopes.AUDIT_READ)
+                    .requestMatchers(HttpMethod.GET, PATH_ADMIN_AUDIT_LOGS)
+                    .hasAuthority(Scopes.ADMIN_AUDIT_READ)
                     .anyRequest()
                     .denyAll())
         .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))

@@ -32,7 +32,14 @@ class LiquibaseAndJpaDataTest extends AbstractPostgresDataTest {
             """,
             String.class);
 
-    assertThat(tables).contains("t_demo", "t_inbox_event", "t_domain_event_outbox");
+    assertThat(tables)
+        .contains(
+            "t_demo",
+            "t_inbox_event",
+            "t_domain_event_outbox",
+            "t_idempotency_key",
+            "t_payment_audit_log",
+            "t_payment_status_history");
   }
 
   @Test

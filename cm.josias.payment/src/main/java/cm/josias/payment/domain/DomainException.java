@@ -9,6 +9,11 @@ public class DomainException extends RuntimeException {
     this.errorCode = errorCode;
   }
 
+  public DomainException(ErrorCode errorCode, String message) {
+    super(message == null || message.isBlank() ? errorCode.description() : message);
+    this.errorCode = errorCode;
+  }
+
   public DomainException(ErrorCode errorCode, Throwable cause) {
     super(errorCode.description(), cause);
     this.errorCode = errorCode;

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="cm.josias.payment.application.usecase.DeleteDemoUseCaseTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-28T10:16:06.162Z" hostname="domeni-ngameni-Latitude-5510" time="0.035">
-  <properties/>
-  <testcase name="executeThrowsNotFoundWithoutSideEffects()" classname="cm.josias.payment.application.usecase.DeleteDemoUseCaseTest" time="0.011"/>
-  <testcase name="executeRejectsNullCommand()" classname="cm.josias.payment.application.usecase.DeleteDemoUseCaseTest" time="0.006"/>
-  <testcase name="executeDeletesAndPublishesDeletedEvent()" classname="cm.josias.payment.application.usecase.DeleteDemoUseCaseTest" time="0.008"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>
