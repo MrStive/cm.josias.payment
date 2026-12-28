@@ -32,6 +32,20 @@ public class AuditSteps implements En {
         });
 
     And(
+        "The audit log list contains at least entries with ids {string}",
+        (String expectedIdsCsv) -> {
+          JsonNode array = objectMapper.readTree(httpClient.getLastResponse().rawBody());
+          assertThat(array.isArray()).isTrue();
+          List<String> actualIds = new ArrayList<>();
+          array.forEach(item -> actualIds.add(item.get("id").asString()));
+          List<String> expectedIds =
+              expectedIdsCsv == null || expectedIdsCsv.isBlank()
+                  ? List.of()
+                  : List.of(expectedIdsCsv.split("\\s*,\\s*"));
+          assertThat(actualIds).containsAll(expectedIds);
+        });
+
+    And(
         "The audit log response has id {string} and applicationId {string}",
         (String expectedId, String expectedApplicationId) -> {
           JsonNode node = objectMapper.readTree(httpClient.getLastResponse().rawBody());

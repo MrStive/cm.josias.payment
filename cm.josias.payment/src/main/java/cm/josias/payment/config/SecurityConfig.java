@@ -1,10 +1,14 @@
 package cm.josias.payment.config;
 
 import static cm.josias.payment.domain.Constants.PATH_ADMIN_AUDIT_LOGS;
+import static cm.josias.payment.domain.Constants.PATH_ADMIN_PROVIDERS;
+import static cm.josias.payment.domain.Constants.PATH_ADMIN_PROVIDER_ACTIVATION;
+import static cm.josias.payment.domain.Constants.PATH_ADMIN_PROVIDER_ID;
 import static cm.josias.payment.domain.Constants.PATH_AUDIT_LOGS;
 import static cm.josias.payment.domain.Constants.PATH_AUDIT_LOG_ID;
 import static cm.josias.payment.domain.Constants.PATH_DEMOS;
 import static cm.josias.payment.domain.Constants.PATH_DEMO_ID;
+import static cm.josias.payment.domain.Constants.PATH_PAYMENT_METHODS;
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
 
 import org.springframework.context.annotation.Bean;
@@ -53,6 +57,18 @@ public class SecurityConfig {
                     .hasAuthority(Scopes.AUDIT_READ)
                     .requestMatchers(HttpMethod.GET, PATH_ADMIN_AUDIT_LOGS)
                     .hasAuthority(Scopes.ADMIN_AUDIT_READ)
+                    .requestMatchers(HttpMethod.POST, PATH_ADMIN_PROVIDERS)
+                    .hasAuthority(Scopes.ADMIN_PROVIDER_WRITE)
+                    .requestMatchers(HttpMethod.GET, PATH_ADMIN_PROVIDERS)
+                    .hasAuthority(Scopes.ADMIN_PROVIDER_READ)
+                    .requestMatchers(HttpMethod.GET, PATH_ADMIN_PROVIDER_ID)
+                    .hasAuthority(Scopes.ADMIN_PROVIDER_READ)
+                    .requestMatchers(HttpMethod.PUT, PATH_ADMIN_PROVIDER_ID)
+                    .hasAuthority(Scopes.ADMIN_PROVIDER_WRITE)
+                    .requestMatchers(HttpMethod.PATCH, PATH_ADMIN_PROVIDER_ACTIVATION)
+                    .hasAuthority(Scopes.ADMIN_PROVIDER_WRITE)
+                    .requestMatchers(HttpMethod.GET, PATH_PAYMENT_METHODS)
+                    .hasAuthority(Scopes.PAYMENT_METHOD_READ)
                     .anyRequest()
                     .denyAll())
         .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))

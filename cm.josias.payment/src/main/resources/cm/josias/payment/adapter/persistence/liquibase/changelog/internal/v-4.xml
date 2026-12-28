@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.2.xsd">
+    <changeSet id="PAYMENT-4:1" author="josias.payment">
+        <createTable tableName="t_payment_provider">
+            <column name="c_id" type="uuid">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_payment_provider"/>
+            </column>
+            <column name="c_code" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_name" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_provider_type" type="varchar(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_environment" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_active" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_base_url" type="varchar(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_configuration_reference" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_auth_mechanism" type="varchar(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_supported_methods" type="varchar(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_supported_currencies" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_supports_refund" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_supports_status_check" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_supports_subaccount_split" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_min_amount" type="numeric(19,4)"/>
+            <column name="c_max_amount" type="numeric(19,4)"/>
+            <column name="c_created_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_updated_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_deleted" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_version" type="int8" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <sql>
+            CREATE UNIQUE INDEX uk_payment_provider_code_env_active
+                ON t_payment_provider (c_code, c_environment)
+                WHERE c_deleted = false
+        </sql>
+        <createIndex indexName="idx_payment_provider_env_active" tableName="t_payment_provider">
+            <column name="c_environment"/>
+            <column name="c_active"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="PAYMENT-4:2" author="josias.payment" context="e2e">
+        <insert tableName="t_payment_provider">
+            <column name="c_id" value="c1111111-1111-4111-8111-111111111111"/>
+            <column name="c_code" value="FLUTTERWAVE"/>
+            <column name="c_name" value="Flutterwave v3 Sandbox"/>
+            <column name="c_provider_type" value="AGGREGATOR"/>
+            <column name="c_environment" value="SANDBOX"/>
+            <column name="c_active" valueBoolean="true"/>
+            <column name="c_base_url" value="https://api.flutterwave.com"/>
+            <column name="c_configuration_reference" value="env:FLUTTERWAVE"/>
+            <column name="c_auth_mechanism" value="BEARER_SECRET_KEY"/>
+            <column name="c_supported_methods" value="CARD,MTN_MOMO,ORANGE_MONEY"/>
+            <column name="c_supported_currencies" value="XAF"/>
+            <column name="c_supports_refund" valueBoolean="true"/>
+            <column name="c_supports_status_check" valueBoolean="true"/>
+            <column name="c_supports_subaccount_split" valueBoolean="true"/>
+            <column name="c_min_amount" valueNumeric="100"/>
+            <column name="c_max_amount" valueNumeric="2800000"/>
+            <column name="c_created_at" valueDate="2026-12-23T10:00:00"/>
+            <column name="c_updated_at" valueDate="2026-12-23T10:00:00"/>
+        </insert>
+        <insert tableName="t_payment_provider">
+            <column name="c_id" value="c2222222-2222-4222-8222-222222222222"/>
+            <column name="c_code" value="SIMULATED_BANK"/>
+            <column name="c_name" value="Inactive Bank Sandbox"/>
+            <column name="c_provider_type" value="BANK"/>
+            <column name="c_environment" value="SANDBOX"/>
+            <column name="c_active" valueBoolean="false"/>
+            <column name="c_base_url" value="http://localhost:19999"/>
+            <column name="c_configuration_reference" value="env:SIMULATED"/>
+            <column name="c_auth_mechanism" value="BEARER_SECRET_KEY"/>
+            <column name="c_supported_methods" value="BANK_TRANSFER"/>
+            <column name="c_supported_currencies" value="XAF"/>
+            <column name="c_supports_refund" valueBoolean="false"/>
+            <column name="c_supports_status_check" valueBoolean="true"/>
+            <column name="c_supports_subaccount_split" valueBoolean="false"/>
+            <column name="c_created_at" valueDate="2026-12-23T10:00:00"/>
+            <column name="c_updated_at" valueDate="2026-12-23T10:00:00"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

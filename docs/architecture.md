@@ -31,15 +31,15 @@ flowchart LR
 
 ## Découpage des couches
 
-- `cm.josias.payment.domain` : agrégats, value objects (`ApplicationId`, `Money`, `CurrencyCode`, `SupportedCurrencies`, `OpaqueReference`, `IdempotencyKey`), `audit/`, `history/`, événements domaine, exceptions (`PAYMENT-<http>-<seq>`). Zéro dépendance framework.
-- `cm.josias.payment.application` : ports sortants (`ClientApplicationContext`, `IdempotencyStore`, `PaymentAuditLogger`, `PaymentAuditQueryRepository`, `PaymentStatusHistoryRepository`, etc.), use cases simples câblés dans `config/SpringBeans`, `usecase/support/{RequestPayloadHasher,IdempotentOperationExecutor}`, projections (`views/`). Zéro annotation Spring/JPA/Kafka.
-- `cm.josias.payment.adapter.rest.inbound` : implémentations d'interfaces OpenAPI (`AuditController`, `DemoController`), `CorrelationIdFilter`, `RestMapper`, `ApiExceptionHandler`, `ApiError`.
+- `cm.josias.payment.domain` : agrégats, value objects (`ApplicationId`, `Money`, `CurrencyCode`, `SupportedCurrencies`, `OpaqueReference`, `IdempotencyKey`), `audit/`, `history/`, `provider/` (`PaymentProvider`, `ProviderCode`, `ProviderType`, `ProviderEnvironment`, `ProviderAuthMechanism`), événements domaine, exceptions (`PAYMENT-<http>-<seq>`). Zéro dépendance framework.
+- `cm.josias.payment.application` : ports sortants (`ClientApplicationContext`, `IdempotencyStore`, `PaymentAuditLogger`, `PaymentAuditQueryRepository`, `PaymentStatusHistoryRepository`, `PaymentProviderRepository`, etc.), ports connecteurs prestataires (`application/outbound/provider/{PaymentProviderGateway,PaymentProviderGatewayRegistry,ProviderSecretResolver}` + DTOs normalisés), use cases simples câblés dans `config/SpringBeans`, `usecase/support/{RequestPayloadHasher,IdempotentOperationExecutor}`, projections (`views/`). Zéro annotation Spring/JPA/Kafka.
+- `cm.josias.payment.adapter.rest.inbound` : implémentations d'interfaces OpenAPI (`AuditController`, `ProviderController`, `PaymentMethodController`, `DemoController`), `CorrelationIdFilter`, `RestMapper`, `ApiExceptionHandler`, `ApiError`.
 - `cm.josias.payment.adapter.security` : `JwtClientApplicationContext` (extraction de `applicationId` depuis les claims JWT configurés).
 - `cm.josias.payment.adapter.persistence.jdbc.outbound` : `JdbcIdempotencyStore`, `JdbcPaymentAuditRepository` (append-only), `JdbcPaymentStatusHistoryRepository` (append-only).
-- `cm.josias.payment.adapter.persistence.jpa.outbound` : entités `SoftDeleteJpaEntity`, repositories Spring Data confinés, `JpaMapper`.
+- `cm.josias.payment.adapter.persistence.jpa.outbound` : entités `SoftDeleteJpaEntity` (`PaymentProviderJpa`, `DemoJpa`), repositories Spring Data confinés, `JpaMapper`.
 - `cm.josias.payment.adapter.inbound.messaging` : consommateurs `@KafkaListener` (factory kapita), `InboundEventHandler<T>`, mappers entrants.
 - `cm.josias.payment.adapter.outbound.messaging` : `OutboxDomainEventPublisher`, `DomainEventContractMapper`, `JdbcDomainEventOutbox`, `DomainEventOutboxStore`, `DomainEventOutboxRelay`.
-- `cm.josias.payment.adapter.outbound.provider.<provider>` : connecteurs prestataires indépendants (prévu à partir de T2 avec `flutterwave`, contrat [flutterwave-v3.yaml](../cm.josias.payment/specs/openapi/outbound/flutterwave-v3.yaml)).
+- `cm.josias.payment.adapter.outbound.provider` : `EnvironmentProviderSecretResolver`, `DefaultPaymentProviderGatewayRegistry` (état circuit breaker Resilience4j), `simulated/SimulatedProviderGateway`, et `flutterwave/FlutterwaveProviderAdapter` (connecteur Flutterwave API v3 : `mobile_money_franco`, `/v3/payments`, `verify` / `verify_by_reference`, circuit breaker + retry sur `GET` uniquement, validation `verif-hash` en temps constant, sanitisation des secrets, contrat [flutterwave-v3.yaml](../cm.josias.payment/specs/openapi/outbound/flutterwave-v3.yaml)).
 - `cm.josias.payment.config` : `SecurityConfig`, `Scopes`, `SpringBeans`, `TransactionalUseCaseConfiguration`, `PaymentProperties`.
 
 Voir `.ai/guidelines.md` pour l'ensemble des règles et anti-patterns.

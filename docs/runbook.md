@@ -56,6 +56,18 @@
   LIMIT 50;
   ```
 
+## Opérations Prestataires (`t_payment_provider`, P03)
+
+- Lister les prestataires non supprimés (actifs et inactifs) :
+  ```sql
+  SELECT c_id, c_code, c_provider_type, c_environment, c_active, c_configuration_reference, c_updated_at
+  FROM t_payment_provider
+  WHERE c_deleted = false
+  ORDER BY c_environment, c_code;
+  ```
+- **Rotation de secrets** : ne jamais écrire de clé secrète dans `c_configuration_reference`. Mettre à jour `FLUTTERWAVE_SECRET_KEY` / `FLUTTERWAVE_WEBHOOK_SECRET_HASH` dans le gestionnaire de secrets / variables d'environnement, puis redémarrer (rolling restart) les instances pour recharger `PaymentProperties.providers.secrets`.
+- **Circuit breaker ouvert** : lorsqu'un prestataire renvoie des erreurs réseau/5xx répétées, le circuit breaker Resilience4j s'ouvre (`PAYMENT_PROVIDER_CB_WAIT_SECONDS`, défaut `30s`) et `/payment-methods` cesse d'exposer le moyen comme disponible pendant l'ouverture. Ne jamais interpréter un appel bloqué/timeout comme un échec financier définitif (`UNCERTAIN` → vérifier via P08).
+
 ## Tests et qualité
 
 ```bash

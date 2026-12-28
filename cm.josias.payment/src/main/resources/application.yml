@@ -50,6 +50,19 @@ payment:
   supported-currencies: "${PAYMENT_SUPPORTED_CURRENCIES:XAF}"
   idempotency:
     ttl-hours: "${PAYMENT_IDEMPOTENCY_TTL_HOURS:24}"
+  providers:
+    active-environment: "${PAYMENT_ACTIVE_ENVIRONMENT:SANDBOX}"
+    connect-timeout-ms: "${PAYMENT_PROVIDER_CONNECT_TIMEOUT_MS:3000}"
+    read-timeout-ms: "${PAYMENT_PROVIDER_READ_TIMEOUT_MS:8000}"
+    circuit-breaker-failure-rate-threshold: "${PAYMENT_PROVIDER_CB_FAILURE_RATE:50}"
+    circuit-breaker-minimum-number-of-calls: "${PAYMENT_PROVIDER_CB_MIN_CALLS:4}"
+    circuit-breaker-wait-duration-in-open-state-seconds: "${PAYMENT_PROVIDER_CB_WAIT_SECONDS:30}"
+    read-retry-max-attempts: "${PAYMENT_PROVIDER_READ_RETRY_MAX_ATTEMPTS:2}"
+    read-retry-wait-duration-ms: "${PAYMENT_PROVIDER_READ_RETRY_WAIT_MS:200}"
+    secrets:
+      FLUTTERWAVE:
+        api-secret-key: "${FLUTTERWAVE_SECRET_KEY:}"
+        webhook-secret-hash: "${FLUTTERWAVE_WEBHOOK_SECRET_HASH:}"
   messaging:
     domain-events-topic: "${PAYMENT_DOMAIN_EVENTS_TOPIC:payment.domain.events}"
     inbound-topic: "${PAYMENT_INBOUND_TOPIC:payment.demo.inbound}"

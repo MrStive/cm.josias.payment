@@ -47,5 +47,6 @@ public abstract class AbstractPostgresDataTest {
     jdbcTemplate.update("DELETE FROM t_idempotency_key");
     jdbcTemplate.update("DELETE FROM t_payment_audit_log");
     jdbcTemplate.update("DELETE FROM t_payment_status_history");
+    jdbcTemplate.update("DELETE FROM t_payment_provider");
   }
 }

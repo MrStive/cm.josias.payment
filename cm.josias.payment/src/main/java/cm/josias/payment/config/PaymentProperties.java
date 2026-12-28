@@ -1,7 +1,10 @@
 package cm.josias.payment.config;
 
+import cm.josias.payment.domain.provider.ProviderEnvironment;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -14,6 +17,7 @@ public class PaymentProperties {
   private List<String> supportedCurrencies = new ArrayList<>(List.of("XAF"));
   private Security security = new Security();
   private Idempotency idempotency = new Idempotency();
+  private Providers providers = new Providers();
   private Messaging messaging = new Messaging();
   private Outbox outbox = new Outbox();
 
@@ -28,6 +32,32 @@ public class PaymentProperties {
   @Setter
   public static class Idempotency {
     private long ttlHours = 24L;
+  }
+
+  @Getter
+  @Setter
+  public static class Providers {
+    private ProviderEnvironment activeEnvironment = ProviderEnvironment.SANDBOX;
+    private int connectTimeoutMs = 3000;
+    private int readTimeoutMs = 8000;
+    private int circuitBreakerFailureRateThreshold = 50;
+    private int circuitBreakerMinimumNumberOfCalls = 4;
+    private int circuitBreakerWaitDurationInOpenStateSeconds = 30;
+    private int readRetryMaxAttempts = 2;
+    private long readRetryWaitDurationMs = 200L;
+    private Map<String, SecretMaterial> secrets = new HashMap<>();
+  }
+
+  @Getter
+  @Setter
+  public static class SecretMaterial {
+    private String apiSecretKey = "";
+    private String webhookSecretHash = "";
+
+    @Override
+    public String toString() {
+      return "SecretMaterial[REDACTED]";
+    }
   }
 
   @Getter
