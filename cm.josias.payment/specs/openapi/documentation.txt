@@ -1,0 +1,1277 @@
+# CAHIER DES SPÉCIFICATIONS FONCTIONNELLES
+## MICROSERVICE PAYMENT
+### Service générique de gestion des paiements et transactions
+
+**Version : 2.0**
+**Domaine : Services de paiement**
+**Devise initiale : XAF (FCFA)**
+**Architecture : Microservice indépendant et multi-applications**
+
+---
+
+# 1. PRÉSENTATION ET POSITIONNEMENT
+
+## 1.1. Présentation générale
+
+Payment est un microservice indépendant chargé de gérer les opérations de paiement réalisées à travers différentes applications clientes.
+
+Il fournit une infrastructure commune permettant à ces applications de recevoir des demandes de paiement, d'initier des transactions électroniques, d'enregistrer des paiements manuels, de suivre les opérations, de gérer les remboursements et de vérifier les transactions auprès des prestataires.
+
+Payment doit prendre en charge différents moyens de paiement :
+
+- Espèces (CASH).
+- Orange Money.
+- MTN Mobile Money.
+- Cartes bancaires (Visa, Mastercard et autres réseaux compatibles).
+- Virements bancaires.
+- Dépôts bancaires.
+- Autres moyens de paiement intégrables.
+
+Le microservice doit centraliser le traitement technique et opérationnel des paiements, indépendamment de l'application qui en fait usage.
+
+## 1.2. Mission principale
+
+La mission de Payment est de garantir qu'une opération de paiement soit correctement :
+
+1. Reçue ou initiée.
+2. Validée techniquement.
+3. Transmise au prestataire approprié lorsque nécessaire.
+4. Suivie pendant son traitement.
+5. Confirmée ou déclarée en échec sur la base d'informations fiables.
+6. Enregistrée et historisée.
+7. Remboursée, lorsque cela est autorisé.
+8. Traçable et vérifiable.
+
+## 1.3. Principe fondamental d'indépendance
+
+Payment ne doit connaître aucun concept métier propre aux applications clientes.
+
+Il ne doit pas gérer :
+- Les profils métier des utilisateurs.
+- Les rôles métier.
+- Les clients d'une application.
+- Les produits ou services vendus.
+- Les commandes.
+- Les factures.
+- Les abonnements.
+- Les contrats.
+- Les dettes.
+- Les soldes commerciaux.
+- Les règles de tarification propres aux applications clientes.
+
+Il ne doit pas déterminer pourquoi un paiement est effectué.
+
+Une application peut lui demander de traiter un paiement de 100 000 XAF. Payment traite une opération de 100 000 XAF sans chercher à comprendre la nature de cette opération.
+
+## 1.4. Périmètre fonctionnel
+
+Le microservice est organisé autour de neuf fonctionnalités :
+
+| Référence | Fonctionnalité |
+|---|---|
+| P01 | Gestion des demandes de paiement |
+| P02 | Gestion des paiements électroniques |
+| P03 | Gestion des moyens et prestataires de paiement |
+| P04 | Gestion du cycle de vie des transactions |
+| P05 | Gestion des paiements manuels |
+| P06 | Gestion des notifications et confirmations |
+| P07 | Gestion des remboursements |
+| P08 | Vérification et rapprochement des transactions |
+| P09 | Sécurité, idempotence, traçabilité et audit |
+
+---
+
+# 2. ACTEURS ET RESPONSABILITÉS
+
+Payment doit distinguer les utilisateurs des applications clientes, les systèmes intégrés et les prestataires de paiement.
+
+Il ne doit pas gérer lui-même les profils métier des personnes.
+
+## 2.1. Application cliente
+
+Une application cliente est un système qui utilise Payment pour traiter des opérations financières.
+
+Elle peut :
+- Créer une demande de paiement.
+- Consulter une opération relevant de son périmètre.
+- Initier un paiement électronique.
+- Demander l'enregistrement d'un paiement externe.
+- Demander un remboursement.
+- Consulter le résultat d'une opération.
+- Recevoir les événements publiés par Payment.
+
+Chaque application doit être identifiée techniquement.
+
+Payment doit pouvoir isoler les opérations de chaque application cliente.
+
+## 2.2. Utilisateur externe
+
+Un utilisateur externe est une personne identifiée par l'application cliente.
+
+Payment ne doit pas gérer son profil, ses rôles métier ou ses permissions métier.
+
+Il peut uniquement conserver une référence opaque transmise par l'application, par exemple :
+
+- payerReference.
+- recordedBy.
+- requestedBy.
+
+Ces références servent à rattacher une opération à son origine.
+
+L'application cliente reste responsable de vérifier que la personne est autorisée à effectuer l'action demandée.
+
+## 2.3. Prestataire de paiement
+
+Un prestataire est un système externe qui permet de réaliser une opération financière.
+
+Exemples :
+- Orange Money.
+- MTN Mobile Money.
+- Un agrégateur de paiement.
+- Un établissement bancaire.
+- Un prestataire de traitement des cartes bancaires.
+
+Payment communique avec ces prestataires à travers des connecteurs indépendants.
+
+## 2.4. Administrateur technique
+
+L'administrateur technique gère les paramètres techniques du service.
+
+Il peut :
+- Configurer les prestataires.
+- Activer ou désactiver une intégration.
+- Gérer les environnements de test et de production.
+- Consulter les erreurs techniques.
+- Superviser les transactions.
+- Consulter les rapports de rapprochement.
+- Intervenir sur les incidents selon des procédures contrôlées.
+
+---
+
+# 3. P01 — GESTION DES DEMANDES DE PAIEMENT
+
+## 3.1. Objectif
+
+Cette fonctionnalité permet à une application cliente de demander à Payment de traiter une opération financière.
+
+Une demande de paiement représente une instruction de traitement. Elle ne signifie pas que l'argent a déjà été reçu.
+
+## 3.2. Création d'une demande
+
+L'application cliente transmet les informations nécessaires :
+
+- Identifiant de l'application cliente.
+- Montant.
+- Devise.
+- Référence du payeur.
+- Référence externe de l'opération.
+- Moyen de paiement souhaité, facultatif.
+- Description facultative.
+- Date limite de validité, si applicable.
+- URL de retour ou de notification, si autorisée.
+- Clé d'idempotence.
+
+Exemple :
+
+```json
+{
+  "amount": 100000,
+  "currency": "XAF",
+  "payerReference": "USER-458",
+  "externalReference": "OP-2026-00125",
+  "sourceSystem": "APPLICATION-A",
+  "description": "Paiement",
+  "preferredMethod": "ORANGE_MONEY"
+}
+```
+
+Ces informations sont des références génériques. Payment ne doit pas interpréter la signification métier de `externalReference` ou de `description`.
+
+## 3.3. Règles métier
+
+1. Le montant doit être strictement positif.
+2. La devise doit être supportée.
+3. L'application cliente doit être authentifiée.
+4. La référence externe doit être conservée.
+5. Une demande doit avoir un identifiant unique.
+6. Une demande déjà créée ne doit pas être dupliquée involontairement.
+7. Une demande expirée ne doit plus pouvoir être utilisée pour une nouvelle tentative.
+8. Une demande peut donner lieu à plusieurs tentatives selon la politique définie.
+9. Chaque tentative doit posséder son propre identifiant.
+10. La création d'une demande ne constitue jamais une confirmation de paiement.
+
+## 3.4. Workflow
+
+1. L'application cliente transmet la demande.
+2. Payment authentifie l'application.
+3. Payment valide les informations.
+4. Payment vérifie la clé d'idempotence.
+5. Payment crée la demande.
+6. Payment retourne l'identifiant de la demande.
+7. L'application peut ensuite initier une transaction.
+
+## 3.5. Résultat attendu
+
+L'application cliente doit pouvoir retrouver :
+- La demande.
+- Son montant.
+- Sa devise.
+- Sa référence externe.
+- Sa date de création.
+- Son état.
+- Les tentatives de paiement associées.
+
+---
+
+# 4. P02 — GESTION DES PAIEMENTS ÉLECTRONIQUES
+
+## 4.1. Objectif
+
+Cette fonctionnalité permet d'initier et de suivre les paiements réalisés par voie électronique.
+
+Elle constitue l'interface entre le cœur métier de Payment et les prestataires externes.
+
+## 4.2. Moyens pris en charge
+
+### Orange Money
+
+Payment doit permettre :
+- D'initier une transaction.
+- De transmettre les informations nécessaires au prestataire.
+- De récupérer la référence externe.
+- De suivre le statut.
+- De recevoir une notification.
+- De vérifier le résultat.
+- De gérer les erreurs de communication.
+
+### MTN Mobile Money
+
+Les mêmes capacités doivent être disponibles, avec un connecteur adapté aux spécifications du prestataire.
+
+### Cartes bancaires
+
+Payment doit pouvoir intégrer des prestataires compatibles avec les réseaux de cartes bancaires.
+
+Le traitement peut comprendre :
+- L'initialisation d'une session de paiement.
+- La redirection vers une page sécurisée du prestataire.
+- L'authentification du porteur lorsque nécessaire.
+- Le retour du résultat.
+- La vérification de la transaction.
+- La gestion des refus et des abandons.
+
+Les données sensibles de carte ne doivent pas être stockées directement dans Payment. Il est préférable d'utiliser les pages hébergées ou les composants sécurisés d'un prestataire conforme aux exigences applicables, notamment PCI DSS.
+
+### Virements bancaires
+
+Payment doit pouvoir enregistrer ou suivre les opérations liées aux virements.
+
+Selon les capacités du partenaire bancaire, la confirmation peut provenir :
+- D'une notification bancaire.
+- D'une API de consultation.
+- D'un fichier de rapprochement.
+- D'une validation manuelle autorisée.
+
+Un virement annoncé par un utilisateur ne doit pas être automatiquement considéré comme confirmé.
+
+## 4.3. Workflow générique
+
+1. Une demande de paiement existe.
+2. L'application sélectionne un moyen de paiement.
+3. Payment vérifie la disponibilité du moyen.
+4. Payment crée une tentative.
+5. Payment sélectionne le connecteur approprié.
+6. Le connecteur transmet la demande au prestataire.
+7. Le prestataire retourne une réponse.
+8. Payment enregistre les références.
+9. Payment suit l'évolution de la transaction.
+10. Payment confirme le résultat uniquement après vérification suffisante.
+
+## 4.4. Règles métier
+
+- Une transaction doit être associée à une demande ou à une opération autorisée.
+- Le montant transmis doit correspondre au montant enregistré.
+- La devise doit être supportée par le prestataire.
+- Une tentative doit avoir une référence interne unique.
+- La référence externe doit être conservée.
+- Une réponse d'initialisation ne vaut pas confirmation.
+- Un timeout ne signifie pas automatiquement un échec.
+- Une transaction incertaine doit être vérifiée avant une nouvelle tentative.
+- Les secrets des prestataires ne doivent jamais être exposés.
+- Les informations sensibles doivent être protégées.
+
+---
+
+# 5. P03 — GESTION DES MOYENS ET PRESTATAIRES DE PAIEMENT
+
+## 5.1. Objectif
+
+Cette fonctionnalité permet de centraliser la configuration et l'utilisation des différents moyens et prestataires de paiement.
+
+Elle doit rendre le système extensible.
+
+## 5.2. Distinction entre moyen et prestataire
+
+Un moyen de paiement désigne la manière dont l'argent est transféré.
+
+Un prestataire désigne le système technique qui exécute ou facilite l'opération.
+
+Exemples :
+
+| Moyen | Prestataire possible |
+|---|---|
+| Mobile Money | Orange Money |
+| Mobile Money | MTN MoMo |
+| Carte bancaire | Agrégateur compatible Visa/Mastercard |
+| Virement | Banque ou prestataire bancaire |
+| Espèces | Aucun prestataire électronique nécessaire |
+
+## 5.3. Gestion des configurations
+
+Pour chaque prestataire, Payment doit pouvoir gérer :
+- Son identifiant.
+- Son nom.
+- Son type.
+- Ses moyens de paiement.
+- Son état d'activation.
+- Ses paramètres techniques.
+- Ses environnements.
+- Ses URL de communication.
+- Ses mécanismes d'authentification.
+- Ses capacités de remboursement.
+- Ses capacités de consultation de statut.
+
+Les secrets doivent être protégés par un mécanisme sécurisé de gestion des secrets.
+
+## 5.4. Règles métier
+
+1. Un prestataire peut être activé ou désactivé.
+2. Un moyen indisponible ne doit pas être proposé pour une nouvelle opération.
+3. Les paramètres de test et de production doivent être séparés.
+4. Une transaction conserve le prestataire utilisé lors de son traitement.
+5. Une modification de configuration ne doit pas altérer les transactions historiques.
+6. Un prestataire défaillant ne doit pas empêcher les autres intégrations de fonctionner.
+7. Les erreurs propres aux prestataires doivent être normalisées.
+8. L'ajout d'un nouveau prestataire ne doit pas nécessiter une modification du cœur métier.
+
+## 5.5. Architecture des connecteurs
+
+Chaque prestataire doit être intégré à travers un adaptateur indépendant.
+
+L'architecture doit proposer des interfaces communes pour :
+- L'initialisation.
+- La consultation de statut.
+- Le remboursement.
+- La vérification des notifications.
+- La normalisation des réponses.
+
+---
+
+# 6. P04 — GESTION DU CYCLE DE VIE DES TRANSACTIONS
+
+## 6.1. Objectif
+
+Cette fonctionnalité gère l'évolution d'une transaction depuis sa création jusqu'à son état final.
+
+## 6.2. États possibles
+
+| État | Signification |
+|---|---|
+| INITIATED | Tentative créée dans Payment. |
+| PENDING | Traitement en attente. |
+| SUCCEEDED | Paiement confirmé. |
+| FAILED | Échec confirmé. |
+| CANCELLED | Annulation confirmée. |
+| EXPIRED | Opération expirée selon les règles applicables. |
+
+Les remboursements doivent être suivis séparément afin de conserver l'historique du paiement initial.
+
+## 6.3. Transitions
+
+- INITIATED vers PENDING.
+- INITIATED vers SUCCEEDED, si une confirmation fiable est immédiatement disponible.
+- INITIATED vers FAILED.
+- PENDING vers SUCCEEDED.
+- PENDING vers FAILED.
+- PENDING vers CANCELLED.
+- PENDING vers EXPIRED.
+
+Les transitions non autorisées doivent être rejetées.
+
+Une transaction SUCCEEDED ne doit jamais être transformée en FAILED à la suite d'une notification tardive ou incohérente.
+
+Une correction exceptionnelle doit suivre une procédure dédiée et conserver l'historique.
+
+## 6.4. Historisation
+
+Chaque changement doit enregistrer :
+- L'ancien état.
+- Le nouvel état.
+- La date.
+- L'origine du changement.
+- La référence de la notification.
+- Le motif.
+- L'acteur technique ou externe concerné.
+
+---
+
+# 7. P05 — GESTION DES PAIEMENTS MANUELS
+
+## 7.1. Objectif
+
+Cette fonctionnalité permet d'enregistrer les paiements réalisés sans passer par une transaction électronique initiée par Payment.
+
+Elle est indispensable pour prendre en charge les paiements en espèces et les autres paiements reçus directement.
+
+## 7.2. Moyens concernés
+
+- Espèces.
+- Virement bancaire reçu directement.
+- Dépôt bancaire.
+- Transfert Orange Money externe.
+- Transfert MTN Mobile Money externe.
+- Autre moyen externe autorisé.
+
+## 7.3. Principe
+
+Une application cliente peut demander à Payment d'enregistrer une opération déjà reçue.
+
+Payment ne vérifie pas les droits métier de la personne ayant encaissé l'argent. L'application cliente doit effectuer ce contrôle avant de transmettre la demande.
+
+Payment vérifie uniquement :
+- L'authenticité de la requête.
+- L'autorisation technique de l'application.
+- La validité des données.
+- La cohérence de la demande.
+- L'unicité de l'opération selon les règles d'idempotence.
+
+## 7.4. Informations nécessaires
+
+Chaque enregistrement doit contenir :
+
+**Informations financières**
+- Montant.
+- Devise.
+- Moyen de paiement.
+- Date réelle de réception.
+
+**Références**
+- Référence du payeur.
+- Référence externe de l'opération.
+- Identifiant du système source.
+- Référence externe du transfert ou du dépôt, si disponible.
+
+**Traçabilité**
+- Identifiant de l'utilisateur ayant effectué l'enregistrement.
+- Date d'enregistrement.
+- Description facultative.
+- Justificatif éventuel.
+
+## 7.5. Exemple : paiement en espèces
+
+Une application cliente transmet :
+
+```json
+{
+  "amount": 100000,
+  "currency": "XAF",
+  "paymentMethod": "CASH",
+  "payerReference": "USER-458",
+  "externalReference": "OP-2026-00125",
+  "sourceSystem": "APPLICATION-A",
+  "recordedBy": "USER-ADMIN-12",
+  "receivedAt": "2026-12-23T10:30:00+01:00",
+  "description": "Paiement reçu en espèces"
+}
+```
+
+Payment :
+1. Authentifie la requête.
+2. Vérifie les données.
+3. Vérifie l'idempotence.
+4. Crée l'enregistrement.
+5. Attribue un identifiant unique.
+6. Conserve l'auteur et les dates.
+7. Publie `PaymentRecorded`.
+8. Retourne le résultat à l'application cliente.
+
+## 7.6. Statuts
+
+| État | Signification |
+|---|---|
+| RECORDED | Paiement enregistré. |
+| PENDING_VALIDATION | Validation complémentaire requise. |
+| VALIDATED | Enregistrement validé. |
+| REJECTED | Enregistrement rejeté. |
+| CANCELLED | Enregistrement annulé selon une procédure autorisée. |
+
+La validation est une capacité configurable.
+
+L'application cliente détermine si une validation métier est nécessaire et indique à Payment le résultat de cette validation. Payment conserve les références et assure la traçabilité.
+
+## 7.7. Correction d'un enregistrement
+
+Un paiement manuel ne doit pas être supprimé silencieusement.
+
+Une correction doit :
+- Identifier l'enregistrement initial.
+- Enregistrer le motif.
+- Conserver les valeurs précédentes.
+- Conserver les nouvelles valeurs.
+- Identifier l'auteur.
+- Horodater la correction.
+- Publier un événement de correction.
+
+Si une application cliente a déjà traité le paiement, elle doit également recevoir l'information de correction afin de réconcilier ses propres données.
+
+## 7.8. Prévention des doublons
+
+Payment doit détecter les enregistrements susceptibles d'être dupliqués.
+
+Les contrôles peuvent utiliser :
+- La référence externe.
+- Le système source.
+- Le montant.
+- La devise.
+- Le moyen de paiement.
+- La date.
+- La référence du payeur.
+
+Une similitude ne doit pas nécessairement conduire à un rejet automatique. Deux paiements légitimes peuvent avoir les mêmes caractéristiques.
+
+---
+
+# 8. P06 — GESTION DES NOTIFICATIONS ET CONFIRMATIONS
+
+## 8.1. Objectif
+
+Cette fonctionnalité réceptionne les notifications envoyées par les prestataires et détermine si elles peuvent être utilisées pour mettre à jour une transaction.
+
+## 8.2. Workflow
+
+1. Le prestataire transmet une notification.
+2. Payment reçoit le message.
+3. Payment identifie le prestataire.
+4. Payment vérifie l'authenticité.
+5. Payment identifie la transaction.
+6. Payment vérifie le montant et la devise.
+7. Payment vérifie la référence externe.
+8. Payment vérifie la cohérence de l'état.
+9. Payment traite la notification.
+10. Payment publie l'événement approprié.
+
+## 8.3. Contrôles
+
+Payment doit vérifier :
+- La signature ou le mécanisme d'authentification.
+- L'identité du prestataire.
+- La référence de transaction.
+- Le montant.
+- La devise.
+- L'état communiqué.
+- L'absence de traitement antérieur.
+
+Une notification non authentifiée ne doit jamais confirmer une transaction.
+
+## 8.4. Notifications dupliquées
+
+Les notifications peuvent être envoyées plusieurs fois.
+
+Payment doit :
+- Détecter les doublons.
+- Conserver une référence d'événement lorsqu'elle existe.
+- Éviter les traitements répétés.
+- Éviter les doubles publications ayant des conséquences métier.
+
+## 8.5. Fiabilité
+
+Une notification reçue ne doit pas être perdue si un composant interne devient indisponible.
+
+Les mécanismes de persistance, de reprise et de mise en quarantaine des erreurs doivent être prévus.
+
+---
+
+# 9. P07 — GESTION DES REMBOURSEMENTS
+
+## 9.1. Objectif
+
+Cette fonctionnalité permet d'effectuer un remboursement total ou partiel d'un paiement déjà réussi.
+
+Payment exécute et suit le remboursement. Il ne décide pas de la raison commerciale ou contractuelle du remboursement.
+
+## 9.2. Origine de la demande
+
+Une application cliente transmet une demande autorisée avec :
+- La référence de la transaction initiale.
+- Le montant à rembourser.
+- La devise.
+- Le motif.
+- La référence de l'application cliente.
+- L'identifiant de l'acteur à l'origine de la demande.
+
+## 9.3. Règles métier
+
+1. Le paiement initial doit être SUCCEEDED.
+2. Le montant doit être positif.
+3. Le cumul des remboursements ne doit pas dépasser le montant initial.
+4. Chaque remboursement possède un identifiant unique.
+5. Un remboursement est suivi indépendamment du paiement initial.
+6. Une demande ne signifie pas que l'argent a déjà été retourné.
+7. La confirmation dépend du prestataire ou d'une preuve externe validée.
+8. Les remboursements partiels doivent être supportés lorsque le moyen le permet.
+9. Un remboursement doit conserver la référence du paiement initial.
+10. Une opération déjà remboursée intégralement ne peut pas faire l'objet d'un nouveau remboursement.
+
+## 9.4. Workflow électronique
+
+1. Payment reçoit la demande.
+2. Il vérifie la transaction initiale.
+3. Il calcule le montant encore remboursable.
+4. Il crée une opération de remboursement.
+5. Il transmet la demande au prestataire.
+6. Il suit son traitement.
+7. Il vérifie le résultat.
+8. Il confirme ou déclare l'échec.
+9. Il publie l'événement correspondant.
+
+## 9.5. Remboursements manuels
+
+Payment doit également permettre d'enregistrer un remboursement effectué hors plateforme.
+
+Exemples :
+- Restitution en espèces.
+- Virement bancaire externe.
+- Transfert Mobile Money externe.
+
+Dans ce cas, Payment enregistre la déclaration de remboursement et son justificatif éventuel. Il ne doit pas prétendre avoir exécuté lui-même le transfert.
+
+---
+
+# 10. P08 — VÉRIFICATION ET RAPPROCHEMENT DES TRANSACTIONS
+
+## 10.1. Objectif
+
+Cette fonctionnalité permet de comparer les informations internes avec celles des prestataires.
+
+Elle permet notamment de traiter les transactions dont le résultat reste incertain.
+
+## 10.2. Vérification individuelle
+
+Payment doit pouvoir interroger un prestataire pour obtenir le statut d'une transaction.
+
+Exemple :
+
+Une transaction est PENDING, mais aucune notification n'a été reçue.
+
+Payment :
+1. Récupère la référence externe.
+2. Interroge le prestataire.
+3. Récupère le statut.
+4. Vérifie la cohérence du résultat.
+5. Met à jour la transaction si nécessaire.
+6. Publie l'événement correspondant.
+
+## 10.3. Rapprochement global
+
+Le rapprochement peut utiliser :
+- Une API de consultation.
+- Un rapport du prestataire.
+- Un fichier d'extrait de transactions.
+- Un processus manuel contrôlé.
+
+Payment doit détecter :
+- Les transactions confirmées chez le prestataire mais absentes de ses enregistrements.
+- Les transactions PENDING alors que le prestataire indique un succès.
+- Les transactions SUCCEEDED non retrouvées chez le prestataire.
+- Les différences de montant.
+- Les différences de devise.
+- Les références inconnues.
+- Les opérations dupliquées.
+
+## 10.4. Gestion des anomalies
+
+Toute anomalie doit être enregistrée avec :
+- La transaction concernée.
+- La nature de l'anomalie.
+- La date de détection.
+- La source de l'information.
+- Le statut de résolution.
+- L'acteur ayant traité l'anomalie.
+
+Une anomalie ne doit pas entraîner automatiquement une modification financière non vérifiée.
+
+---
+
+# 11. P09 — SÉCURITÉ, IDEMPOTENCE, TRAÇABILITÉ ET AUDIT
+
+## 11.1. Objectif
+
+Cette fonctionnalité protège l'intégrité des opérations et garantit leur traçabilité.
+
+## 11.2. Isolation des applications
+
+Chaque opération doit être associée à son application cliente.
+
+Payment doit garantir qu'une application ne puisse pas consulter ou modifier les opérations d'une autre application sans autorisation explicite.
+
+Cette séparation est obligatoire pour permettre une utilisation multi-applications.
+
+## 11.3. Idempotence
+
+Payment doit empêcher la création involontaire de plusieurs opérations identiques à la suite :
+- D'un double clic.
+- D'une répétition HTTP.
+- D'un timeout.
+- D'une nouvelle tentative.
+- D'un callback dupliqué.
+- D'une livraison répétée d'événement.
+
+Les opérations sensibles doivent utiliser une clé d'idempotence.
+
+## 11.4. Sécurité
+
+Le service doit garantir :
+- L'authentification des applications clientes.
+- L'autorisation des opérations.
+- La sécurisation des communications.
+- La protection des secrets.
+- L'authentification des callbacks.
+- La protection des informations personnelles et financières.
+- La journalisation des actions sensibles.
+- La limitation des accès aux données.
+
+## 11.5. Audit
+
+Chaque opération sensible doit conserver :
+- L'identifiant de l'opération.
+- L'application source.
+- L'acteur externe lorsqu'il est fourni.
+- Le type d'action.
+- La date.
+- L'état avant et après.
+- Le motif.
+- La référence du prestataire.
+- Les informations nécessaires à l'analyse d'un incident.
+
+Les traces d'audit ne doivent pas être modifiables par les applications clientes.
+
+---
+
+# 12. CONTRATS D'INTÉGRATION ET ÉVÉNEMENTS
+
+## 12.1. Principe
+
+Payment communique avec les applications clientes par API et événements.
+
+Il ne doit pas accéder directement à leurs bases de données.
+
+Les applications clientes restent propriétaires de leurs données métier.
+
+## 12.2. Événements publiés
+
+### PaymentSucceeded
+
+Un paiement électronique a été confirmé.
+
+Données recommandées :
+- eventId.
+- paymentId.
+- transactionId.
+- sourceSystem.
+- externalReference.
+- amount.
+- currency.
+- paymentMethod.
+- provider.
+- providerReference.
+- payerReference.
+- confirmedAt.
+
+### PaymentRecorded
+
+Un paiement externe a été enregistré.
+
+Données :
+- eventId.
+- paymentId.
+- sourceSystem.
+- externalReference.
+- amount.
+- currency.
+- paymentMethod.
+- payerReference.
+- recordedBy.
+- receivedAt.
+- recordedAt.
+
+### PaymentValidated
+
+Un paiement manuel soumis à validation a été validé.
+
+### PaymentRejected
+
+Une opération a été rejetée.
+
+### PaymentFailed
+
+Une transaction a échoué de manière confirmée.
+
+### PaymentCancelled
+
+Une transaction a été annulée.
+
+### PaymentExpired
+
+Une transaction a expiré.
+
+### RefundSucceeded
+
+Un remboursement a été confirmé.
+
+### RefundFailed
+
+Un remboursement a échoué.
+
+### PaymentRecordCorrected
+
+Un enregistrement de paiement a été corrigé.
+
+### PaymentRecordCancelled
+
+Un enregistrement a été annulé selon une procédure autorisée.
+
+## 12.3. Publication fiable
+
+Payment doit utiliser un mécanisme fiable de publication des événements, par exemple Transactional Outbox.
+
+L'objectif est de garantir qu'une transaction confirmée en base puisse également donner lieu à la publication de son événement.
+
+Les consommateurs doivent être idempotents, car une même notification peut être livrée plusieurs fois.
+
+---
+
+# 13. MODÈLE DE DONNÉES MÉTIER INDICATIF
+
+Les entités suivantes constituent une base fonctionnelle. Leur structure technique doit être définie pendant la conception.
+
+## 13.1. PaymentRequest
+
+Représente une demande de paiement.
+
+Attributs :
+- id.
+- applicationId.
+- amount.
+- currency.
+- payerReference.
+- externalReference.
+- description.
+- status.
+- expiresAt.
+- createdAt.
+
+## 13.2. PaymentTransaction
+
+Représente une tentative de paiement électronique.
+
+Attributs :
+- id.
+- paymentRequestId.
+- applicationId.
+- internalReference.
+- provider.
+- providerReference.
+- paymentMethod.
+- amount.
+- currency.
+- status.
+- initiatedAt.
+- confirmedAt.
+- failureCode.
+- failureReason.
+
+## 13.3. ManualPayment
+
+Représente un paiement reçu hors plateforme.
+
+Attributs :
+- id.
+- applicationId.
+- amount.
+- currency.
+- paymentMethod.
+- payerReference.
+- externalReference.
+- receivedAt.
+- recordedAt.
+- recordedBy.
+- validationStatus.
+- description.
+
+## 13.4. Refund
+
+Représente un remboursement.
+
+Attributs :
+- id.
+- originalPaymentId.
+- applicationId.
+- amount.
+- currency.
+- refundMethod.
+- providerReference.
+- reason.
+- status.
+- requestedBy.
+- requestedAt.
+- confirmedAt.
+
+## 13.5. PaymentEvidence
+
+Représente une preuve associée à une opération.
+
+Attributs :
+- id.
+- paymentId.
+- fileReference.
+- fileType.
+- uploadedBy.
+- uploadedAt.
+
+Les fichiers peuvent être stockés dans un service de stockage dédié. Payment conserve leur référence et contrôle leur rattachement.
+
+## 13.6. PaymentStatusHistory
+
+Conserve l'historique des changements d'état.
+
+Attributs :
+- id.
+- entityType.
+- entityId.
+- previousStatus.
+- newStatus.
+- source.
+- reason.
+- changedAt.
+
+## 13.7. PaymentAuditLog
+
+Conserve les actions sensibles.
+
+Attributs :
+- id.
+- applicationId.
+- entityType.
+- entityId.
+- action.
+- actorReference.
+- actorType.
+- timestamp.
+- details.
+
+## 13.8. PaymentProvider
+
+Représente un prestataire intégré.
+
+Attributs :
+- id.
+- code.
+- name.
+- providerType.
+- active.
+- configurationReference.
+- supportedCurrencies.
+- supportedMethods.
+
+## 13.9. PaymentNotification
+
+Conserve les notifications reçues.
+
+Attributs :
+- id.
+- provider.
+- providerEventReference.
+- transactionReference.
+- payloadReference.
+- receivedAt.
+- processedAt.
+- processingStatus.
+- errorDetails.
+
+---
+
+# 14. SCÉNARIOS DE BOUT EN BOUT
+
+## Scénario A — Paiement Orange Money
+
+1. Une application transmet une demande de paiement.
+2. Payment crée la demande.
+3. L'utilisateur sélectionne Orange Money.
+4. Payment initialise la transaction.
+5. Le prestataire traite l'opération.
+6. Payment reçoit une notification.
+7. Payment authentifie la notification.
+8. Payment vérifie les informations.
+9. Payment confirme la transaction.
+10. Payment publie PaymentSucceeded.
+11. L'application cliente reçoit l'événement et effectue son propre traitement métier.
+
+## Scénario B — Paiement MTN MoMo
+
+Même processus, avec le connecteur MTN Mobile Money.
+
+## Scénario C — Paiement par carte bancaire
+
+1. L'application transmet une demande.
+2. Payment crée la demande.
+3. Payment initialise une session chez le prestataire.
+4. L'utilisateur est redirigé vers l'interface sécurisée.
+5. Le prestataire traite le paiement.
+6. Payment reçoit le résultat.
+7. Payment vérifie le statut réel.
+8. Payment confirme la transaction.
+9. Payment publie PaymentSucceeded.
+
+## Scénario D — Paiement en espèces
+
+1. Une application cliente demande l'enregistrement d'un paiement.
+2. Payment reçoit le montant, la devise et le moyen CASH.
+3. Payment authentifie l'application.
+4. Payment valide les données.
+5. Payment crée l'enregistrement.
+6. Payment conserve les références et l'auteur.
+7. Payment publie PaymentRecorded.
+8. L'application cliente reçoit l'événement.
+
+## Scénario E — Transfert Mobile Money externe
+
+1. Une personne effectue un transfert directement auprès d'un destinataire.
+2. L'application cliente demande l'enregistrement de cette opération.
+3. Payment reçoit les informations et la référence externe.
+4. Payment enregistre l'opération comme paiement externe.
+5. Payment conserve le justificatif éventuel.
+6. Payment publie PaymentRecorded.
+
+Cette opération n'est pas une transaction initiée par Payment.
+
+## Scénario F — Paiement en attente
+
+1. Payment initialise une transaction.
+2. Le prestataire retourne PENDING.
+3. Payment conserve cet état.
+4. Une notification ou une vérification ultérieure permet de connaître le résultat.
+5. Payment confirme uniquement lorsque le succès est établi.
+
+## Scénario G — Remboursement total
+
+1. L'application cliente transmet une demande de remboursement.
+2. Payment vérifie le paiement initial.
+3. Payment vérifie le montant remboursable.
+4. Payment initialise le remboursement.
+5. Le prestataire confirme l'opération.
+6. Payment publie RefundSucceeded.
+
+## Scénario H — Remboursement partiel
+
+1. Un paiement initial de 100 000 XAF existe.
+2. Une demande de remboursement de 30 000 XAF est reçue.
+3. Payment vérifie le montant disponible.
+4. Payment exécute ou enregistre le remboursement.
+5. Payment conserve le montant remboursé.
+6. Le solde remboursable devient 70 000 XAF.
+
+---
+
+# 15. EXIGENCES NON FONCTIONNELLES
+
+## 15.1. Fiabilité
+
+Le service doit :
+- Garantir la persistance des transactions.
+- Prévoir la reprise après incident.
+- Éviter les doubles traitements.
+- Gérer les indisponibilités des prestataires.
+- Conserver les notifications reçues.
+- Prévoir des mécanismes de rapprochement.
+
+## 15.2. Sécurité
+
+Le service doit :
+- Protéger les secrets.
+- Sécuriser les API.
+- Authentifier les prestataires.
+- Limiter les accès par application.
+- Protéger les données sensibles.
+- Journaliser les opérations sensibles.
+
+## 15.3. Performance
+
+Les opérations doivent être traitées de manière asynchrone lorsque le prestataire l'impose.
+
+Une transaction en attente ne doit pas immobiliser inutilement les ressources du service.
+
+## 15.4. Observabilité
+
+Le service doit fournir :
+- Des journaux structurés.
+- Des métriques.
+- Des traces distribuées.
+- Des indicateurs d'échec.
+- Des indicateurs de transactions en attente.
+- Des indicateurs de disponibilité des prestataires.
+- Des alertes en cas d'anomalie.
+
+## 15.5. Résilience
+
+Le service doit prévoir :
+- Des timeouts.
+- Des politiques de retry maîtrisées.
+- Des mécanismes de circuit breaker.
+- Une file de reprise des événements.
+- Une stratégie de gestion des erreurs définitives.
+- Une procédure de rapprochement.
+
+---
+
+# 16. CRITÈRES DE VALIDATION
+
+Le microservice doit être testé au minimum sur les cas suivants :
+
+### Demandes
+- Création d'une demande valide.
+- Refus d'un montant nul ou négatif.
+- Refus d'une devise non supportée.
+- Détection d'une demande dupliquée.
+- Expiration d'une demande.
+
+### Paiements électroniques
+- Initialisation Orange Money.
+- Initialisation MTN MoMo.
+- Initialisation d'un paiement par carte.
+- Gestion d'une réponse en attente.
+- Gestion d'un échec.
+- Confirmation d'une transaction.
+- Gestion d'un timeout.
+
+### Notifications
+- Callback authentifié.
+- Callback non authentifié.
+- Callback dupliqué.
+- Callback avec montant incohérent.
+- Callback avec référence inconnue.
+
+### Paiements manuels
+- Enregistrement en espèces.
+- Enregistrement d'un virement externe.
+- Enregistrement d'un transfert Mobile Money externe.
+- Enregistrement d'un paiement avec justificatif.
+- Détection d'un doublon.
+- Correction d'un enregistrement.
+- Annulation contrôlée d'un enregistrement.
+
+### Remboursements
+- Remboursement total.
+- Remboursement partiel.
+- Refus d'un montant excessif.
+- Remboursement en attente.
+- Remboursement échoué.
+- Remboursement manuel externe.
+
+### Rapprochement
+- Transaction confirmée chez le prestataire mais non confirmée dans Payment.
+- Transaction incohérente.
+- Transaction dupliquée.
+- Référence inconnue.
+- Différence de montant.
+
+### Sécurité
+- Application non authentifiée.
+- Application sans permission.
+- Accès à une opération d'une autre application.
+- Répétition d'une requête.
+- Protection des secrets.
+- Traçabilité des opérations sensibles.
+
+---
+
+# 17. DÉCISIONS MÉTIER À FINALISER
+
+Les sujets suivants doivent être arbitrés avant leur implémentation.
+
+| Sujet | Question à trancher |
+|---|---|
+| Validation manuelle | Payment enregistre-t-il immédiatement ou permet-il un statut de validation ? |
+| Correction | Une application peut-elle corriger un enregistrement ou doit-elle créer une opération compensatoire ? |
+| Remboursement manuel | Quel justificatif doit accompagner un remboursement externe ? |
+| Frais de transaction | Payment doit-il conserver les frais facturés par les prestataires ? |
+| Frais supportés | Le payeur ou le bénéficiaire supporte-t-il les frais ? |
+| Multi-devise | Quelles devises seront supportées au lancement ? |
+| Paiement partiel | Payment accepte-t-il plusieurs transactions indépendantes pour une même demande ? |
+| Expiration | Quelle durée de validité appliquer aux demandes et transactions ? |
+| Rapprochement | Quels prestataires proposent une API ou des fichiers de rapprochement ? |
+| Reçus | Payment doit-il produire un reçu technique de transaction ? |
+| Annulation | Quelles opérations peuvent être annulées et à quel moment ? |
+
+Ces décisions doivent être documentées avant de figer les contrats API.
+
+---
+
+# 18. RÈGLES FONDAMENTALES DE L'IMPLÉMENTATION
+
+1. Payment est un service générique indépendant.
+2. Il ne contient aucune logique métier propre aux applications clientes.
+3. Il ne gère aucun profil métier.
+4. Il ne connaît pas la nature commerciale des opérations.
+5. Il ne crée aucune facture.
+6. Il ne calcule aucun solde commercial.
+7. Il ne gère aucune dette.
+8. Il ne réalise aucune affectation comptable métier.
+9. Il ne décide pas pourquoi un remboursement est nécessaire.
+10. Il traite exclusivement les opérations de paiement.
+11. Il conserve les références externes sans en interpréter la signification.
+12. Il prend en charge les paiements électroniques et manuels.
+13. Il garantit la traçabilité des opérations.
+14. Il sécurise les échanges avec les prestataires.
+15. Il publie des événements fiables à destination des applications clientes.
+16. Il ne dépend pas directement de la base de données d'une application cliente.
+17. Il doit pouvoir être réutilisé par plusieurs applications sans modification de son cœur métier.
+
+---
+
+# 19. CONSIGNES DE DÉVELOPPEMENT
+
+L'implémentation doit être réalisée fonctionnalité par fonctionnalité.
+
+Pour chaque fonctionnalité, le développeur doit :
+
+1. Analyser le code existant.
+2. Identifier les composants déjà développés.
+3. Vérifier les responsabilités du microservice.
+4. Définir les règles métier détaillées.
+5. Définir les cas nominaux et alternatifs.
+6. Définir les transitions d'état.
+7. Définir les contrats API.
+8. Définir les événements publiés et consommés.
+9. Implémenter les règles métier.
+10. Implémenter les tests unitaires.
+11. Implémenter les tests d'intégration.
+12. Vérifier les cas d'erreur.
+13. Vérifier l'idempotence.
+14. Vérifier la sécurité.
+15. Documenter les comportements attendus.
+
+Aucune fonctionnalité ne doit être considérée comme terminée uniquement parce que son endpoint fonctionne.
+
+Elle doit respecter les règles métier, les scénarios d'erreur et les critères d'acceptation.
+
+---
+
+# CONCLUSION
+
+Payment doit constituer une infrastructure de paiement indépendante, capable de servir plusieurs applications.
+
+Son périmètre se limite aux demandes de paiement, aux transactions, aux moyens de paiement, aux prestataires, aux paiements manuels, aux remboursements, aux confirmations et à la traçabilité.
+
+Il ne doit connaître ni le contexte métier ni les règles de gestion des applications qui l'utilisent.
+
+**Principe directeur : Payment traite l'argent et les opérations de paiement ; les applications clientes restent responsables de la signification métier de ces opérations.**

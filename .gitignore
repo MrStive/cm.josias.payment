@@ -1,0 +1,12 @@
+.idea/
+.vscode/
+.gradle/
+**/.gradle/
+**/build/
+**/bin/
+!**/gradle/wrapper/gradle-wrapper.jar
+*.iml
+*.ipr
+*.iws
+out/
+.DS_Store

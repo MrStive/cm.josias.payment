@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="cm.josias.payment.adapter.rest.inbound.ApiExceptionHandlerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-23T12:15:21.180Z" hostname="domeni-ngameni-Latitude-5510" time="0.954">
+<testsuite name="cm.josias.payment.adapter.rest.inbound.ApiExceptionHandlerTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-28T10:16:05.121Z" hostname="domeni-ngameni-Latitude-5510" time="0.566">
   <properties/>
-  <testcase name="shouldMapDemoAlreadyExistsTo409()" classname="cm.josias.payment.adapter.rest.inbound.ApiExceptionHandlerTest" time="0.302"/>
-  <testcase name="shouldMapIllegalArgumentTo400()" classname="cm.josias.payment.adapter.rest.inbound.ApiExceptionHandlerTest" time="0.006"/>
-  <testcase name="shouldMapNoResourceFoundTo404()" classname="cm.josias.payment.adapter.rest.inbound.ApiExceptionHandlerTest" time="0.381"/>
+  <testcase name="shouldMapDemoAlreadyExistsTo409()" classname="cm.josias.payment.adapter.rest.inbound.ApiExceptionHandlerTest" time="0.094"/>
+  <testcase name="shouldMapIllegalArgumentTo400()" classname="cm.josias.payment.adapter.rest.inbound.ApiExceptionHandlerTest" time="0.008"/>
+  <testcase name="shouldMapNoResourceFoundTo404()" classname="cm.josias.payment.adapter.rest.inbound.ApiExceptionHandlerTest" time="0.372"/>
+  <testcase name="shouldPreserveExplicitHeadersAndFallbackToCorrelationIdFromMdc()" classname="cm.josias.payment.adapter.rest.inbound.ApiExceptionHandlerTest" time="0.006"/>
   <testcase name="shouldMapDemoNotFoundTo404WithPaymentCodeAndTraceId()" classname="cm.josias.payment.adapter.rest.inbound.ApiExceptionHandlerTest" time="0.007"/>
-  <testcase name="shouldDeriveHttpStatusFromGenericDomainExceptionCode()" classname="cm.josias.payment.adapter.rest.inbound.ApiExceptionHandlerTest" time="0.014"/>
-  <testcase name="shouldMapUnhandledExceptionTo500WithoutLeakingDetails()" classname="cm.josias.payment.adapter.rest.inbound.ApiExceptionHandlerTest" time="0.05"/>
-  <system-out><![CDATA[13:15:22.091 [Test worker] ERROR cm.josias.payment.adapter.rest.inbound.ApiExceptionHandler -- Unhandled exception for path /demos
+  <testcase name="shouldDeriveHttpStatusFromGenericDomainExceptionCode()" classname="cm.josias.payment.adapter.rest.inbound.ApiExceptionHandlerTest" time="0.013"/>
+  <testcase name="shouldMapUnhandledExceptionTo500WithoutLeakingDetails()" classname="cm.josias.payment.adapter.rest.inbound.ApiExceptionHandlerTest" time="0.049"/>
+  <system-out><![CDATA[11:16:05.646 [Test worker] ERROR cm.josias.payment.adapter.rest.inbound.ApiExceptionHandler -- Unhandled exception for path /demos
 java.lang.IllegalStateException: secret database password
-	at cm.josias.payment.adapter.rest.inbound.ApiExceptionHandlerTest.shouldMapUnhandledExceptionTo500WithoutLeakingDetails(ApiExceptionHandlerTest.java:113)
+	at cm.josias.payment.adapter.rest.inbound.ApiExceptionHandlerTest.shouldMapUnhandledExceptionTo500WithoutLeakingDetails(ApiExceptionHandlerTest.java:141)
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
 	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:701)

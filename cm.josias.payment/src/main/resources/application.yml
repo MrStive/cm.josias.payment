@@ -1,0 +1,72 @@
+---
+spring:
+  application:
+    name: "payment"
+  profiles:
+    default: "local"
+  datasource:
+    url: "jdbc:${DB_VENDOR:postgresql}://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_DATABASE:payment}"
+    username: "${DB_USER:postgres}"
+    password: "${DB_USER_PASSWORD:postgres}"
+    driver-class-name: "${DB_JDBC_DRIVER_CLASS_NAME:org.postgresql.Driver}"
+  jpa:
+    show-sql: false
+    generate-ddl: false
+    open-in-view: false
+    properties:
+      eclipselink.weaving: "false"
+      eclipselink.ddl-generation: "none"
+      eclipselink.target-database: "PostgreSQL"
+      eclipselink.logging.level: "WARNING"
+      eclipselink.logging.level.sql: "WARNING"
+  liquibase:
+    change-log: "classpath:cm/josias/payment/adapter/persistence/liquibase/changelog/master.xml"
+    enabled: true
+    contexts: "${LIQUIBASE_CONTEXT:}"
+  kafka:
+    bootstrap-servers: "${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}"
+    producer:
+      key-serializer: "org.apache.kafka.common.serialization.StringSerializer"
+      value-serializer: "org.apache.kafka.common.serialization.StringSerializer"
+      acks: "all"
+      retries: 2147483647
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: "${KAFKA_CONSUMER_GROUP_ID:payment}"
+      auto-offset-reset: "earliest"
+      key-deserializer: "org.apache.kafka.common.serialization.StringDeserializer"
+      value-deserializer: "org.apache.kafka.common.serialization.ByteArrayDeserializer"
+kapita:
+  security:
+    jwt:
+      issuer: "${JWT_ISSUER_URI:http://auth-service.local}"
+      audience: "${JWT_AUDIENCE:payment-api}"
+      public-key-location: "${JWT_PUBLIC_KEY_LOCATION:classpath:security/jwt-public.pem}"
+  kafka:
+    inbound:
+      max-attempts: "${KAPITA_KAFKA_INBOUND_MAX_ATTEMPTS:3}"
+payment:
+  messaging:
+    domain-events-topic: "${PAYMENT_DOMAIN_EVENTS_TOPIC:payment.domain.events}"
+    inbound-topic: "${PAYMENT_INBOUND_TOPIC:payment.demo.inbound}"
+  outbox:
+    enabled: "${PAYMENT_OUTBOX_ENABLED:true}"
+    poll-delay-ms: "${PAYMENT_OUTBOX_POLL_DELAY_MS:1000}"
+    max-attempts: "${PAYMENT_OUTBOX_MAX_ATTEMPTS:10}"
+    claim-limit: "${PAYMENT_OUTBOX_CLAIM_LIMIT:10}"
+    claim-lease-seconds: "${PAYMENT_OUTBOX_CLAIM_LEASE_SECONDS:300}"
+    send-timeout-seconds: "${PAYMENT_OUTBOX_SEND_TIMEOUT_SECONDS:10}"
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info"
+  endpoint:
+    health:
+      show-details: "never"
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true

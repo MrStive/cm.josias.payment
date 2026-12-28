@@ -1,0 +1,31 @@
+---
+openapi: "3.0.3"
+info:
+  title: "cm.josias.payment"
+  description: "Domain events consumed by cm.josias.payment"
+  version: "0.0.1"
+servers:
+- url: "http://localhost:8080"
+tags:
+- name: "Demo"
+  description: "Inbound Demo events"
+paths: {}
+components:
+  schemas:
+    DomainEventType:
+      type: "string"
+      enum:
+      - "DEMO_SYNC_REQUESTED"
+    DemoSyncRequestedEventDTO:
+      type: "object"
+      required:
+      - "demoId"
+      - "name"
+      properties:
+        demoId:
+          type: "string"
+          format: "uuid"
+        name:
+          type: "string"
+        description:
+          type: "string"

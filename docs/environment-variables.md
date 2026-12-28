@@ -1,0 +1,27 @@
+# Variables d'environnement — `cm.josias.payment`
+
+| Variable | Défaut | Description |
+|---|---|---|
+| `DB_VENDOR` | `postgresql` | Protocole JDBC |
+| `DB_HOST` | `localhost` | Hôte PostgreSQL |
+| `DB_PORT` | `5432` | Port PostgreSQL |
+| `DB_DATABASE` | `payment` | Nom de la base |
+| `DB_USER` | `postgres` | Utilisateur DB |
+| `DB_USER_PASSWORD` | `postgres` | Mot de passe DB |
+| `DB_JDBC_DRIVER_CLASS_NAME` | `org.postgresql.Driver` | Driver JDBC |
+| `LIQUIBASE_CONTEXT` | *(vide)* | Contexte Liquibase (`e2e` uniquement en test) |
+| `KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` | Brokers Kafka |
+| `KAFKA_CONSUMER_GROUP_ID` | `payment` | Groupe consommateur Kafka |
+| `JWT_ISSUER_URI` | `http://auth-service.local` | Issuer attendu dans les JWT |
+| `JWT_AUDIENCE` | `payment-api` | Audience attendue dans les JWT |
+| `JWT_PUBLIC_KEY_LOCATION` | `classpath:security/jwt-public.pem` | Clé publique RSA (PEM) pour valider RS256 |
+| `KAPITA_KAFKA_INBOUND_MAX_ATTEMPTS` | `3` | Nombre max de tentatives inbox avant quarantaine |
+| `PAYMENT_DOMAIN_EVENTS_TOPIC` | `payment.domain.events` | Topic Kafka des événements sortants |
+| `PAYMENT_INBOUND_TOPIC` | `payment.demo.inbound` | Topic Kafka des événements entrants |
+| `PAYMENT_OUTBOX_ENABLED` | `true` | Active le relay outbox |
+| `PAYMENT_OUTBOX_POLL_DELAY_MS` | `1000` | Délai de polling outbox (ms) |
+| `PAYMENT_OUTBOX_MAX_ATTEMPTS` | `10` | Tentatives max avant dead-letter outbox |
+| `PAYMENT_OUTBOX_CLAIM_LIMIT` | `10` | Taille de lot claim outbox |
+| `PAYMENT_OUTBOX_CLAIM_LEASE_SECONDS` | `300` | Durée de lease d'un claim outbox (s) |
+| `PAYMENT_OUTBOX_SEND_TIMEOUT_SECONDS` | `10` | Timeout d'envoi Kafka outbox (s) |
+| `KAPITA_PLATFORM_VERSION` | `0.2.0-SNAPSHOT` | Version du BOM/starters `platform-libs` |

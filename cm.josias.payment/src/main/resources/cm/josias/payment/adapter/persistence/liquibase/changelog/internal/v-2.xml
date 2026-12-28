@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.2.xsd">
+    <changeSet id="PAYMENT-2:1" author="domeni.ngameni">
+        <createTable tableName="t_domain_event_outbox">
+            <column name="c_id" type="uuid">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_domain_event_outbox"/>
+            </column>
+            <column name="c_event_type" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_aggregate_id" type="uuid">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_payload" type="text">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_created_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_attempts" type="int" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_last_error" type="varchar(2000)"/>
+            <column name="c_next_retry_at" type="timestamp with time zone" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_claimed_until" type="timestamp with time zone"/>
+            <column name="c_dead_lettered_at" type="timestamp with time zone"/>
+        </createTable>
+        <createIndex indexName="idx_domain_event_outbox_claim" tableName="t_domain_event_outbox">
+            <column name="c_next_retry_at"/>
+            <column name="c_created_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

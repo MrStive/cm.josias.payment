@@ -1,0 +1,86 @@
+---
+openapi: "3.0.3"
+info:
+  title: "cm.josias.payment"
+  description: "Domain events published by cm.josias.payment"
+  version: "0.0.1"
+servers:
+- url: "http://localhost:8080"
+tags:
+- name: "Payment"
+  description: "Payment domain events"
+paths: {}
+components:
+  schemas:
+    DomainEventEnvelope:
+      type: "object"
+      required:
+      - "eventId"
+      - "eventType"
+      - "aggregateId"
+      - "occurredAt"
+      - "payload"
+      properties:
+        eventId:
+          type: "string"
+          format: "uuid"
+        eventType:
+          $ref: "#/components/schemas/DomainEventType"
+        aggregateId:
+          type: "string"
+          format: "uuid"
+        occurredAt:
+          type: "string"
+          format: "date-time"
+        payload:
+          oneOf:
+          - $ref: "#/components/schemas/DemoCreatedEventDTO"
+          - $ref: "#/components/schemas/DemoUpdatedEventDTO"
+          - $ref: "#/components/schemas/DemoDeletedEventDTO"
+    DomainEventEnvelopePayload:
+      oneOf:
+      - $ref: "#/components/schemas/DemoCreatedEventDTO"
+      - $ref: "#/components/schemas/DemoUpdatedEventDTO"
+      - $ref: "#/components/schemas/DemoDeletedEventDTO"
+    DomainEventType:
+      type: "string"
+      enum:
+      - "DEMO_CREATED"
+      - "DEMO_UPDATED"
+      - "DEMO_DELETED"
+    DemoCreatedEventDTO:
+      type: "object"
+      required:
+      - "demoId"
+      properties:
+        demoId:
+          type: "string"
+          format: "uuid"
+        name:
+          type: "string"
+        reference:
+          type: "string"
+        description:
+          type: "string"
+    DemoUpdatedEventDTO:
+      type: "object"
+      required:
+      - "demoId"
+      properties:
+        demoId:
+          type: "string"
+          format: "uuid"
+        name:
+          type: "string"
+        reference:
+          type: "string"
+        description:
+          type: "string"
+    DemoDeletedEventDTO:
+      type: "object"
+      required:
+      - "demoId"
+      properties:
+        demoId:
+          type: "string"
+          format: "uuid"
