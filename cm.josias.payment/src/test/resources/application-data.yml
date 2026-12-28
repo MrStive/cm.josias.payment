@@ -11,6 +11,15 @@ kapita:
       issuer: "http://auth-service.local"
       public-key-location: "classpath:security/jwt-public.pem"
 payment:
+  providers:
+    active-environment: "SANDBOX"
+    secrets:
+      FLUTTERWAVE:
+        api-secret-key: "test-only-flw-key"
+        webhook-secret-hash: "test-only-flw-hash"
+      SIMULATED:
+        api-secret-key: "test-only-sim-key"
+        webhook-secret-hash: "test-only-sim-hash"
   messaging:
     domain-events-topic: "payment.domain.events"
     inbound-topic: "payment.demo.inbound"

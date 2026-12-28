@@ -11,6 +11,10 @@ tags:
   description: "Technical Demo smoke slice operations"
 - name: "Audit"
   description: "Immutable audit trail consultation (P09)"
+- name: "Provider"
+  description: "Payment provider technical administration (P03)"
+- name: "PaymentMethod"
+  description: "Available payment methods discovery (P03)"
 paths:
   /demos:
     get:
@@ -303,6 +307,216 @@ paths:
           description: "Unauthorized"
         "403":
           description: "Forbidden"
+  /admin/providers:
+    post:
+      tags:
+      - "Provider"
+      summary: "Register a payment provider configuration"
+      operationId: "registerPaymentProvider"
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: "#/components/parameters/IdempotencyKeyHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentProviderCreateDTO"
+      responses:
+        "201":
+          description: "Payment provider registered"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentProviderDTO"
+        "400":
+          description: "Invalid provider configuration"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "409":
+          description: "Provider already exists or idempotency conflict"
+        "422":
+          description: "Unsupported provider connector code"
+    get:
+      tags:
+      - "Provider"
+      summary: "List payment providers (technical admin)"
+      operationId: "listPaymentProviders"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "environment"
+        in: "query"
+        required: false
+        schema:
+          type: "string"
+      - name: "active"
+        in: "query"
+        required: false
+        schema:
+          type: "boolean"
+      - name: "page"
+        in: "query"
+        required: false
+        schema:
+          type: "integer"
+          minimum: 0
+          default: 0
+      - name: "size"
+        in: "query"
+        required: false
+        schema:
+          type: "integer"
+          minimum: 1
+          maximum: 100
+          default: 50
+      responses:
+        "200":
+          description: "Payment providers retrieved"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/PaymentProviderDTO"
+        "400":
+          description: "Invalid query parameters"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+  /admin/providers/{providerId}:
+    get:
+      tags:
+      - "Provider"
+      summary: "Get a payment provider by id"
+      operationId: "getPaymentProviderById"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "providerId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      responses:
+        "200":
+          description: "Payment provider retrieved"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentProviderDTO"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Payment provider not found"
+    put:
+      tags:
+      - "Provider"
+      summary: "Update a payment provider configuration"
+      operationId: "updatePaymentProvider"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "providerId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentProviderUpdateDTO"
+      responses:
+        "200":
+          description: "Payment provider updated"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentProviderDTO"
+        "400":
+          description: "Invalid provider configuration"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Payment provider not found"
+  /admin/providers/{providerId}/activation:
+    patch:
+      tags:
+      - "Provider"
+      summary: "Activate or deactivate a payment provider"
+      operationId: "changePaymentProviderActivation"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "providerId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentProviderActivationDTO"
+      responses:
+        "200":
+          description: "Payment provider activation updated"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentProviderDTO"
+        "400":
+          description: "Invalid input"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Payment provider not found"
+  /payment-methods:
+    get:
+      tags:
+      - "PaymentMethod"
+      summary: "List currently available payment methods for a currency"
+      operationId: "listAvailablePaymentMethods"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "currency"
+        in: "query"
+        required: false
+        schema:
+          type: "string"
+          default: "XAF"
+      responses:
+        "200":
+          description: "Available payment methods retrieved"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/AvailablePaymentMethodDTO"
+        "400":
+          description: "Invalid or unsupported currency"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
 components:
   parameters:
     IdempotencyKeyHeader:
@@ -398,3 +612,207 @@ components:
         occurredAt:
           type: "string"
           format: "date-time"
+    PaymentProviderCreateDTO:
+      type: "object"
+      required:
+      - "code"
+      - "name"
+      - "providerType"
+      - "environment"
+      - "baseUrl"
+      - "configurationReference"
+      - "authMechanism"
+      - "supportedMethods"
+      - "supportedCurrencies"
+      - "active"
+      - "supportsRefund"
+      - "supportsStatusCheck"
+      - "supportsSubaccountSplit"
+      properties:
+        code:
+          type: "string"
+          minLength: 2
+          maxLength: 50
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 150
+        providerType:
+          type: "string"
+        environment:
+          type: "string"
+        baseUrl:
+          type: "string"
+          maxLength: 500
+        configurationReference:
+          type: "string"
+          maxLength: 255
+        authMechanism:
+          type: "string"
+        supportedMethods:
+          type: "array"
+          minItems: 1
+          items:
+            type: "string"
+        supportedCurrencies:
+          type: "array"
+          minItems: 1
+          items:
+            type: "string"
+        active:
+          type: "boolean"
+        supportsRefund:
+          type: "boolean"
+        supportsStatusCheck:
+          type: "boolean"
+        supportsSubaccountSplit:
+          type: "boolean"
+        minAmount:
+          type: "number"
+        maxAmount:
+          type: "number"
+    PaymentProviderUpdateDTO:
+      type: "object"
+      required:
+      - "name"
+      - "baseUrl"
+      - "configurationReference"
+      - "authMechanism"
+      - "supportedMethods"
+      - "supportedCurrencies"
+      - "supportsRefund"
+      - "supportsStatusCheck"
+      - "supportsSubaccountSplit"
+      properties:
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 150
+        baseUrl:
+          type: "string"
+          maxLength: 500
+        configurationReference:
+          type: "string"
+          maxLength: 255
+        authMechanism:
+          type: "string"
+        supportedMethods:
+          type: "array"
+          minItems: 1
+          items:
+            type: "string"
+        supportedCurrencies:
+          type: "array"
+          minItems: 1
+          items:
+            type: "string"
+        supportsRefund:
+          type: "boolean"
+        supportsStatusCheck:
+          type: "boolean"
+        supportsSubaccountSplit:
+          type: "boolean"
+        minAmount:
+          type: "number"
+        maxAmount:
+          type: "number"
+        reason:
+          type: "string"
+    PaymentProviderActivationDTO:
+      type: "object"
+      required:
+      - "active"
+      properties:
+        active:
+          type: "boolean"
+        reason:
+          type: "string"
+    PaymentProviderDTO:
+      type: "object"
+      required:
+      - "id"
+      - "code"
+      - "name"
+      - "providerType"
+      - "environment"
+      - "active"
+      - "baseUrl"
+      - "configurationReference"
+      - "authMechanism"
+      - "supportedMethods"
+      - "supportedCurrencies"
+      - "supportsRefund"
+      - "supportsStatusCheck"
+      - "supportsSubaccountSplit"
+      - "createdAt"
+      - "updatedAt"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        code:
+          type: "string"
+        name:
+          type: "string"
+        providerType:
+          type: "string"
+        environment:
+          type: "string"
+        active:
+          type: "boolean"
+        baseUrl:
+          type: "string"
+        configurationReference:
+          type: "string"
+        authMechanism:
+          type: "string"
+        supportedMethods:
+          type: "array"
+          items:
+            type: "string"
+        supportedCurrencies:
+          type: "array"
+          items:
+            type: "string"
+        supportsRefund:
+          type: "boolean"
+        supportsStatusCheck:
+          type: "boolean"
+        supportsSubaccountSplit:
+          type: "boolean"
+        minAmount:
+          type: "number"
+        maxAmount:
+          type: "number"
+        createdAt:
+          type: "string"
+          format: "date-time"
+        updatedAt:
+          type: "string"
+          format: "date-time"
+    AvailablePaymentMethodDTO:
+      type: "object"
+      required:
+      - "paymentMethod"
+      - "providerCode"
+      - "currency"
+      - "supportsRefund"
+      - "supportsStatusCheck"
+      - "supportsSubaccountSplit"
+      properties:
+        paymentMethod:
+          type: "string"
+        providerCode:
+          type: "string"
+        currency:
+          type: "string"
+        supportsRefund:
+          type: "boolean"
+        supportsStatusCheck:
+          type: "boolean"
+        supportsSubaccountSplit:
+          type: "boolean"
+        minAmount:
+          type: "number"
+        maxAmount:
+          type: "number"

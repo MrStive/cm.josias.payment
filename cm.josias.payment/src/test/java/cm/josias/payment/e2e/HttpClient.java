@@ -90,29 +90,41 @@ public class HttpClient {
     return lastResponse;
   }
 
-  public HttpResponse get(String path) {
-    return execute(HttpMethod.GET, path, null);
+  public HttpResponse post(String path, String jsonBody) {
+    return execute(HttpMethod.POST, path, jsonBody, null);
   }
 
-  public HttpResponse post(String path, String jsonBody) {
-    return execute(HttpMethod.POST, path, jsonBody);
+  public HttpResponse postWithIdempotencyKey(String path, String idempotencyKey, String jsonBody) {
+    return execute(HttpMethod.POST, path, jsonBody, idempotencyKey);
   }
 
   public HttpResponse put(String path, String jsonBody) {
-    return execute(HttpMethod.PUT, path, jsonBody);
+    return execute(HttpMethod.PUT, path, jsonBody, null);
+  }
+
+  public HttpResponse patch(String path, String jsonBody) {
+    return execute(HttpMethod.PATCH, path, jsonBody, null);
   }
 
   public HttpResponse delete(String path) {
-    return execute(HttpMethod.DELETE, path, null);
+    return execute(HttpMethod.DELETE, path, null, null);
   }
 
-  private HttpResponse execute(HttpMethod method, String path, String jsonBody) {
+  public HttpResponse get(String path) {
+    return execute(HttpMethod.GET, path, null, null);
+  }
+
+  private HttpResponse execute(
+      HttpMethod method, String path, String jsonBody, String idempotencyKey) {
     var spec = restClient.method(method).uri(path);
     if (bearerToken != null && !bearerToken.isBlank()) {
       spec = spec.header(HttpHeaders.AUTHORIZATION, "Bearer " + bearerToken);
     }
     if (requestId != null && !requestId.isBlank()) {
       spec = spec.header("X-Request-Id", requestId);
+    }
+    if (idempotencyKey != null && !idempotencyKey.isBlank()) {
+      spec = spec.header("Idempotency-Key", idempotencyKey);
     }
     if (jsonBody != null) {
       spec = spec.contentType(MediaType.APPLICATION_JSON).body(jsonBody);

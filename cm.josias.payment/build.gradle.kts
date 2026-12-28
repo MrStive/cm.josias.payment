@@ -20,6 +20,7 @@ val lombokVersion = "1.18.46"
 val cucumberVersion = "7.34.3"
 val swaggerAnnotationsVersion = "2.2.55"
 val springdocVersion = "3.1.1"
+val resilience4jVersion = "2.3.0"
 
 java {
     toolchain {
@@ -57,6 +58,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-liquibase")
     implementation("org.postgresql:postgresql")
     implementation("org.jspecify:jspecify:1.0.0")
+    implementation("io.github.resilience4j:resilience4j-circuitbreaker:$resilience4jVersion")
+    implementation("io.github.resilience4j:resilience4j-retry:$resilience4jVersion")
 
     // Lombok
     compileOnly("org.projectlombok:lombok:$lombokVersion")
@@ -177,10 +180,16 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("mai
     onlyIf {
         !file(generatedSourceCodeDir.path + "/api/DemoApi.java").exists() ||
             !file(generatedSourceCodeDir.path + "/api/AuditApi.java").exists() ||
+            !file(generatedSourceCodeDir.path + "/api/ProviderApi.java").exists() ||
+            !file(generatedSourceCodeDir.path + "/api/PaymentMethodApi.java").exists() ||
             file(inputSpec.get()).lastModified() >
             file(generatedSourceCodeDir.path + "/api/DemoApi.java").lastModified() ||
             file(inputSpec.get()).lastModified() >
-            file(generatedSourceCodeDir.path + "/api/AuditApi.java").lastModified()
+            file(generatedSourceCodeDir.path + "/api/AuditApi.java").lastModified() ||
+            file(inputSpec.get()).lastModified() >
+            file(generatedSourceCodeDir.path + "/api/ProviderApi.java").lastModified() ||
+            file(inputSpec.get()).lastModified() >
+            file(generatedSourceCodeDir.path + "/api/PaymentMethodApi.java").lastModified()
     }
 }
 
@@ -295,11 +304,67 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>(
     }
 }
 
+tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>(
+    "flutterwaveOpenApiGenerate",
+) {
+    generatorName = "spring"
+    templateDir.set("$rootDir/specs/openapi/templates/spring-boot")
+    inputSpec = "$rootDir/specs/openapi/outbound/flutterwave-v3.yaml"
+    outputDir =
+        layout.buildDirectory
+            .dir("generated/sources/openapi/flutterwave")
+            .get()
+            .asFile.path
+    modelPackage = "cm.josias.generated.payment.adapter.outbound.provider.flutterwave"
+    invokerPackage.set("cm.josias.generated.payment.adapter.outbound.provider.flutterwave.support")
+    globalProperties.set(
+        mapOf(
+            "models" to "",
+            "modelDocs" to "false",
+            "modelTests" to "false",
+        ),
+    )
+    configOptions =
+        mapOf(
+            "dateLibrary" to "java8-localdatetime",
+            "library" to "spring-boot",
+            "interfaceOnly" to "true",
+            "useTags" to "true",
+            "skipDefaultInterface" to "true",
+            "useSpringBoot3" to "true",
+            "openApiNullable" to "false",
+        )
+    typeMappings =
+        mapOf(
+            "time" to "java.time.LocalTime",
+            "date" to "java.time.LocalDate",
+            "date-time" to "java.time.LocalDateTime",
+        )
+    importMappings =
+        mapOf(
+            "LocalTime" to "java.time.LocalTime",
+            "LocalDate" to "java.time.LocalDate",
+            "LocalDateTime" to "java.time.LocalDateTime",
+        )
+    val generatedSourceCodeDir =
+        file(
+            outputDir.get() +
+                "/src/main/java/cm/josias/generated/payment/adapter/outbound/provider/flutterwave",
+        )
+    doFirst { file(outputDir.get()).deleteRecursively() }
+    onlyIf {
+        !file(generatedSourceCodeDir.path + "/StandardPaymentRequest.java").exists() ||
+            file(inputSpec.get()).lastModified() >
+            file(generatedSourceCodeDir.path + "/StandardPaymentRequest.java").lastModified()
+    }
+}
+
 tasks.named<JavaCompile>("compileJava") {
     dependsOn(
         tasks.named("mainOpenApiGenerate"),
         tasks.named("domainEventsOpenApiGenerate"),
         tasks.named("inboundEventsOpenApiGenerate"),
+        tasks.named("flutterwaveOpenApiGenerate"),
     )
 }
 
@@ -318,6 +383,12 @@ sourceSets.main.get().java.srcDir(
 sourceSets.main.get().java.srcDir(
     layout.buildDirectory
         .dir("generated/sources/openapi/inbound-events/src/main/java")
+        .get()
+        .asFile.path,
+)
+sourceSets.main.get().java.srcDir(
+    layout.buildDirectory
+        .dir("generated/sources/openapi/flutterwave/src/main/java")
         .get()
         .asFile.path,
 )

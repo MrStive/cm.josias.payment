@@ -39,7 +39,8 @@ class LiquibaseAndJpaDataTest extends AbstractPostgresDataTest {
             "t_domain_event_outbox",
             "t_idempotency_key",
             "t_payment_audit_log",
-            "t_payment_status_history");
+            "t_payment_status_history",
+            "t_payment_provider");
   }
 
   @Test

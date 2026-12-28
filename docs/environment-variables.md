@@ -26,6 +26,16 @@
 | `PAYMENT_OUTBOX_SEND_TIMEOUT_SECONDS` | `10` | Timeout d'envoi Kafka outbox (s) |
 | `PAYMENT_SUPPORTED_CURRENCIES` | `XAF` | Devises ISO-4217 supportées (liste séparée par virgules) |
 | `PAYMENT_IDEMPOTENCY_TTL_HOURS` | `24` | Durée de conservation des clés d'idempotence (heures) |
+| `PAYMENT_ACTIVE_ENVIRONMENT` | `SANDBOX` | Environnement prestataire actif (`SANDBOX` ou `PRODUCTION`) |
+| `PAYMENT_PROVIDER_CONNECT_TIMEOUT_MS` | `3000` | Timeout de connexion HTTP vers les prestataires (ms) |
+| `PAYMENT_PROVIDER_READ_TIMEOUT_MS` | `8000` | Timeout de lecture HTTP vers les prestataires (ms) |
+| `PAYMENT_PROVIDER_CB_FAILURE_RATE` | `50` | Seuil de taux d'échec Resilience4j pour ouvrir le circuit breaker (%) |
+| `PAYMENT_PROVIDER_CB_MIN_CALLS` | `4` | Nombre minimal d'appels avant évaluation du circuit breaker |
+| `PAYMENT_PROVIDER_CB_WAIT_SECONDS` | `30` | Durée d'ouverture du circuit breaker avant passage en `HALF_OPEN` (s) |
+| `PAYMENT_PROVIDER_READ_RETRY_MAX_ATTEMPTS` | `2` | Nombre max de tentatives Resilience4j sur lectures `GET` idempotentes uniquement |
+| `PAYMENT_PROVIDER_READ_RETRY_WAIT_MS` | `200` | Délai entre deux retries `GET` vers un prestataire (ms) |
+| `FLUTTERWAVE_SECRET_KEY` | *(vide)* | Clé secrète API Flutterwave v3 (Bearer token, jamais stockée en base ni loguée) |
+| `FLUTTERWAVE_WEBHOOK_SECRET_HASH` | *(vide)* | Secret `verif-hash` des webhooks Flutterwave v3 (comparaison en temps constant) |
 | `KAPITA_PLATFORM_VERSION` | `0.2.0-SNAPSHOT` | Version du BOM/starters `platform-libs` |
 
-Variables réservées au connecteur Flutterwave v3 (T2+, voir [ADR 0005](adr/0005-flutterwave-v3-provider-integration.md)) : `FLUTTERWAVE_SECRET_KEY`, `FLUTTERWAVE_WEBHOOK_SECRET_HASH` (jamais stockées en base ni loguées).
+> **Sécurité secrets** : `t_payment_provider.c_configuration_reference` ne contient que des références opaques (`env:...`, `secret:...`, `vault:...`). Les secrets réels sont injectés via les variables d'environnement ci-dessus (voir [ADR 0005](adr/0005-flutterwave-v3-provider-integration.md)).

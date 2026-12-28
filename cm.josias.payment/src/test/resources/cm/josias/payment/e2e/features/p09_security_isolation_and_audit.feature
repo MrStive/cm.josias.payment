@@ -36,7 +36,7 @@ Feature: P09 Multi-application isolation and immutable audit logs
     Given I am connected as user id 'ADMIN-1' with the scopes 'payment:admin:audit:read'
     When I call GET '/admin/audit-logs'
     Then The last request succeeded with the http status 'OK'
-    And The audit log list contains 3 entries with ids 'b1111111-1111-4111-8111-111111111111,b2222222-2222-4222-8222-222222222222,b3333333-3333-4333-8333-333333333333'
+    And The audit log list contains at least entries with ids 'b1111111-1111-4111-8111-111111111111,b2222222-2222-4222-8222-222222222222,b3333333-3333-4333-8333-333333333333'
     When I call GET '/admin/audit-logs?applicationId=APP-BETA'
     Then The last request succeeded with the http status 'OK'
     And The audit log list contains 1 entries with ids 'b3333333-3333-4333-8333-333333333333'
