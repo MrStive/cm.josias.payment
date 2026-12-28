@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.2.xsd">
+    <changeSet id="PAYMENT-0:1" author="domeni.ngameni">
+        <createTable tableName="t_demo">
+            <column name="c_id" type="uuid">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_demo"/>
+            </column>
+            <column name="c_name" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_reference" type="varchar(50)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_demo_reference"/>
+            </column>
+            <column name="c_description" type="varchar(255)"/>
+            <column name="c_deleted" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_version" type="int8" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet id="PAYMENT-0:2" author="domeni.ngameni" context="e2e">
+        <insert tableName="t_demo">
+            <column name="c_id" value="11111111-1111-4111-8111-111111111111"/>
+            <column name="c_name" value="FetchDemo_Name1"/>
+            <column name="c_reference" value="DEMO-001"/>
+            <column name="c_description" value="FetchDemo_Name1_Description"/>
+        </insert>
+        <insert tableName="t_demo">
+            <column name="c_id" value="22222222-2222-4222-8222-222222222222"/>
+            <column name="c_name" value="FetchDemo_Name2"/>
+            <column name="c_reference" value="DEMO-002"/>
+            <column name="c_description" value="FetchDemo_Name2_Description"/>
+        </insert>
+        <insert tableName="t_demo">
+            <column name="c_id" value="33333333-3333-4333-8333-333333333333"/>
+            <column name="c_name" value="FetchDemo_Deleted"/>
+            <column name="c_reference" value="DEMO-003"/>
+            <column name="c_description" value="FetchDemo_Deleted_Description"/>
+            <column name="c_deleted" valueBoolean="true"/>
+        </insert>
+        <insert tableName="t_demo">
+            <column name="c_id" value="44444444-4444-4444-8444-444444444444"/>
+            <column name="c_name" value="UpdateTarget_InitialDemo"/>
+            <column name="c_reference" value="DEMO-102"/>
+            <column name="c_description" value="UpdateTarget_InitialDemo_Description"/>
+        </insert>
+        <insert tableName="t_demo">
+            <column name="c_id" value="55555555-5555-4555-8555-555555555555"/>
+            <column name="c_name" value="ExistingDemo_ConflictName"/>
+            <column name="c_reference" value="DEMO-110"/>
+            <column name="c_description" value="ExistingDemo_ConflictName_Description"/>
+        </insert>
+        <insert tableName="t_demo">
+            <column name="c_id" value="66666666-6666-4666-8666-666666666666"/>
+            <column name="c_name" value="DeleteTarget_InitialDemo"/>
+            <column name="c_reference" value="DEMO-300"/>
+            <column name="c_description" value="DeleteTarget_InitialDemo_Description"/>
+        </insert>
+        <insert tableName="t_demo">
+            <column name="c_id" value="77777777-7777-4777-8777-777777777777"/>
+            <column name="c_name" value="ExistingDemo_ConflictName1"/>
+            <column name="c_reference" value="DEMO-301"/>
+            <column name="c_description" value="ExistingDemo_ConflictName1_Description"/>
+        </insert>
+        <insert tableName="t_demo">
+            <column name="c_id" value="a1111111-1111-4111-8111-111111111111"/>
+            <column name="c_name" value="UpdateSameName_TargetDemo"/>
+            <column name="c_reference" value="DEMO-103"/>
+            <column name="c_description" value="UpdateSameName_TargetDemo_Description"/>
+        </insert>
+        <insert tableName="t_demo">
+            <column name="c_id" value="a2222222-2222-4222-8222-222222222222"/>
+            <column name="c_name" value="SyncUpdateTarget_InitialDemo"/>
+            <column name="c_reference" value="DEMO-200"/>
+            <column name="c_description" value="SyncUpdateTarget_InitialDemo_Description"/>
+        </insert>
+        <insert tableName="t_demo">
+            <column name="c_id" value="a3333333-3333-4333-8333-333333333333"/>
+            <column name="c_name" value="FetchDemo_DeletedReusable"/>
+            <column name="c_reference" value="DEMO-004"/>
+            <column name="c_description" value="FetchDemo_DeletedReusable_Description"/>
+            <column name="c_deleted" valueBoolean="true"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

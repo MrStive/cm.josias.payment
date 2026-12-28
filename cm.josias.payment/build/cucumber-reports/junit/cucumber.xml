@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="Cucumber" time="62.947" tests="35" skipped="0" failures="0" errors="0" timestamp="2026-12-23T12:16:52.831101259Z">
-<testcase classname="Demo Creating" name="Create Demo" time="6.639">
+<testsuite name="Cucumber" time="62.952" tests="35" skipped="0" failures="0" errors="0" timestamp="2026-12-28T10:16:17.873622571Z">
+<testcase classname="Demo Creating" name="Create Demo" time="3.778">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:write'.passed
 And I assume that no demo with the following name is inside the database....passed
@@ -19,7 +19,7 @@ Then After max 5 seconds, I should see that the demo with the following data is 
 And After max 60 seconds, I should see that an event with the following data has been emitted through the channel 'payment.domain.events'.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo Creating" name="Reuse the name of a soft-deleted Demo" time="0.222">
+<testcase classname="Demo Creating" name="Reuse the name of a soft-deleted Demo" time="0.187">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:write'.passed
 And I assume that the demos with the following data are inside the database.passed
@@ -27,7 +27,7 @@ When I create the Demo with the following data..............................pass
 Then After max 5 seconds, I should see that the demo with the following data is persisted in the database.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo Creating" name="Try to create a Demo when one with the same name already exists" time="1.037">
+<testcase classname="Demo Creating" name="Try to create a Demo when one with the same name already exists" time="1.022">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:write'.passed
 And I assume that the demos with the following data are inside the database.passed
@@ -36,7 +36,7 @@ Then The last request failed with the http status 'CONFLICT' and error code 'PAY
 And No 'DEMO_CREATED' event should be emitted for demo name 'FetchDemo_Name1'.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo Creating" name="Try to create a Demo with invalid payloads" time="0.219">
+<testcase classname="Demo Creating" name="Try to create a Demo with invalid payloads" time="0.226">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:write'.passed
 When I try to create a new Demo with raw payload '{"name":"","description":"bad"}'.passed
@@ -49,7 +49,7 @@ When I try to create a new Demo with raw payload '{invalid-json'............pass
 Then The last request failed with the http status 'BAD_REQUEST' and error code 'PAYMENT-400-VALIDATION'.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo Creating" name="Try to create a Demo without permission" time="0.117">
+<testcase classname="Demo Creating" name="Try to create a Demo without permission" time="0.093">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes ''.passed
 When I try to create a new Demo with the following data.....................passed
@@ -59,14 +59,14 @@ When I try to create a new Demo with the following data.....................pass
 Then The last request failed with the http status 'FORBIDDEN' and error code ''.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo Creating" name="Try to create a Demo without authentication" time="0.065">
+<testcase classname="Demo Creating" name="Try to create a Demo without authentication" time="0.042">
 <system-out><![CDATA[
 Given I am not authenticated................................................passed
 When I try to create a new Demo with the following data.....................passed
 Then The last request failed with the http status 'UNAUTHORIZED' and error code ''.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo Deleting" name="Delete an existing Demo" time="0.802">
+<testcase classname="Demo Deleting" name="Delete an existing Demo" time="0.777">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:write,demo:read'.passed
 And I assume that the demos with the following data are inside the database.passed
@@ -80,7 +80,7 @@ When I try to delete the Demo identified by '66666666-6666-4666-8666-66666666666
 Then The last request failed with the http status 'NOT_FOUND' and error code 'PAYMENT-404-000'.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo Deleting" name="Try to delete a non existing or soft-deleted Demo" time="0.086">
+<testcase classname="Demo Deleting" name="Try to delete a non existing or soft-deleted Demo" time="0.092">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:write'.passed
 And I assume that the demos with the following data are not inside the database.passed
@@ -90,7 +90,7 @@ When I try to delete the Demo identified by '33333333-3333-4333-8333-33333333333
 Then The last request failed with the http status 'NOT_FOUND' and error code 'PAYMENT-404-000'.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo Deleting" name="Try to delete a Demo without permission or authentication" time="0.085">
+<testcase classname="Demo Deleting" name="Try to delete a Demo without permission or authentication" time="0.097">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes ''.passed
 And I assume that the demos with the following data are inside the database.passed
@@ -104,7 +104,7 @@ When I try to delete the Demo identified by '77777777-7777-4777-8777-77777777777
 Then The last request failed with the http status 'UNAUTHORIZED' and error code ''.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo - Fetch Demo By Id" name="Fetch Demo by id" time="0.062">
+<testcase classname="Demo - Fetch Demo By Id" name="Fetch Demo by id" time="0.07">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:read'.passed
 And I assume that the demos with the following data are inside the database.passed
@@ -112,7 +112,7 @@ When I fetch demo identified by '11111111-1111-4111-8111-111111111111'......pass
 Then I should see that demo with the following data has been fetched........passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo - Fetch Demo By Id" name="Fetch soft-deleted Demo returns 404" time="0.044">
+<testcase classname="Demo - Fetch Demo By Id" name="Fetch soft-deleted Demo returns 404" time="0.061">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:read'.passed
 And I assume that the demos with the following data are inside the database.passed
@@ -120,7 +120,7 @@ When I try to fetch demo identified by '33333333-3333-4333-8333-333333333333'.pa
 Then The last request failed with the http status 'NOT_FOUND' and error code 'PAYMENT-404-000'.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo - Fetch Demo By Id" name="Fetch Non Existent Demo and propagate X-Request-Id" time="0.059">
+<testcase classname="Demo - Fetch Demo By Id" name="Fetch Non Existent Demo and propagate X-Request-Id" time="0.088">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:read'.passed
 And I use the request id 'trace-e2e-12345'..................................passed
@@ -130,14 +130,14 @@ Then The last request failed with the http status 'NOT_FOUND' and error code 'PA
 And The last error response has path '/demos/99999999-9999-4999-8999-999999999999' and traceId 'trace-e2e-12345'.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo - Fetch Demo By Id" name="Fetch Demo with malformed UUID" time="0.05">
+<testcase classname="Demo - Fetch Demo By Id" name="Fetch Demo with malformed UUID" time="0.077">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:read'.passed
 When I try to fetch demo identified by 'not-a-uuid'.........................passed
 Then The last request failed with the http status 'BAD_REQUEST' and error code 'PAYMENT-400-VALIDATION'.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo - Fetch Demo By Id" name="Fetch Demo By Id without the necessary permission" time="0.069">
+<testcase classname="Demo - Fetch Demo By Id" name="Fetch Demo By Id without the necessary permission" time="0.097">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes ''.passed
 And I assume that the demos with the following data are inside the database.passed
@@ -155,7 +155,7 @@ When I try to fetch demo identified by '11111111-1111-4111-8111-111111111111'.pa
 Then The last request failed with the http status 'UNAUTHORIZED' and error code ''.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo - Fetch All" name="Fetch all Demos excluding soft-deleted rows" time="0.131">
+<testcase classname="Demo - Fetch All" name="Fetch all Demos excluding soft-deleted rows" time="0.135">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:read'.passed
 And I assume that the demos with the following data are inside the database.passed
@@ -164,7 +164,7 @@ Then I should see that the following demos are among the fetched ones.......pass
 And I should see that the following demos are not among the fetched ones....passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo - Fetch All" name="Paginate demos deterministically with distinct items per page" time="0.094">
+<testcase classname="Demo - Fetch All" name="Paginate demos deterministically with distinct items per page" time="0.087">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:read'.passed
 When I fetch all demos with page 0 and size 1...............................passed
@@ -174,7 +174,7 @@ Then I should see that 1 demo has been fetched..............................pass
 And I should see that the fetched demo differs from the previous page.......passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo - Fetch All" name="Reject invalid pagination parameters" time="0.137">
+<testcase classname="Demo - Fetch All" name="Reject invalid pagination parameters" time="0.112">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:read'.passed
 When I try to fetch all demos with page -1 and size 10......................passed
@@ -185,7 +185,7 @@ When I try to fetch all demos with page 0 and size 101......................pass
 Then The last request failed with the http status 'BAD_REQUEST' and error code 'PAYMENT-400-VALIDATION'.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo - Fetch All" name="Fetch all demos without the necessary permission" time="0.094">
+<testcase classname="Demo - Fetch All" name="Fetch all demos without the necessary permission" time="0.126">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes ''.passed
 When I try to fetch all demos with page 0 and size 10.......................passed
@@ -198,14 +198,14 @@ When I try to fetch all demos with page 0 and size 10.......................pass
 Then The last request failed with the http status 'FORBIDDEN' and error code ''.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo - Fetch All" name="Fetch all demos without authentication" time="0.025">
+<testcase classname="Demo - Fetch All" name="Fetch all demos without authentication" time="0.027">
 <system-out><![CDATA[
 Given I am not authenticated................................................passed
 When I try to fetch all demos with page 0 and size 10.......................passed
 Then The last request failed with the http status 'UNAUTHORIZED' and error code ''.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Sync demo after receiving DEMO_SYNC_REQUESTED events" name="Create a new Demo after receiving DEMO_SYNC_REQUESTED without emitting outbound events" time="1.162">
+<testcase classname="Sync demo after receiving DEMO_SYNC_REQUESTED events" name="Create a new Demo after receiving DEMO_SYNC_REQUESTED without emitting outbound events" time="1.16">
 <system-out><![CDATA[
 Given I assume that the demos with the following data are not inside the database.passed
 When An inbound event with the following data is received...................passed
@@ -215,7 +215,7 @@ And The demo identified by '88888888-8888-4888-8888-888888888888' in database sh
 And No outbound event should be emitted for demo id '88888888-8888-4888-8888-888888888888'.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Sync demo after receiving DEMO_SYNC_REQUESTED events" name="Update an existing Liquibase fixture Demo after receiving DEMO_SYNC_REQUESTED" time="1.142">
+<testcase classname="Sync demo after receiving DEMO_SYNC_REQUESTED events" name="Update an existing Liquibase fixture Demo after receiving DEMO_SYNC_REQUESTED" time="1.146">
 <system-out><![CDATA[
 Given I assume that the demos with the following data are inside the database.passed
 When An inbound event with the following data is received...................passed
@@ -225,7 +225,7 @@ And I should see that the Demo's immutable fields have not been modified....pass
 And No outbound event should be emitted for demo id 'a2222222-2222-4222-8222-222222222222'.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Sync demo after receiving DEMO_SYNC_REQUESTED events" name="Create a Demo without description from DEMO_SYNC_REQUESTED" time="0.333">
+<testcase classname="Sync demo after receiving DEMO_SYNC_REQUESTED events" name="Create a Demo without description from DEMO_SYNC_REQUESTED" time="0.335">
 <system-out><![CDATA[
 Given I assume that the demos with the following data are not inside the database.passed
 When An inbound event with the following data is received...................passed
@@ -233,7 +233,7 @@ Then After max 15 seconds, I should see that the inbox event with the following 
 And After max 15 seconds, I should see that the demo with the following data is persisted in the database.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Sync demo after receiving DEMO_SYNC_REQUESTED events" name="Ignore duplicate eventId without side effects" time="1.158">
+<testcase classname="Sync demo after receiving DEMO_SYNC_REQUESTED events" name="Ignore duplicate eventId without side effects" time="1.162">
 <system-out><![CDATA[
 Given I assume that the demos with the following data are not inside the database.passed
 When An inbound event with the following data is received...................passed
@@ -245,7 +245,7 @@ And After max 5 seconds, I should see that the demo with the following data is p
 And The demo identified by '88888888-8888-4888-8888-888888888890' in database should still have version 1.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Sync demo after receiving DEMO_SYNC_REQUESTED events" name="Quarantine invalid inbound messages and keep processing subsequent valid events" time="1.21">
+<testcase classname="Sync demo after receiving DEMO_SYNC_REQUESTED events" name="Quarantine invalid inbound messages and keep processing subsequent valid events" time="1.211">
 <system-out><![CDATA[
 When An invalid raw inbound payload '{invalid-json-payload' is received on channel 'payment.demo.inbound'.passed
 Then After max 15 seconds, I should see that an invalid inbox event with status 'QUARANTINED' is persisted in the database.passed
@@ -260,7 +260,7 @@ Then After max 15 seconds, I should see that the inbox event with the following 
 And After max 15 seconds, I should see that the demo with the following data is persisted in the database.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo Updating" name="Update an existing Demo" time="0.636">
+<testcase classname="Demo Updating" name="Update an existing Demo" time="0.638">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:write'.passed
 And I assume that the demos with the following data are inside the database.passed
@@ -271,7 +271,7 @@ And After max 60 seconds, I should see that an event with the following data has
 And After max 10 seconds, the outbox table should have no pending rows for the last demo.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo Updating" name="Update an existing Demo keeping its current name" time="0.383">
+<testcase classname="Demo Updating" name="Update an existing Demo keeping its current name" time="0.373">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:write'.passed
 And I assume that the demos with the following data are inside the database.passed
@@ -280,7 +280,7 @@ Then After max 5 seconds, I should see that the demo with the following data is 
 And After max 60 seconds, I should see that an event with the following data has been emitted through the channel 'payment.domain.events'.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo Updating" name="Try to update a non existing or soft-deleted Demo" time="0.087">
+<testcase classname="Demo Updating" name="Try to update a non existing or soft-deleted Demo" time="0.079">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:write'.passed
 And I assume that the demos with the following data are not inside the database.passed
@@ -290,7 +290,7 @@ When I try to update the Demo identified by '33333333-3333-4333-8333-33333333333
 Then The last request failed with the http status 'NOT_FOUND' and error code 'PAYMENT-404-000'.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo Updating" name="Try to update a Demo using a name already used by another Demo" time="0.053">
+<testcase classname="Demo Updating" name="Try to update a Demo using a name already used by another Demo" time="0.058">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:write'.passed
 And I assume that the demos with the following data are inside the database.passed
@@ -298,7 +298,7 @@ When I try to update the Demo identified by '77777777-7777-4777-8777-77777777777
 Then The last request failed with the http status 'CONFLICT' and error code 'PAYMENT-409-000'.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo Updating" name="Try to update a Demo with invalid payloads" time="0.074">
+<testcase classname="Demo Updating" name="Try to update a Demo with invalid payloads" time="0.077">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:write'.passed
 When I try to update the Demo identified by '11111111-1111-4111-8111-111111111111' with raw payload '{"name":"   ","description":"bad"}'.passed
@@ -307,7 +307,7 @@ When I try to update the Demo identified by '11111111-1111-4111-8111-11111111111
 Then The last request failed with the http status 'BAD_REQUEST' and error code 'PAYMENT-400-VALIDATION'.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Demo Updating" name="Try to update a Demo without permission or authentication" time="0.07">
+<testcase classname="Demo Updating" name="Try to update a Demo without permission or authentication" time="0.079">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes ''.passed
 When I try to update the Demo identified by '55555555-5555-4555-8555-555555555555' with the following data.passed
@@ -320,7 +320,7 @@ When I try to update the Demo identified by '55555555-5555-4555-8555-55555555555
 Then The last request failed with the http status 'UNAUTHORIZED' and error code ''.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Security, JWT validation, and Actuator probes" name="Actuator probes and info endpoints are public without leaking health details" time="0.176">
+<testcase classname="Security, JWT validation, and Actuator probes" name="Actuator probes and info endpoints are public without leaking health details" time="0.184">
 <system-out><![CDATA[
 Given I am not authenticated................................................passed
 When I call GET '/actuator/health'..........................................passed
@@ -334,7 +334,7 @@ When I call GET '/actuator/info'............................................pass
 Then The last request succeeded with the http status 'OK'...................passed
 ]]></system-out>
 </testcase>
-<testcase classname="Security, JWT validation, and Actuator probes" name="Invalid JWT tokens are rejected with 401" time="0.109">
+<testcase classname="Security, JWT validation, and Actuator probes" name="Invalid JWT tokens are rejected with 401" time="0.122">
 <system-out><![CDATA[
 Given I am connected with an 'expired' token................................passed
 When I call GET '/demos'....................................................passed
@@ -350,7 +350,7 @@ When I call GET '/demos'....................................................pass
 Then The last request failed with the http status 'UNAUTHORIZED' and error code ''.passed
 ]]></system-out>
 </testcase>
-<testcase classname="Security, JWT validation, and Actuator probes" name="Unknown routes are denied by default even for authenticated callers" time="0.03">
+<testcase classname="Security, JWT validation, and Actuator probes" name="Unknown routes are denied by default even for authenticated callers" time="0.036">
 <system-out><![CDATA[
 Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:read,demo:write'.passed
 When I call GET '/unknown-route'............................................passed

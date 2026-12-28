@@ -3,25 +3,25 @@
   <groupId>com.domeni.kapita</groupId>
   <artifactId>kapita-jpa-eclipselink-autoconfigure</artifactId>
   <versioning>
-    <lastUpdated>20261223120738</lastUpdated>
+    <lastUpdated>20261228101038</lastUpdated>
     <snapshot>
       <localCopy>true</localCopy>
     </snapshot>
     <snapshotVersions>
       <snapshotVersion>
-        <extension>pom</extension>
-        <value>0.2.0-SNAPSHOT</value>
-        <updated>20261223120738</updated>
-      </snapshotVersion>
-      <snapshotVersion>
         <extension>jar</extension>
         <value>0.2.0-SNAPSHOT</value>
-        <updated>20261223120738</updated>
+        <updated>20261228101038</updated>
       </snapshotVersion>
       <snapshotVersion>
         <extension>module</extension>
         <value>0.2.0-SNAPSHOT</value>
-        <updated>20261223120738</updated>
+        <updated>20261228101038</updated>
+      </snapshotVersion>
+      <snapshotVersion>
+        <extension>pom</extension>
+        <value>0.2.0-SNAPSHOT</value>
+        <updated>20261228101038</updated>
       </snapshotVersion>
     </snapshotVersions>
   </versioning>

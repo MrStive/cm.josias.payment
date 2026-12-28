@@ -1,0 +1,209 @@
+---
+openapi: "3.0.3"
+info:
+  title: "cm.josias.payment"
+  description: "REST API endpoints for cm.josias.payment"
+  version: "0.0.1"
+servers:
+- url: "http://localhost:8080"
+tags:
+- name: "Demo"
+  description: "Technical Demo smoke slice operations"
+paths:
+  /demos:
+    get:
+      tags:
+      - "Demo"
+      summary: "Fetch all Demos"
+      description: "Fetch all Demos, paginated and ordered by id"
+      operationId: "fetchAllDemo"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "page"
+        in: "query"
+        required: false
+        schema:
+          type: "integer"
+          minimum: 0
+          default: 0
+      - name: "size"
+        in: "query"
+        required: false
+        schema:
+          type: "integer"
+          minimum: 1
+          maximum: 100
+          default: 50
+      responses:
+        "200":
+          description: "successful operation"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/DemoDTO"
+        "400":
+          description: "Invalid pagination parameters"
+        "401":
+          description: "Unauthorized"
+    post:
+      tags:
+      - "Demo"
+      summary: "Create a new Demo"
+      description: "Create a new Demo"
+      operationId: "createDemo"
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DemoCreateDTO"
+      responses:
+        "201":
+          description: "Demo created"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoDTO"
+        "400":
+          description: "Invalid input"
+        "401":
+          description: "Unauthorized"
+        "409":
+          description: "Demo name already exists"
+  /demos/{demoId}:
+    get:
+      tags:
+      - "Demo"
+      summary: "Fetch demo by id"
+      description: "Fetch demo by id"
+      operationId: "fetchDemoById"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "demoId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+        description: "UUID of the demo to fetch"
+      responses:
+        "200":
+          description: "successful operation"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoDTO"
+        "401":
+          description: "Unauthorized"
+        "404":
+          description: "Demo not found"
+    put:
+      tags:
+      - "Demo"
+      summary: "Update an existing demo"
+      description: "Update an existing demo"
+      operationId: "updateDemo"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "demoId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+        description: "UUID of the demo to update"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DemoUpdateDTO"
+      responses:
+        "200":
+          description: "Demo updated"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoDTO"
+        "400":
+          description: "Invalid input"
+        "401":
+          description: "Unauthorized"
+        "404":
+          description: "Demo not found"
+        "409":
+          description: "Demo name already in use by another demo"
+    delete:
+      tags:
+      - "Demo"
+      summary: "Delete an existing demo"
+      description: "Delete an existing demo"
+      operationId: "deleteDemo"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "demoId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+        description: "UUID of the demo to delete"
+      responses:
+        "204":
+          description: "Demo deleted successfully"
+        "401":
+          description: "Unauthorized"
+        "404":
+          description: "Demo not found"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: "http"
+      scheme: "bearer"
+      bearerFormat: "JWT"
+  schemas:
+    DemoDTO:
+      type: "object"
+      required:
+      - "id"
+      - "name"
+      - "reference"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        name:
+          type: "string"
+        reference:
+          type: "string"
+        description:
+          type: "string"
+    DemoCreateDTO:
+      type: "object"
+      required:
+      - "name"
+      properties:
+        name:
+          type: "string"
+          minLength: 1
+        description:
+          type: "string"
+    DemoUpdateDTO:
+      type: "object"
+      required:
+      - "name"
+      - "description"
+      properties:
+        name:
+          type: "string"
+          minLength: 1
+        description:
+          type: "string"
