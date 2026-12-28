@@ -176,8 +176,11 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("mai
     doFirst { file(outputDir.get()).deleteRecursively() }
     onlyIf {
         !file(generatedSourceCodeDir.path + "/api/DemoApi.java").exists() ||
+            !file(generatedSourceCodeDir.path + "/api/AuditApi.java").exists() ||
             file(inputSpec.get()).lastModified() >
-            file(generatedSourceCodeDir.path + "/api/DemoApi.java").lastModified()
+            file(generatedSourceCodeDir.path + "/api/DemoApi.java").lastModified() ||
+            file(inputSpec.get()).lastModified() >
+            file(generatedSourceCodeDir.path + "/api/AuditApi.java").lastModified()
     }
 }
 

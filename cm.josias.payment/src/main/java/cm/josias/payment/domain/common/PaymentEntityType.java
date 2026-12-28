@@ -1,0 +1,11 @@
+package cm.josias.payment.domain.common;
+
+public enum PaymentEntityType {
+  PAYMENT_REQUEST,
+  PAYMENT_TRANSACTION,
+  MANUAL_PAYMENT,
+  REFUND,
+  PAYMENT_PROVIDER,
+  PAYMENT_NOTIFICATION,
+  RECONCILIATION_ANOMALY
+}

@@ -1,36 +1,45 @@
 # Architecture — `cm.josias.payment`
 
-Architecture hexagonale / DDD stricte sur Spring Boot **4.1.0**, Java **25**, Gradle **9.5.1**.
+Architecture hexagonale / DDD stricte sur Spring Boot **4.1.0**, Java **25**, Gradle **9.5.1**, intégrant **Flutterwave API v3** derrière des ports prestataires génériques ([ADR 0005](adr/0005-flutterwave-v3-provider-integration.md)).
 
 ## Flux principaux
 
 ```mermaid
 flowchart LR
-  REST["REST (OpenAPI *Api)"] --> CTRL["DemoController + RestMapper"]
-  KAFKA_IN["Kafka inbound"] --> CONS["DemoInboundEventConsumer"]
+  REST["REST (OpenAPI *Api)"] --> FILTER["CorrelationIdFilter"]
+  FILTER --> CTRL["Controllers + RestMapper"]
+  KAFKA_IN["Kafka inbound"] --> CONS["Inbound Consumer"]
   CONS --> KIC["KafkaInboundConsumer + JdbcInboundEventInbox"]
-  KIC --> HDLR["DemoSyncRequestedEventHandler"]
+  KIC --> HDLR["InboundEventHandler"]
   CTRL --> UC["Use Cases (@TransactionalUseCase)"]
   HDLR --> UC
+  UC --> CTX["ClientApplicationContext (JWT)"]
+  UC --> IDEM["IdempotencyStore (t_idempotency_key)"]
   UC --> DOM["Domain (pur Java + JSpecify)"]
-  UC --> REPO_PORT["DemoRepository (port)"]
-  UC --> PUB_PORT["DomainEventPublisher (port)"]
-  REPO_PORT --> JPA["JpaDemoRepository (EclipseLink 5)"]
-  JPA --> PG[(PostgreSQL 17)]
-  PUB_PORT --> OUTBOX["JdbcDomainEventOutbox"]
-  OUTBOX --> PG
+  UC --> AUD["PaymentAuditLogger (append-only)"]
+  UC --> HIST["PaymentStatusHistoryRepository (append-only)"]
+  UC --> REPO["Repositories (EclipseLink 5 / JDBC)"]
+  UC --> PUB["OutboxDomainEventPublisher"]
+  REPO --> PG[(PostgreSQL 17)]
+  IDEM --> PG
+  AUD --> PG
+  HIST --> PG
+  PUB --> PG
   RELAY["DomainEventOutboxRelay"] --> PG
   RELAY --> KAFKA_OUT["Kafka outbound"]
 ```
 
 ## Découpage des couches
 
-- `cm.josias.payment.domain` : agrégats, value objects, événements domaine, exceptions (`PAYMENT-<http>-<seq>`). Zéro dépendance framework.
-- `cm.josias.payment.application` : ports sortants, use cases simples câblés dans `config/SpringBeans`, projections (`views/`). Zéro annotation Spring/JPA/Kafka.
-- `cm.josias.payment.adapter.rest.inbound` : implémentations d'interfaces OpenAPI, `RestMapper`, `ApiExceptionHandler`, `ApiError`.
-- `cm.josias.payment.adapter.persistence.jpa.outbound` : entités `SoftDeleteJpaEntity`, repositories Spring Data confinés, `JpaMapper`, `DemoJpaConfiguration`.
+- `cm.josias.payment.domain` : agrégats, value objects (`ApplicationId`, `Money`, `CurrencyCode`, `SupportedCurrencies`, `OpaqueReference`, `IdempotencyKey`), `audit/`, `history/`, événements domaine, exceptions (`PAYMENT-<http>-<seq>`). Zéro dépendance framework.
+- `cm.josias.payment.application` : ports sortants (`ClientApplicationContext`, `IdempotencyStore`, `PaymentAuditLogger`, `PaymentAuditQueryRepository`, `PaymentStatusHistoryRepository`, etc.), use cases simples câblés dans `config/SpringBeans`, `usecase/support/{RequestPayloadHasher,IdempotentOperationExecutor}`, projections (`views/`). Zéro annotation Spring/JPA/Kafka.
+- `cm.josias.payment.adapter.rest.inbound` : implémentations d'interfaces OpenAPI (`AuditController`, `DemoController`), `CorrelationIdFilter`, `RestMapper`, `ApiExceptionHandler`, `ApiError`.
+- `cm.josias.payment.adapter.security` : `JwtClientApplicationContext` (extraction de `applicationId` depuis les claims JWT configurés).
+- `cm.josias.payment.adapter.persistence.jdbc.outbound` : `JdbcIdempotencyStore`, `JdbcPaymentAuditRepository` (append-only), `JdbcPaymentStatusHistoryRepository` (append-only).
+- `cm.josias.payment.adapter.persistence.jpa.outbound` : entités `SoftDeleteJpaEntity`, repositories Spring Data confinés, `JpaMapper`.
 - `cm.josias.payment.adapter.inbound.messaging` : consommateurs `@KafkaListener` (factory kapita), `InboundEventHandler<T>`, mappers entrants.
 - `cm.josias.payment.adapter.outbound.messaging` : `OutboxDomainEventPublisher`, `DomainEventContractMapper`, `JdbcDomainEventOutbox`, `DomainEventOutboxStore`, `DomainEventOutboxRelay`.
+- `cm.josias.payment.adapter.outbound.provider.<provider>` : connecteurs prestataires indépendants (prévu à partir de T2 avec `flutterwave`, contrat [flutterwave-v3.yaml](../cm.josias.payment/specs/openapi/outbound/flutterwave-v3.yaml)).
 - `cm.josias.payment.config` : `SecurityConfig`, `Scopes`, `SpringBeans`, `TransactionalUseCaseConfiguration`, `PaymentProperties`.
 
 Voir `.ai/guidelines.md` pour l'ensemble des règles et anti-patterns.

@@ -39,7 +39,28 @@ public final class JwtTokenFactory {
 
   public static String tokenWithScopes(String userId, String... scopes) {
     Instant now = Instant.now();
-    return sign(PRIVATE_KEY, userId, ISSUER, AUDIENCE, now, now.plusSeconds(3600), scopes);
+    return sign(
+        PRIVATE_KEY, userId, ISSUER, AUDIENCE, now, now.plusSeconds(3600), null, null, scopes);
+  }
+
+  public static String tokenForApplication(String applicationId, String userId, String... scopes) {
+    Instant now = Instant.now();
+    return sign(
+        PRIVATE_KEY,
+        userId,
+        ISSUER,
+        AUDIENCE,
+        now,
+        now.plusSeconds(3600),
+        applicationId,
+        null,
+        scopes);
+  }
+
+  public static String tokenWithAzpOnly(String azp, String userId, String... scopes) {
+    Instant now = Instant.now();
+    return sign(
+        PRIVATE_KEY, userId, ISSUER, AUDIENCE, now, now.plusSeconds(3600), null, azp, scopes);
   }
 
   public static String expiredToken(String userId, String... scopes) {
@@ -51,6 +72,8 @@ public final class JwtTokenFactory {
         AUDIENCE,
         now.minusSeconds(7200),
         now.minusSeconds(3600),
+        null,
+        null,
         scopes);
   }
 
@@ -63,17 +86,29 @@ public final class JwtTokenFactory {
         AUDIENCE,
         now,
         now.plusSeconds(3600),
+        null,
+        null,
         scopes);
   }
 
   public static String tokenWithWrongAudience(String userId, String... scopes) {
     Instant now = Instant.now();
-    return sign(PRIVATE_KEY, userId, ISSUER, "other-api", now, now.plusSeconds(3600), scopes);
+    return sign(
+        PRIVATE_KEY, userId, ISSUER, "other-api", now, now.plusSeconds(3600), null, null, scopes);
   }
 
   public static String invalidSignatureToken(String userId, String... scopes) {
     Instant now = Instant.now();
-    return sign(FOREIGN_PRIVATE_KEY, userId, ISSUER, AUDIENCE, now, now.plusSeconds(3600), scopes);
+    return sign(
+        FOREIGN_PRIVATE_KEY,
+        userId,
+        ISSUER,
+        AUDIENCE,
+        now,
+        now.plusSeconds(3600),
+        null,
+        null,
+        scopes);
   }
 
   private static String sign(
@@ -83,16 +118,24 @@ public final class JwtTokenFactory {
       String audience,
       Instant issuedAt,
       Instant expiresAt,
+      String applicationId,
+      String azp,
       String... scopes) {
-    JWTClaimsSet claims =
+    JWTClaimsSet.Builder builder =
         new JWTClaimsSet.Builder()
             .issuer(issuer)
             .audience(List.of(audience))
             .subject(userId == null || userId.isBlank() ? DEFAULT_USER_ID : userId)
             .issueTime(Date.from(issuedAt))
             .expirationTime(Date.from(expiresAt))
-            .claim("scope", String.join(" ", scopes))
-            .build();
+            .claim("scope", String.join(" ", scopes));
+    if (applicationId != null && !applicationId.isBlank()) {
+      builder.claim("application_id", applicationId);
+    }
+    if (azp != null && !azp.isBlank()) {
+      builder.claim("azp", azp);
+    }
+    JWTClaimsSet claims = builder.build();
     SignedJWT signedJwt =
         new SignedJWT(
             new JWSHeader.Builder(JWSAlgorithm.RS256).type(JOSEObjectType.JWT).build(), claims);

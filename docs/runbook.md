@@ -38,6 +38,24 @@
   ```
 - Rejouer après correction de la cause racine : remettre `c_dead_lettered_at = NULL`, `c_attempts = 0`, `c_next_retry_at = CURRENT_TIMESTAMP`, `c_claimed_until = NULL`.
 
+## Opérations Idempotence & Audit (P09)
+
+- Inspecter les clés d'idempotence bloquées en `IN_PROGRESS` :
+  ```sql
+  SELECT c_id, c_application_id, c_operation, c_idempotency_key, c_created_at, c_expires_at
+  FROM t_idempotency_key
+  WHERE c_status = 'IN_PROGRESS'
+  ORDER BY c_created_at ASC
+  LIMIT 50;
+  ```
+- Consulter les dernières traces d'audit (lecture seule, table append-only) :
+  ```sql
+  SELECT c_id, c_application_id, c_entity_type, c_entity_id, c_action, c_actor_type, c_occurred_at
+  FROM t_payment_audit_log
+  ORDER BY c_occurred_at DESC
+  LIMIT 50;
+  ```
+
 ## Tests et qualité
 
 ```bash

@@ -24,4 +24,8 @@
 | `PAYMENT_OUTBOX_CLAIM_LIMIT` | `10` | Taille de lot claim outbox |
 | `PAYMENT_OUTBOX_CLAIM_LEASE_SECONDS` | `300` | Durée de lease d'un claim outbox (s) |
 | `PAYMENT_OUTBOX_SEND_TIMEOUT_SECONDS` | `10` | Timeout d'envoi Kafka outbox (s) |
+| `PAYMENT_SUPPORTED_CURRENCIES` | `XAF` | Devises ISO-4217 supportées (liste séparée par virgules) |
+| `PAYMENT_IDEMPOTENCY_TTL_HOURS` | `24` | Durée de conservation des clés d'idempotence (heures) |
 | `KAPITA_PLATFORM_VERSION` | `0.2.0-SNAPSHOT` | Version du BOM/starters `platform-libs` |
+
+Variables réservées au connecteur Flutterwave v3 (T2+, voir [ADR 0005](adr/0005-flutterwave-v3-provider-integration.md)) : `FLUTTERWAVE_SECRET_KEY`, `FLUTTERWAVE_WEBHOOK_SECRET_HASH` (jamais stockées en base ni loguées).

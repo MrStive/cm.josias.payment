@@ -23,6 +23,15 @@ public class CommonSteps implements En {
     Given(
         "I am connected as user id {string} with the scopes {string}", httpClient::authenticateAs);
 
+    Given(
+        "I am connected as application {string} and user id {string} with the scopes {string}",
+        httpClient::authenticateAsApplication);
+
+    Given(
+        "I am connected via azp as application {string} and user id {string} with the scopes"
+            + " {string}",
+        httpClient::authenticateViaAzp);
+
     Given("I am not authenticated", httpClient::unauthenticated);
 
     Given("I am connected with an {string} token", httpClient::authenticateWithSpecialToken);

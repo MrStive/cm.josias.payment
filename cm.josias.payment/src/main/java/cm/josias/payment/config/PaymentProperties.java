@@ -1,5 +1,7 @@
 package cm.josias.payment.config;
 
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -9,8 +11,24 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "payment")
 public class PaymentProperties {
 
+  private List<String> supportedCurrencies = new ArrayList<>(List.of("XAF"));
+  private Security security = new Security();
+  private Idempotency idempotency = new Idempotency();
   private Messaging messaging = new Messaging();
   private Outbox outbox = new Outbox();
+
+  @Getter
+  @Setter
+  public static class Security {
+    private List<String> applicationIdClaims =
+        new ArrayList<>(List.of("application_id", "azp", "client_id"));
+  }
+
+  @Getter
+  @Setter
+  public static class Idempotency {
+    private long ttlHours = 24L;
+  }
 
   @Getter
   @Setter

@@ -1,0 +1,1078 @@
+---
+openapi: "3.0.3"
+info:
+  title: "Flutterwave API v3 — Spécification OpenAPI (Profil Cameroun / XAF — Ma Cité\
+    )"
+  version: "3.0.0"
+  description: "Spécification OpenAPI 3.0.3 des endpoints Flutterwave v3 nécessaires\
+    \ au microservice Payment de Ma Cité\n(collecte Orange Money & MTN MoMo XAF, Checkout\
+    \ Standard / cartes Visa & Mastercard, sous-comptes / split\nsans détention de\
+    \ fonds, vérification et remboursements, transferts bancaires et Mobile Money,\
+    \ soldes,\nrèglements et webhooks signés).\nSpécification officielle intégrale\
+    \ (34 pays) publiée par Flutterwave :\nhttps://developer.flutterwave.com/api/v3/openapi.json\n"
+  contact:
+    name: "Flutterwave Developers"
+    url: "https://developer.flutterwave.com/"
+servers:
+- url: "https://api.flutterwave.com"
+  description: "API Flutterwave v3 (Production & Sandbox selon la clé Bearer utilisé\
+    e)"
+security:
+- bearerAuth: []
+tags:
+- name: "Collections"
+  description: "Encaissements Mobile Money Francophone (CM/XAF) et Checkout Standard\
+    \ (OM, MoMo, Visa/Mastercard)"
+- name: "Transactions"
+  description: "Vérification serveur, consultation et remboursements"
+- name: "Subaccounts"
+  description: "Sous-comptes marchands et split payment sans détention de fonds"
+- name: "Transfers"
+  description: "Décaissements simples, transferts groupés et taux de change"
+- name: "Banks"
+  description: "Référentiel banques et résolution de nom de compte bancaire"
+- name: "Balances & Settlements"
+  description: "Soldes portefeuille par devise et historique des règlements (réconciliation\
+    \ J+1)"
+- name: "Webhooks"
+  description: "Contrat de réception et vérification des notifications asynchrones\
+    \ Flutterwave"
+paths:
+  /v3/payments:
+    post:
+      tags:
+      - "Collections"
+      operationId: "createCheckoutPayment"
+      summary: "Initialiser un paiement hébergé (Flutterwave Standard Checkout)"
+      description: "Crée une session de paiement hébergée retournant `data.link`.\n\
+        Pour le Cameroun, renseigner `currency: XAF` et `payment_options: \"mobilemoneyfranc,card\"\
+        `.\n"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StandardPaymentRequest"
+      responses:
+        "200":
+          description: "Lien de paiement généré"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StandardPaymentResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v3/charges:
+    post:
+      tags:
+      - "Collections"
+      operationId: "chargeFrancophoneMobileMoney"
+      summary: "Encaisser directement par Mobile Money Francophone (MTN / Orange Money\
+        \ CM)"
+      description: "Déclenche une collecte Mobile Money en Afrique francophone (Cameroun\
+        \ `CM`, `XAF`).\nMontant minimum : 100 XAF. Plafond collecte documenté Cameroun\
+        \ : 2 800 000 XAF.\n"
+      parameters:
+      - name: "type"
+        in: "query"
+        required: true
+        description: "Type de charge direct"
+        schema:
+          type: "string"
+          enum:
+          - "mobile_money_franco"
+          default: "mobile_money_franco"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FrancophoneMobileMoneyRequest"
+      responses:
+        "200":
+          description: "Charge initiée (statut initial généralement `pending`)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChargeResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v3/transactions/{id}/verify:
+    get:
+      tags:
+      - "Transactions"
+      operationId: "verifyTransactionById"
+      summary: "Vérifier le statut final d'une transaction par ID Flutterwave"
+      description: "Appel obligatoire côté serveur avant d'émettre `PaymentSucceeded`\
+        \ vers Billing.\nContrôler systématiquement `data.status == \"successful\"\
+        `, `data.amount` et `data.currency == \"XAF\"`.\n"
+      parameters:
+      - name: "id"
+        in: "path"
+        required: true
+        description: "Identifiant numérique Flutterwave de la transaction (`data.id`)"
+        schema:
+          type: "integer"
+          format: "int64"
+      responses:
+        "200":
+          description: "Détails vérifiés de la transaction"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionVerifyResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v3/transactions/verify_by_reference:
+    get:
+      tags:
+      - "Transactions"
+      operationId: "verifyTransactionByReference"
+      summary: "Vérifier une transaction via la référence marchande (`tx_ref`)"
+      parameters:
+      - name: "tx_ref"
+        in: "query"
+        required: true
+        description: "Référence unique générée par Ma Cité (`attempt_id`)"
+        schema:
+          type: "string"
+      responses:
+        "200":
+          description: "Détails vérifiés de la transaction"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionVerifyResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v3/transactions:
+    get:
+      tags:
+      - "Transactions"
+      operationId: "listTransactions"
+      summary: "Lister les transactions (réconciliation batch J+1)"
+      parameters:
+      - name: "from"
+        in: "query"
+        schema:
+          type: "string"
+          format: "date"
+          example: "2027-01-01"
+      - name: "to"
+        in: "query"
+        schema:
+          type: "string"
+          format: "date"
+          example: "2027-01-31"
+      - name: "page"
+        in: "query"
+        schema:
+          type: "integer"
+          default: 1
+      - name: "currency"
+        in: "query"
+        schema:
+          type: "string"
+          example: "XAF"
+      - name: "status"
+        in: "query"
+        schema:
+          type: "string"
+          enum:
+          - "successful"
+          - "failed"
+          - "pending"
+      - name: "tx_ref"
+        in: "query"
+        schema:
+          type: "string"
+      responses:
+        "200":
+          description: "Liste paginée des transactions"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionListResponse"
+  /v3/transactions/{id}/refund:
+    post:
+      tags:
+      - "Transactions"
+      operationId: "createRefund"
+      summary: "Initier un remboursement total ou partiel"
+      parameters:
+      - name: "id"
+        in: "path"
+        required: true
+        schema:
+          type: "integer"
+          format: "int64"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                amount:
+                  type: "number"
+                  description: "Montant à rembourser (omettre pour un remboursement\
+                    \ intégral)"
+                  example: 50000
+                comments:
+                  type: "string"
+                  example: "Remboursement partiel"
+      responses:
+        "200":
+          description: "Remboursement initié"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericApiResponse"
+  /v3/subaccounts:
+    post:
+      tags:
+      - "Subaccounts"
+      operationId: "createSubaccount"
+      summary: "Créer un sous-compte marchand pour la ventilation automatique (split\
+        \ payment)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubaccountCreateRequest"
+      responses:
+        "200":
+          description: "Sous-compte créé (conserver `data.subaccount_id`)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubaccountResponse"
+    get:
+      tags:
+      - "Subaccounts"
+      operationId: "listSubaccounts"
+      summary: "Lister les sous-comptes marchands"
+      parameters:
+      - name: "page"
+        in: "query"
+        schema:
+          type: "integer"
+          default: 1
+      responses:
+        "200":
+          description: "Liste des sous-comptes"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericApiResponse"
+  /v3/subaccounts/{id}:
+    get:
+      tags:
+      - "Subaccounts"
+      operationId: "getSubaccount"
+      summary: "Consulter un sous-compte marchand"
+      parameters:
+      - name: "id"
+        in: "path"
+        required: true
+        schema:
+          type: "integer"
+      responses:
+        "200":
+          description: "Détails du sous-compte"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubaccountResponse"
+    put:
+      tags:
+      - "Subaccounts"
+      operationId: "updateSubaccount"
+      summary: "Mettre à jour un sous-compte marchand"
+      parameters:
+      - name: "id"
+        in: "path"
+        required: true
+        schema:
+          type: "integer"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubaccountUpdateRequest"
+      responses:
+        "200":
+          description: "Sous-compte mis à jour"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubaccountResponse"
+    delete:
+      tags:
+      - "Subaccounts"
+      operationId: "deleteSubaccount"
+      summary: "Supprimer un sous-compte marchand"
+      parameters:
+      - name: "id"
+        in: "path"
+        required: true
+        schema:
+          type: "integer"
+      responses:
+        "200":
+          description: "Sous-compte supprimé"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericApiResponse"
+  /v3/transfers:
+    post:
+      tags:
+      - "Transfers"
+      operationId: "createTransfer"
+      summary: "Initier un transfert sortant (banque ou Mobile Money)"
+      description: "Nécessite l'activation *Transfers via API* et l'IP whitelisting\
+        \ du serveur dans le dashboard Flutterwave.\nFournir un champ `reference`\
+        \ unique pour garantir l'idempotence.\n"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferRequest"
+      responses:
+        "200":
+          description: "Transfert mis en file d'exécution"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransferResponse"
+    get:
+      tags:
+      - "Transfers"
+      operationId: "listTransfers"
+      summary: "Lister les transferts sortants"
+      parameters:
+      - name: "page"
+        in: "query"
+        schema:
+          type: "integer"
+          default: 1
+      - name: "status"
+        in: "query"
+        schema:
+          type: "string"
+          enum:
+          - "NEW"
+          - "PENDING"
+          - "SUCCESSFUL"
+          - "FAILED"
+      responses:
+        "200":
+          description: "Liste des transferts"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericApiResponse"
+  /v3/transfers/{id}:
+    get:
+      tags:
+      - "Transfers"
+      operationId: "getTransfer"
+      summary: "Consulter le statut d'un transfert par ID"
+      parameters:
+      - name: "id"
+        in: "path"
+        required: true
+        schema:
+          type: "integer"
+          format: "int64"
+      responses:
+        "200":
+          description: "Statut et message complet du transfert"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransferResponse"
+  /v3/bulk-transfers:
+    post:
+      tags:
+      - "Transfers"
+      operationId: "createBulkTransfer"
+      summary: "Initier un lot de transferts (Bulk Payout)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkTransferRequest"
+      responses:
+        "200":
+          description: "Lot de transferts créé"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericApiResponse"
+  /v3/transfers/rates:
+    get:
+      tags:
+      - "Transfers"
+      operationId: "getTransferRates"
+      summary: "Obtenir le taux de change applicable à un transfert"
+      parameters:
+      - name: "amount"
+        in: "query"
+        required: true
+        schema:
+          type: "number"
+          example: 100000
+      - name: "destination_currency"
+        in: "query"
+        required: true
+        schema:
+          type: "string"
+          example: "XAF"
+      - name: "source_currency"
+        in: "query"
+        required: true
+        schema:
+          type: "string"
+          example: "EUR"
+      responses:
+        "200":
+          description: "Taux et montants convertis"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericApiResponse"
+  /v3/banks/{country}:
+    get:
+      tags:
+      - "Banks"
+      operationId: "listBanksByCountry"
+      summary: "Lister les codes banques supportés pour un pays (ex. CM)"
+      parameters:
+      - name: "country"
+        in: "path"
+        required: true
+        description: "Code ISO 3166 Alpha-2 (ex. CM, CI, SN, NG)"
+        schema:
+          type: "string"
+          example: "CM"
+      responses:
+        "200":
+          description: "Liste des banques et codes"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BankListResponse"
+  /v3/accounts/resolve:
+    post:
+      tags:
+      - "Banks"
+      operationId: "resolveBankAccount"
+      summary: "Vérifier le nom du titulaire d'un compte bancaire avant transfert"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+              - "account_number"
+              - "account_bank"
+              properties:
+                account_number:
+                  type: "string"
+                account_bank:
+                  type: "string"
+      responses:
+        "200":
+          description: "Nom du titulaire résolu"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericApiResponse"
+  /v3/balances:
+    get:
+      tags:
+      - "Balances & Settlements"
+      operationId: "listWalletBalances"
+      summary: "Lister les soldes disponibles et comptables pour toutes les devises"
+      responses:
+        "200":
+          description: "Soldes par devise"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericApiResponse"
+  /v3/balances/{currency}:
+    get:
+      tags:
+      - "Balances & Settlements"
+      operationId: "getWalletBalanceByCurrency"
+      summary: "Consulter le solde pour une devise précise (ex. XAF)"
+      parameters:
+      - name: "currency"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          example: "XAF"
+      responses:
+        "200":
+          description: "Solde disponible (`available_balance`) et comptable (`ledger_balance`)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericApiResponse"
+  /v3/settlements:
+    get:
+      tags:
+      - "Balances & Settlements"
+      operationId: "listSettlements"
+      summary: "Lister les règlements versés sur compte bancaire (réconciliation comptable)"
+      parameters:
+      - name: "from"
+        in: "query"
+        schema:
+          type: "string"
+          format: "date"
+      - name: "to"
+        in: "query"
+        schema:
+          type: "string"
+          format: "date"
+      - name: "subaccount_id"
+        in: "query"
+        schema:
+          type: "string"
+      - name: "page"
+        in: "query"
+        schema:
+          type: "integer"
+          default: 1
+      responses:
+        "200":
+          description: "Historique des règlements"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericApiResponse"
+  /webhooks/flutterwave:
+    post:
+      tags:
+      - "Webhooks"
+      operationId: "receiveFlutterwaveWebhook"
+      summary: "Endpoint récepteur pour les webhooks Flutterwave"
+      description: "Endpoint à implémenter côté Payment (HTTPS obligatoire).\nVérifier\
+        \ l'en-tête `verif-hash` contre votre Secret Hash, répondre `200 OK` en moins\
+        \ de 60 s,\ndédupliquer par `data.id`, puis appeler `GET /v3/transactions/{id}/verify`.\n"
+      security: []
+      parameters:
+      - name: "verif-hash"
+        in: "header"
+        required: true
+        description: "Secret Hash configuré dans Settings > Webhooks du dashboard\
+          \ Flutterwave"
+        schema:
+          type: "string"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebhookEventPayload"
+      responses:
+        "200":
+          description: "Webhook acquitté rapidement (< 60 s)"
+        "401":
+          description: "En-tête `verif-hash` absent ou invalide"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: "http"
+      scheme: "bearer"
+      description: "Clé secrète Flutterwave (`FLWSECK_TEST-...` en Sandbox ou `FLWSECK-...`\
+        \ en Production)"
+  responses:
+    BadRequest:
+      description: "Paramètres invalides ou manquants"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Unauthorized:
+      description: "Clé Bearer absente ou invalide"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: "Ressource ou transaction introuvable"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    StandardPaymentRequest:
+      type: "object"
+      required:
+      - "tx_ref"
+      - "amount"
+      - "currency"
+      - "redirect_url"
+      - "customer"
+      properties:
+        tx_ref:
+          type: "string"
+          example: "MC-INV-202701-0042-ATT1"
+        amount:
+          type: "integer"
+          minimum: 100
+          example: 200000
+        currency:
+          type: "string"
+          enum:
+          - "XAF"
+          - "XOF"
+          - "EUR"
+          - "USD"
+          default: "XAF"
+        redirect_url:
+          type: "string"
+          format: "uri"
+          example: "https://app.macite.cm/payments/callback"
+        payment_options:
+          type: "string"
+          example: "mobilemoneyfranc,card"
+        customer:
+          type: "object"
+          required:
+          - "email"
+          properties:
+            email:
+              type: "string"
+              format: "email"
+              example: "locataire@exemple.cm"
+            phonenumber:
+              type: "string"
+              example: "237690000000"
+            name:
+              type: "string"
+              example: "Jean Mbarga"
+        subaccounts:
+          type: "array"
+          description: "Ventilation directe vers un sous-compte marchand"
+          items:
+            type: "object"
+            required:
+            - "id"
+            properties:
+              id:
+                type: "string"
+                example: "RS_A8EBAD08E2A5C4D..."
+              transaction_charge_type:
+                type: "string"
+                enum:
+                - "flat_subaccount"
+                - "percentage"
+                - "flat"
+              transaction_charge:
+                type: "number"
+        meta:
+          type: "object"
+          additionalProperties: true
+    StandardPaymentResponse:
+      type: "object"
+      properties:
+        status:
+          type: "string"
+          example: "success"
+        message:
+          type: "string"
+          example: "Hosted Link"
+        data:
+          type: "object"
+          properties:
+            link:
+              type: "string"
+              format: "uri"
+    FrancophoneMobileMoneyRequest:
+      type: "object"
+      required:
+      - "amount"
+      - "currency"
+      - "phone_number"
+      - "email"
+      - "tx_ref"
+      properties:
+        amount:
+          type: "integer"
+          minimum: 100
+          example: 85000
+        currency:
+          type: "string"
+          enum:
+          - "XAF"
+          - "XOF"
+          default: "XAF"
+        phone_number:
+          type: "string"
+          description: "Format international sans '+' (ex. 2376XXXXXXXX)"
+          example: "237690000000"
+        email:
+          type: "string"
+          format: "email"
+          example: "payer@exemple.cm"
+        tx_ref:
+          type: "string"
+          example: "PAY-ATT-0001"
+        country:
+          type: "string"
+          enum:
+          - "CM"
+          - "CI"
+          - "SN"
+          - "BF"
+          default: "CM"
+        network:
+          type: "string"
+          enum:
+          - "MTN"
+          - "ORANGEMONEY"
+          example: "ORANGEMONEY"
+        fullname:
+          type: "string"
+          example: "Jean Mbarga"
+        redirect_url:
+          type: "string"
+          format: "uri"
+        client_ip:
+          type: "string"
+        device_fingerprint:
+          type: "string"
+        meta:
+          type: "object"
+          additionalProperties: true
+    ChargeResponse:
+      type: "object"
+      properties:
+        status:
+          type: "string"
+          example: "success"
+        message:
+          type: "string"
+          example: "Charge initiated"
+        data:
+          $ref: "#/components/schemas/TransactionData"
+        meta:
+          type: "object"
+          properties:
+            authorization:
+              type: "object"
+              properties:
+                mode:
+                  type: "string"
+                  example: "redirect"
+                redirect:
+                  type: "string"
+                  format: "uri"
+    TransactionData:
+      type: "object"
+      properties:
+        id:
+          type: "integer"
+          format: "int64"
+        tx_ref:
+          type: "string"
+        flw_ref:
+          type: "string"
+        amount:
+          type: "number"
+        charged_amount:
+          type: "number"
+        app_fee:
+          type: "number"
+        merchant_fee:
+          type: "number"
+        currency:
+          type: "string"
+          example: "XAF"
+        status:
+          type: "string"
+          enum:
+          - "pending"
+          - "successful"
+          - "failed"
+        payment_type:
+          type: "string"
+        processor_response:
+          type: "string"
+        fraud_status:
+          type: "string"
+        created_at:
+          type: "string"
+          format: "date-time"
+    TransactionVerifyResponse:
+      type: "object"
+      properties:
+        status:
+          type: "string"
+        message:
+          type: "string"
+        data:
+          $ref: "#/components/schemas/TransactionData"
+    TransactionListResponse:
+      type: "object"
+      properties:
+        status:
+          type: "string"
+        message:
+          type: "string"
+        meta:
+          type: "object"
+          properties:
+            page_info:
+              type: "object"
+              properties:
+                total:
+                  type: "integer"
+                current_page:
+                  type: "integer"
+                total_pages:
+                  type: "integer"
+        data:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/TransactionData"
+    SubaccountCreateRequest:
+      type: "object"
+      required:
+      - "account_bank"
+      - "account_number"
+      - "business_name"
+      - "business_email"
+      - "business_mobile"
+      - "country"
+      - "split_type"
+      - "split_value"
+      properties:
+        account_bank:
+          type: "string"
+          description: "Code banque obtenu via GET /v3/banks/CM"
+        account_number:
+          type: "string"
+        business_name:
+          type: "string"
+          example: "Merchant Partner SARL"
+        business_email:
+          type: "string"
+          format: "email"
+        business_mobile:
+          type: "string"
+          example: "237690000000"
+        country:
+          type: "string"
+          default: "CM"
+        split_type:
+          type: "string"
+          enum:
+          - "percentage"
+          - "flat"
+          default: "percentage"
+        split_value:
+          type: "number"
+          description: "Part retenue par le compte principal"
+          example: 0.0
+    SubaccountUpdateRequest:
+      type: "object"
+      required:
+      - "split_value"
+      properties:
+        business_name:
+          type: "string"
+        business_email:
+          type: "string"
+          format: "email"
+        account_bank:
+          type: "string"
+        account_number:
+          type: "string"
+        split_type:
+          type: "string"
+          enum:
+          - "percentage"
+          - "flat"
+        split_value:
+          type: "number"
+    SubaccountResponse:
+      type: "object"
+      properties:
+        status:
+          type: "string"
+        message:
+          type: "string"
+        data:
+          type: "object"
+          properties:
+            id:
+              type: "integer"
+            subaccount_id:
+              type: "string"
+            account_bank:
+              type: "string"
+            account_number:
+              type: "string"
+            business_name:
+              type: "string"
+            split_type:
+              type: "string"
+            split_value:
+              type: "number"
+    TransferRequest:
+      type: "object"
+      required:
+      - "account_bank"
+      - "account_number"
+      - "amount"
+      - "currency"
+      properties:
+        account_bank:
+          type: "string"
+          description: "Code banque (via GET /v3/banks/CM) ou code opérateur Mobile\
+            \ Money"
+        account_number:
+          type: "string"
+          description: "Numéro de compte bancaire / IBAN ou numéro Mobile Money"
+        amount:
+          type: "integer"
+          example: 150000
+        currency:
+          type: "string"
+          example: "XAF"
+        debit_currency:
+          type: "string"
+          example: "XAF"
+        beneficiary_name:
+          type: "string"
+          example: "Paul Nkodo"
+        narration:
+          type: "string"
+          example: "External payout reference"
+        reference:
+          type: "string"
+          description: "Clé d'idempotence unique générée par Payment"
+          example: "PAY-DISB-0001"
+        callback_url:
+          type: "string"
+          format: "uri"
+    TransferResponse:
+      type: "object"
+      properties:
+        status:
+          type: "string"
+        message:
+          type: "string"
+        data:
+          type: "object"
+          properties:
+            id:
+              type: "integer"
+              format: "int64"
+            account_number:
+              type: "string"
+            bank_code:
+              type: "string"
+            full_name:
+              type: "string"
+            currency:
+              type: "string"
+            amount:
+              type: "number"
+            fee:
+              type: "number"
+            status:
+              type: "string"
+              enum:
+              - "NEW"
+              - "PENDING"
+              - "SUCCESSFUL"
+              - "FAILED"
+            reference:
+              type: "string"
+            complete_message:
+              type: "string"
+            created_at:
+              type: "string"
+              format: "date-time"
+    BulkTransferRequest:
+      type: "object"
+      required:
+      - "title"
+      - "bulk_data"
+      properties:
+        title:
+          type: "string"
+          example: "Batch payout"
+        bulk_data:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/TransferRequest"
+    BankListResponse:
+      type: "object"
+      properties:
+        status:
+          type: "string"
+        message:
+          type: "string"
+        data:
+          type: "array"
+          items:
+            type: "object"
+            properties:
+              id:
+                type: "integer"
+              code:
+                type: "string"
+              name:
+                type: "string"
+    WebhookEventPayload:
+      type: "object"
+      properties:
+        event:
+          type: "string"
+          example: "charge.completed"
+        data:
+          $ref: "#/components/schemas/TransactionData"
+    GenericApiResponse:
+      type: "object"
+      properties:
+        status:
+          type: "string"
+        message:
+          type: "string"
+        data:
+          type: "object"
+          additionalProperties: true
+    ErrorResponse:
+      type: "object"
+      properties:
+        status:
+          type: "string"
+          example: "error"
+        message:
+          type: "string"
+        data:
+          type: "object"
+          nullable: true

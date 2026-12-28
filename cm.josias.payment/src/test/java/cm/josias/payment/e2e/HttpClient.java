@@ -42,13 +42,27 @@ public class HttpClient {
   }
 
   public void authenticateAs(String userId, String commaSeparatedScopes) {
-    String[] scopes =
-        commaSeparatedScopes == null || commaSeparatedScopes.isBlank()
-            ? new String[0]
-            : Arrays.stream(commaSeparatedScopes.split("[,\\s]+"))
-                .filter(scope -> !scope.isBlank())
-                .toArray(String[]::new);
-    this.bearerToken = JwtTokenFactory.tokenWithScopes(userId, scopes);
+    this.bearerToken = JwtTokenFactory.tokenWithScopes(userId, parseScopes(commaSeparatedScopes));
+  }
+
+  public void authenticateAsApplication(
+      String applicationId, String userId, String commaSeparatedScopes) {
+    this.bearerToken =
+        JwtTokenFactory.tokenForApplication(
+            applicationId, userId, parseScopes(commaSeparatedScopes));
+  }
+
+  public void authenticateViaAzp(String azp, String userId, String commaSeparatedScopes) {
+    this.bearerToken =
+        JwtTokenFactory.tokenWithAzpOnly(azp, userId, parseScopes(commaSeparatedScopes));
+  }
+
+  private static String[] parseScopes(String commaSeparatedScopes) {
+    return commaSeparatedScopes == null || commaSeparatedScopes.isBlank()
+        ? new String[0]
+        : Arrays.stream(commaSeparatedScopes.split("[,\\s]+"))
+            .filter(scope -> !scope.isBlank())
+            .toArray(String[]::new);
   }
 
   public void unauthenticated() {
