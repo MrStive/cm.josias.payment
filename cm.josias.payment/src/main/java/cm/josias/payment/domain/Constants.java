@@ -50,4 +50,14 @@ public final class Constants {
   public static final String PATH_REFUND_FAIL = PATH_REFUND_ID + "/fail";
   public static final String PATH_REFUND_HISTORY = PATH_REFUND_ID + "/history";
   public static final String PATH_REFUND_EVIDENCES = PATH_REFUND_ID + "/evidences";
+  public static final String PATH_ADMIN_RECONCILIATION_RUN = "/admin/reconciliation/run";
+  public static final String PATH_ADMIN_RECONCILIATION_IMPORT = "/admin/reconciliation/import";
+  public static final String PATH_ADMIN_RECONCILIATION_VERIFY_PENDING =
+      "/admin/reconciliation/verify-pending";
+  public static final String PATH_ADMIN_RECONCILIATION_ANOMALIES =
+      "/admin/reconciliation/anomalies";
+  public static final String PATH_ADMIN_RECONCILIATION_ANOMALY_ID =
+      PATH_ADMIN_RECONCILIATION_ANOMALIES + "/{anomalyId}";
+  public static final String PATH_ADMIN_RECONCILIATION_ANOMALY_RESOLVE =
+      PATH_ADMIN_RECONCILIATION_ANOMALY_ID + "/resolve";
 }

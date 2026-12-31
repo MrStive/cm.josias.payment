@@ -187,6 +187,7 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("mai
             !file(generatedSourceCodeDir.path + "/api/NotificationApi.java").exists() ||
             !file(generatedSourceCodeDir.path + "/api/ManualPaymentApi.java").exists() ||
             !file(generatedSourceCodeDir.path + "/api/RefundApi.java").exists() ||
+            !file(generatedSourceCodeDir.path + "/api/ReconciliationApi.java").exists() ||
             file(inputSpec.get()).lastModified() >
             file(generatedSourceCodeDir.path + "/api/PaymentRequestApi.java").lastModified() ||
             file(inputSpec.get()).lastModified() >
@@ -204,7 +205,9 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("mai
             file(inputSpec.get()).lastModified() >
             file(generatedSourceCodeDir.path + "/api/ManualPaymentApi.java").lastModified() ||
             file(inputSpec.get()).lastModified() >
-            file(generatedSourceCodeDir.path + "/api/RefundApi.java").lastModified()
+            file(generatedSourceCodeDir.path + "/api/RefundApi.java").lastModified() ||
+            file(inputSpec.get()).lastModified() >
+            file(generatedSourceCodeDir.path + "/api/ReconciliationApi.java").lastModified()
     }
 }
 

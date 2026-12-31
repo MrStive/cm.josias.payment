@@ -56,6 +56,13 @@
   LIMIT 50;
   ```
 
+## Opérations Rapprochement & Anomalies (`t_reconciliation_anomaly`, P08)
+
+- Déclencher une vérification par lot des transactions `PENDING` (scope `payment:admin:reconciliation:write`) : `POST /admin/reconciliation/verify-pending?limit=50`.
+- Lancer un rapprochement global via API prestataire : `POST /admin/reconciliation/run` (`{ "providerCode": "FLUTTERWAVE", "from": "2026-12-01", "to": "2026-12-31", "currency": "XAF" }`).
+- Importer un extrait normalisé JSON ou CSV : `POST /admin/reconciliation/import`.
+- Consulter les anomalies ouvertes (`GET /admin/reconciliation/anomalies?resolutionStatus=OPEN`) et les traiter (`POST /admin/reconciliation/anomalies/{anomalyId}/resolve` avec `IN_REVIEW`, `RESOLVED` ou `DISMISSED`). Aucune anomalie ne modifie automatiquement une transaction financière.
+
 ## Opérations Remboursements (`t_refund`, P07)
 
 - Lister les remboursements `PENDING` ou incertains à suivre/confirmer (`POST /refunds/{refundId}/confirm` ou `/fail`) :
