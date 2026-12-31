@@ -9,11 +9,15 @@ import cm.josias.generated.payment.adapter.outbound.messaging.PaymentRecordedEve
 import cm.josias.generated.payment.adapter.outbound.messaging.PaymentRejectedEventDTO;
 import cm.josias.generated.payment.adapter.outbound.messaging.PaymentSucceededEventDTO;
 import cm.josias.generated.payment.adapter.outbound.messaging.PaymentValidatedEventDTO;
+import cm.josias.generated.payment.adapter.outbound.messaging.RefundFailedEventDTO;
+import cm.josias.generated.payment.adapter.outbound.messaging.RefundSucceededEventDTO;
 import cm.josias.payment.domain.manual.PaymentRecordCancelledEvent;
 import cm.josias.payment.domain.manual.PaymentRecordCorrectedEvent;
 import cm.josias.payment.domain.manual.PaymentRecordedEvent;
 import cm.josias.payment.domain.manual.PaymentRejectedEvent;
 import cm.josias.payment.domain.manual.PaymentValidatedEvent;
+import cm.josias.payment.domain.refund.RefundFailedEvent;
+import cm.josias.payment.domain.refund.RefundSucceededEvent;
 import cm.josias.payment.domain.request.PaymentCancelledEvent;
 import cm.josias.payment.domain.request.PaymentExpiredEvent;
 import cm.josias.payment.domain.transaction.PaymentFailedEvent;
@@ -153,6 +157,40 @@ public class DomainEventContractMapper {
           .cancelledBy(e.cancelledBy())
           .reason(e.reason())
           .cancelledAt(toUtcLocalDateTime(e.cancelledAt()));
+    }
+    if (event instanceof RefundSucceededEvent e) {
+      return new RefundSucceededEventDTO()
+          .refundId(e.refundId().value())
+          .originalPaymentType(e.originalPaymentType().name())
+          .originalPaymentId(e.originalPaymentId())
+          .applicationId(e.applicationId().value())
+          .executionMode(e.executionMode().name())
+          .refundMethod(e.refundMethod().name())
+          .providerCode(e.providerCode() == null ? null : e.providerCode().value())
+          .providerRefundId(e.providerRefundId())
+          .amount(e.amount().amount())
+          .currency(e.amount().currency().value())
+          .reason(e.reason())
+          .requestedBy(e.requestedBy())
+          .confirmedAt(toUtcLocalDateTime(e.confirmedAt()));
+    }
+    if (event instanceof RefundFailedEvent e) {
+      return new RefundFailedEventDTO()
+          .refundId(e.refundId().value())
+          .originalPaymentType(e.originalPaymentType().name())
+          .originalPaymentId(e.originalPaymentId())
+          .applicationId(e.applicationId().value())
+          .executionMode(e.executionMode().name())
+          .refundMethod(e.refundMethod().name())
+          .providerCode(e.providerCode() == null ? null : e.providerCode().value())
+          .providerRefundId(e.providerRefundId())
+          .amount(e.amount().amount())
+          .currency(e.amount().currency().value())
+          .reason(e.reason())
+          .requestedBy(e.requestedBy())
+          .failureCode(e.failureCode())
+          .failureReason(e.failureReason())
+          .failedAt(toUtcLocalDateTime(e.failedAt()));
     }
     throw new IllegalArgumentException("Unsupported domain event type: " + type);
   }

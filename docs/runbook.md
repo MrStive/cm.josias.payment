@@ -56,6 +56,18 @@
   LIMIT 50;
   ```
 
+## Opérations Remboursements (`t_refund`, P07)
+
+- Lister les remboursements `PENDING` ou incertains à suivre/confirmer (`POST /refunds/{refundId}/confirm` ou `/fail`) :
+  ```sql
+  SELECT c_id, c_application_id, c_original_payment_type, c_original_payment_id, c_execution_mode, c_amount, c_currency, c_status, c_uncertain, c_requested_at
+  FROM t_refund
+  WHERE c_deleted = false
+    AND c_status IN ('INITIATED', 'PENDING')
+  ORDER BY c_uncertain DESC, c_requested_at ASC
+  LIMIT 50;
+  ```
+
 ## Opérations Paiements manuels (`t_manual_payment`, P05)
 
 - Inspecter les paiements manuels signalés comme doublons potentiels ou en attente de validation :

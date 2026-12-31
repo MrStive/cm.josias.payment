@@ -5,6 +5,7 @@ import cm.josias.payment.application.outbound.DomainEventPublisher;
 import cm.josias.payment.application.outbound.ManualPaymentRepository;
 import cm.josias.payment.application.outbound.PaymentAuditLogger;
 import cm.josias.payment.application.outbound.PaymentStatusHistoryRepository;
+import cm.josias.payment.application.outbound.RefundRepository;
 import cm.josias.payment.application.usecase.support.IdempotentOperationExecutor;
 import cm.josias.payment.application.usecase.support.RequestPayloadHasher;
 import cm.josias.payment.application.views.ManualPaymentView;
@@ -14,6 +15,7 @@ import cm.josias.payment.domain.common.ApplicationId;
 import cm.josias.payment.domain.common.IdempotencyKey;
 import cm.josias.payment.domain.common.PaymentEntityType;
 import cm.josias.payment.domain.history.PaymentStatusChange;
+import cm.josias.payment.domain.manual.InvalidManualPaymentStateException;
 import cm.josias.payment.domain.manual.ManualPayment;
 import cm.josias.payment.domain.manual.ManualPaymentId;
 import cm.josias.payment.domain.manual.ManualPaymentStatus;
@@ -31,6 +33,7 @@ public class CancelManualPaymentUseCase {
 
   private final ClientApplicationContext clientApplicationContext;
   private final ManualPaymentRepository manualPaymentRepository;
+  private final RefundRepository refundRepository;
   private final PaymentStatusHistoryRepository statusHistoryRepository;
   private final PaymentAuditLogger auditLogger;
   private final DomainEventPublisher domainEventPublisher;
@@ -42,6 +45,7 @@ public class CancelManualPaymentUseCase {
   public CancelManualPaymentUseCase(
       ClientApplicationContext clientApplicationContext,
       ManualPaymentRepository manualPaymentRepository,
+      RefundRepository refundRepository,
       PaymentStatusHistoryRepository statusHistoryRepository,
       PaymentAuditLogger auditLogger,
       DomainEventPublisher domainEventPublisher,
@@ -53,6 +57,7 @@ public class CancelManualPaymentUseCase {
         Objects.requireNonNull(clientApplicationContext, "clientApplicationContext");
     this.manualPaymentRepository =
         Objects.requireNonNull(manualPaymentRepository, "manualPaymentRepository");
+    this.refundRepository = Objects.requireNonNull(refundRepository, "refundRepository");
     this.statusHistoryRepository =
         Objects.requireNonNull(statusHistoryRepository, "statusHistoryRepository");
     this.auditLogger = Objects.requireNonNull(auditLogger, "auditLogger");
@@ -86,6 +91,11 @@ public class CancelManualPaymentUseCase {
     ManualPayment payment =
         manualPaymentRepository.loadForApplication(
             ManualPaymentId.of(command.manualPaymentId()), applicationId);
+    if (refundRepository.existsConfirmedForOriginalPayment(
+        applicationId, PaymentEntityType.MANUAL_PAYMENT, payment.getId().value())) {
+      throw new InvalidManualPaymentStateException(
+          "cannot cancel manual payment with confirmed refund");
+    }
     ManualPaymentStatus prev = payment.getStatus();
     Instant now = clock.instant();
     PaymentRecordCancelledEvent event =

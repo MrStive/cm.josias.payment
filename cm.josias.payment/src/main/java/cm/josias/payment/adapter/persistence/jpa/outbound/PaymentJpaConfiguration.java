@@ -4,6 +4,7 @@ import cm.josias.payment.application.outbound.ManualPaymentRepository;
 import cm.josias.payment.application.outbound.PaymentProviderRepository;
 import cm.josias.payment.application.outbound.PaymentRequestRepository;
 import cm.josias.payment.application.outbound.PaymentTransactionRepository;
+import cm.josias.payment.application.outbound.RefundRepository;
 import com.domeni.kapita.jpa.autoconfigure.EnableKapitaJpaRepositories;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.context.annotation.Bean;
@@ -36,5 +37,10 @@ public class PaymentJpaConfiguration {
   ManualPaymentRepository manualPaymentRepository(
       ManualPaymentSpringRepository springRepository, JpaMapper jpaMapper) {
     return new JpaManualPaymentRepository(springRepository, jpaMapper);
+  }
+
+  @Bean
+  RefundRepository refundRepository(RefundSpringRepository springRepository, JpaMapper jpaMapper) {
+    return new JpaRefundRepository(springRepository, jpaMapper);
   }
 }

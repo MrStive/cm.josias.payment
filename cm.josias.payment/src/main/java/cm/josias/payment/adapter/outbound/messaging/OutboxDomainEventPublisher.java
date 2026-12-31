@@ -8,6 +8,8 @@ import cm.josias.payment.domain.manual.PaymentRecordCorrectedEvent;
 import cm.josias.payment.domain.manual.PaymentRecordedEvent;
 import cm.josias.payment.domain.manual.PaymentRejectedEvent;
 import cm.josias.payment.domain.manual.PaymentValidatedEvent;
+import cm.josias.payment.domain.refund.RefundFailedEvent;
+import cm.josias.payment.domain.refund.RefundSucceededEvent;
 import cm.josias.payment.domain.request.PaymentCancelledEvent;
 import cm.josias.payment.domain.request.PaymentExpiredEvent;
 import cm.josias.payment.domain.transaction.PaymentFailedEvent;
@@ -116,5 +118,17 @@ public class OutboxDomainEventPublisher implements DomainEventPublisher {
     log.info(
         "PaymentRecordCancelled event queued for manual payment {}",
         event.manualPaymentId().value());
+  }
+
+  @Override
+  public void publishRefundSucceeded(RefundSucceededEvent event) {
+    enqueue(event.refundId().value(), "RefundSucceeded", event, event.confirmedAt());
+    log.info("RefundSucceeded event queued for refund {}", event.refundId().value());
+  }
+
+  @Override
+  public void publishRefundFailed(RefundFailedEvent event) {
+    enqueue(event.refundId().value(), "RefundFailed", event, event.failedAt());
+    log.info("RefundFailed event queued for refund {}", event.refundId().value());
   }
 }

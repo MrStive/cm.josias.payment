@@ -34,6 +34,8 @@ Utilisée en entrée et en sortie :
 | `PaymentRejected` | `{ manualPaymentId, applicationId, sourceSystem, externalReference, payerReference, amount, currency, rejectedBy, reason, rejectedAt }` | `POST /manual-payments/{manualPaymentId}/reject` |
 | `PaymentRecordCorrected` | `{ manualPaymentId, correctionId, applicationId, sourceSystem, externalReference, correctedBy, reason, previousValues, newValues, correctedAt }` | `POST /manual-payments/{manualPaymentId}/correct` |
 | `PaymentRecordCancelled` | `{ manualPaymentId, applicationId, sourceSystem, externalReference, payerReference, amount, currency, cancelledBy, reason, cancelledAt }` | `POST /manual-payments/{manualPaymentId}/cancel` |
+| `RefundSucceeded` | `{ refundId, originalPaymentType, originalPaymentId, applicationId, executionMode, refundMethod, providerCode, providerRefundId, amount, currency, reason, requestedBy, confirmedAt }` | `POST /refunds/{refundId}/confirm`, `POST /refunds/manual` (`confirmed=true`) ou confirmation directe prestataire |
+| `RefundFailed` | `{ refundId, originalPaymentType, originalPaymentId, applicationId, executionMode, refundMethod, providerCode, providerRefundId, amount, currency, reason, requestedBy, failureCode, failureReason, failedAt }` | Échec synchrone `POST /refunds/electronic` ou `POST /refunds/{refundId}/fail` |
 
 ## Événements entrants (Inbox JDBC atomique)
 

@@ -2,6 +2,7 @@ package cm.josias.payment.adapter.rest.inbound;
 
 import cm.josias.generated.payment.adapter.rest.inbound.dto.AuditLogDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.AvailablePaymentMethodDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.ElectronicRefundCreateDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.ManualPaymentCancelDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.ManualPaymentCorrectionDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.ManualPaymentCorrectionRequestDTO;
@@ -10,6 +11,7 @@ import cm.josias.generated.payment.adapter.rest.inbound.dto.ManualPaymentDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.ManualPaymentReceiptDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.ManualPaymentRejectionDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.ManualPaymentValidationDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.ManualRefundCreateDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentAttemptSummaryDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentEvidenceCreateDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentEvidenceDTO;
@@ -21,6 +23,9 @@ import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentRequestCancel
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentRequestCreateDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentRequestDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentTransactionDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.RefundConfirmDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.RefundDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.RefundFailDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.StatusHistoryDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.TransactionCancelDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.TransactionInitiateDTO;
@@ -30,10 +35,14 @@ import cm.josias.payment.application.usecase.AttachManualPaymentEvidenceUseCase;
 import cm.josias.payment.application.usecase.CancelManualPaymentUseCase;
 import cm.josias.payment.application.usecase.CancelPaymentRequestUseCase;
 import cm.josias.payment.application.usecase.CancelTransactionUseCase;
+import cm.josias.payment.application.usecase.ConfirmRefundUseCase;
 import cm.josias.payment.application.usecase.CorrectManualPaymentUseCase;
 import cm.josias.payment.application.usecase.CreatePaymentRequestUseCase;
+import cm.josias.payment.application.usecase.FailRefundUseCase;
 import cm.josias.payment.application.usecase.InitiateElectronicPaymentUseCase;
+import cm.josias.payment.application.usecase.InitiateElectronicRefundUseCase;
 import cm.josias.payment.application.usecase.RecordManualPaymentUseCase;
+import cm.josias.payment.application.usecase.RecordManualRefundUseCase;
 import cm.josias.payment.application.usecase.RegisterPaymentProviderUseCase;
 import cm.josias.payment.application.usecase.RejectManualPaymentUseCase;
 import cm.josias.payment.application.usecase.UpdatePaymentProviderUseCase;
@@ -49,6 +58,7 @@ import cm.josias.payment.application.views.PaymentNotificationView;
 import cm.josias.payment.application.views.PaymentProviderView;
 import cm.josias.payment.application.views.PaymentRequestView;
 import cm.josias.payment.application.views.PaymentTransactionView;
+import cm.josias.payment.application.views.RefundView;
 import cm.josias.payment.application.views.StatusHistoryView;
 import cm.josias.payment.application.views.TransactionReceiptView;
 import cm.josias.payment.application.views.WebhookAckView;
@@ -458,4 +468,73 @@ public interface RestMapper {
   @Mapping(target = "recordedAt", source = "recordedAt")
   @Mapping(target = "validatedAt", source = "validatedAt")
   ManualPaymentReceiptDTO toManualPaymentReceiptDto(ManualPaymentReceiptView view);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "fileReference", source = "fileReference")
+  @Mapping(target = "fileType", source = "fileType")
+  @Mapping(target = "uploadedBy", source = "uploadedBy")
+  RecordManualRefundUseCase.EvidenceInput toRefundEvidenceInput(PaymentEvidenceCreateDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "idempotencyKey", source = "idempotencyKey")
+  @Mapping(target = "transactionId", source = "dto.transactionId")
+  @Mapping(target = "amount", source = "dto.amount")
+  @Mapping(target = "currency", source = "dto.currency")
+  @Mapping(target = "reason", source = "dto.reason")
+  @Mapping(target = "requestedBy", source = "dto.requestedBy")
+  InitiateElectronicRefundUseCase.Command toCommand(
+      String idempotencyKey, ElectronicRefundCreateDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "idempotencyKey", source = "idempotencyKey")
+  @Mapping(target = "originalPaymentType", source = "dto.originalPaymentType")
+  @Mapping(target = "originalPaymentId", source = "dto.originalPaymentId")
+  @Mapping(target = "amount", source = "dto.amount")
+  @Mapping(target = "currency", source = "dto.currency")
+  @Mapping(target = "refundMethod", source = "dto.refundMethod")
+  @Mapping(target = "reason", source = "dto.reason")
+  @Mapping(target = "requestedBy", source = "dto.requestedBy")
+  @Mapping(target = "confirmed", source = "dto.confirmed")
+  @Mapping(target = "evidence", source = "dto.evidence")
+  RecordManualRefundUseCase.Command toCommand(String idempotencyKey, ManualRefundCreateDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "idempotencyKey", source = "idempotencyKey")
+  @Mapping(target = "refundId", source = "refundId")
+  @Mapping(target = "providerRefundId", source = "dto.providerRefundId")
+  @Mapping(target = "reason", source = "dto.reason")
+  ConfirmRefundUseCase.Command toCommand(
+      String idempotencyKey, UUID refundId, RefundConfirmDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "idempotencyKey", source = "idempotencyKey")
+  @Mapping(target = "refundId", source = "refundId")
+  @Mapping(target = "providerRefundId", source = "dto.providerRefundId")
+  @Mapping(target = "failureCode", source = "dto.failureCode")
+  @Mapping(target = "failureReason", source = "dto.failureReason")
+  FailRefundUseCase.Command toCommand(String idempotencyKey, UUID refundId, RefundFailDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "id", source = "id")
+  @Mapping(target = "applicationId", source = "applicationId")
+  @Mapping(target = "originalPaymentType", source = "originalPaymentType")
+  @Mapping(target = "originalPaymentId", source = "originalPaymentId")
+  @Mapping(target = "internalReference", source = "internalReference")
+  @Mapping(target = "executionMode", source = "executionMode")
+  @Mapping(target = "refundMethod", source = "refundMethod")
+  @Mapping(target = "providerCode", source = "providerCode")
+  @Mapping(target = "providerEnvironment", source = "providerEnvironment")
+  @Mapping(target = "providerRefundId", source = "providerRefundId")
+  @Mapping(target = "amount", source = "amount")
+  @Mapping(target = "currency", source = "currency")
+  @Mapping(target = "reason", source = "reason")
+  @Mapping(target = "requestedBy", source = "requestedBy")
+  @Mapping(target = "status", source = "status")
+  @Mapping(target = "uncertain", source = "uncertain")
+  @Mapping(target = "failureCode", source = "failureCode")
+  @Mapping(target = "failureReason", source = "failureReason")
+  @Mapping(target = "requestedAt", source = "requestedAt")
+  @Mapping(target = "confirmedAt", source = "confirmedAt")
+  @Mapping(target = "updatedAt", source = "updatedAt")
+  RefundDTO toRefundDto(RefundView view);
 }

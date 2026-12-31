@@ -43,6 +43,8 @@ components:
           - $ref: "#/components/schemas/PaymentRejectedEventDTO"
           - $ref: "#/components/schemas/PaymentRecordCorrectedEventDTO"
           - $ref: "#/components/schemas/PaymentRecordCancelledEventDTO"
+          - $ref: "#/components/schemas/RefundSucceededEventDTO"
+          - $ref: "#/components/schemas/RefundFailedEventDTO"
     DomainEventEnvelopePayload:
       oneOf:
       - $ref: "#/components/schemas/PaymentSucceededEventDTO"
@@ -54,6 +56,8 @@ components:
       - $ref: "#/components/schemas/PaymentRejectedEventDTO"
       - $ref: "#/components/schemas/PaymentRecordCorrectedEventDTO"
       - $ref: "#/components/schemas/PaymentRecordCancelledEventDTO"
+      - $ref: "#/components/schemas/RefundSucceededEventDTO"
+      - $ref: "#/components/schemas/RefundFailedEventDTO"
     DomainEventType:
       type: "string"
       enum:
@@ -66,6 +70,8 @@ components:
       - "PaymentRejected"
       - "PaymentRecordCorrected"
       - "PaymentRecordCancelled"
+      - "RefundSucceeded"
+      - "RefundFailed"
     PaymentSucceededEventDTO:
       type: "object"
       required:
@@ -186,6 +192,98 @@ components:
         reason:
           type: "string"
         cancelledAt:
+          type: "string"
+          format: "date-time"
+    RefundSucceededEventDTO:
+      type: "object"
+      required:
+      - "refundId"
+      - "originalPaymentType"
+      - "originalPaymentId"
+      - "applicationId"
+      - "executionMode"
+      - "refundMethod"
+      - "amount"
+      - "currency"
+      - "reason"
+      - "requestedBy"
+      - "confirmedAt"
+      properties:
+        refundId:
+          type: "string"
+          format: "uuid"
+        originalPaymentType:
+          type: "string"
+        originalPaymentId:
+          type: "string"
+          format: "uuid"
+        applicationId:
+          type: "string"
+        executionMode:
+          type: "string"
+        refundMethod:
+          type: "string"
+        providerCode:
+          type: "string"
+        providerRefundId:
+          type: "string"
+        amount:
+          type: "number"
+        currency:
+          type: "string"
+        reason:
+          type: "string"
+        requestedBy:
+          type: "string"
+        confirmedAt:
+          type: "string"
+          format: "date-time"
+    RefundFailedEventDTO:
+      type: "object"
+      required:
+      - "refundId"
+      - "originalPaymentType"
+      - "originalPaymentId"
+      - "applicationId"
+      - "executionMode"
+      - "refundMethod"
+      - "amount"
+      - "currency"
+      - "reason"
+      - "requestedBy"
+      - "failedAt"
+      properties:
+        refundId:
+          type: "string"
+          format: "uuid"
+        originalPaymentType:
+          type: "string"
+        originalPaymentId:
+          type: "string"
+          format: "uuid"
+        applicationId:
+          type: "string"
+        executionMode:
+          type: "string"
+        refundMethod:
+          type: "string"
+        providerCode:
+          type: "string"
+        providerRefundId:
+          type: "string"
+        amount:
+          type: "number"
+        currency:
+          type: "string"
+        reason:
+          type: "string"
+        requestedBy:
+          type: "string"
+        failureCode:
+          type: "string"
+        failureReason:
+          type: "string"
+        failedAt:
           type: "string"
           format: "date-time"
     PaymentExpiredEventDTO:

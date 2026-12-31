@@ -9,6 +9,7 @@ import cm.josias.payment.application.outbound.DomainEventOutbox;
 import cm.josias.payment.domain.common.ApplicationId;
 import cm.josias.payment.domain.common.CurrencyCode;
 import cm.josias.payment.domain.common.Money;
+import cm.josias.payment.domain.common.PaymentEntityType;
 import cm.josias.payment.domain.common.PaymentMethod;
 import cm.josias.payment.domain.manual.ManualPaymentId;
 import cm.josias.payment.domain.manual.ManualPaymentStatus;
@@ -18,6 +19,10 @@ import cm.josias.payment.domain.manual.PaymentRecordedEvent;
 import cm.josias.payment.domain.manual.PaymentRejectedEvent;
 import cm.josias.payment.domain.manual.PaymentValidatedEvent;
 import cm.josias.payment.domain.provider.ProviderCode;
+import cm.josias.payment.domain.refund.RefundExecutionMode;
+import cm.josias.payment.domain.refund.RefundFailedEvent;
+import cm.josias.payment.domain.refund.RefundId;
+import cm.josias.payment.domain.refund.RefundSucceededEvent;
 import cm.josias.payment.domain.request.PaymentCancelledEvent;
 import cm.josias.payment.domain.request.PaymentExpiredEvent;
 import cm.josias.payment.domain.request.PaymentRequestId;
@@ -271,5 +276,61 @@ class OutboxDomainEventPublisherTest {
             eq(now));
 
     assertThat(payloadCaptor.getAllValues()).hasSize(5);
+  }
+
+  @Test
+  void shouldSerializeRefundDomainEvents() {
+    UUID refundId = UUID.randomUUID();
+    UUID originalId = UUID.randomUUID();
+    Instant now = Instant.parse("2026-12-31T15:00:00Z");
+    Money amount = Money.positive(new BigDecimal("30000"), CurrencyCode.of("XAF"));
+
+    publisher.publishRefundSucceeded(
+        new RefundSucceededEvent(
+            RefundId.of(refundId),
+            PaymentEntityType.PAYMENT_TRANSACTION,
+            originalId,
+            ApplicationId.of("APP-ALPHA"),
+            RefundExecutionMode.ELECTRONIC,
+            PaymentMethod.ORANGE_MONEY,
+            ProviderCode.of("FLUTTERWAVE"),
+            "FLW-RFD-1",
+            amount,
+            "partial",
+            "ADMIN-1",
+            now));
+    publisher.publishRefundFailed(
+        new RefundFailedEvent(
+            RefundId.of(refundId),
+            PaymentEntityType.PAYMENT_TRANSACTION,
+            originalId,
+            ApplicationId.of("APP-ALPHA"),
+            RefundExecutionMode.ELECTRONIC,
+            PaymentMethod.ORANGE_MONEY,
+            ProviderCode.of("FLUTTERWAVE"),
+            "FLW-RFD-1",
+            amount,
+            "partial",
+            "ADMIN-1",
+            "DECLINED",
+            "provider declined",
+            now));
+
+    ArgumentCaptor<String> payloadCaptor = ArgumentCaptor.forClass(String.class);
+    verify(outbox)
+        .enqueue(
+            ArgumentCaptor.forClass(UUID.class).capture(),
+            eq("RefundSucceeded"),
+            eq(refundId),
+            payloadCaptor.capture(),
+            eq(now));
+    verify(outbox)
+        .enqueue(
+            ArgumentCaptor.forClass(UUID.class).capture(),
+            eq("RefundFailed"),
+            eq(refundId),
+            payloadCaptor.capture(),
+            eq(now));
+    assertThat(payloadCaptor.getAllValues()).hasSize(2);
   }
 }

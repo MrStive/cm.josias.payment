@@ -24,7 +24,314 @@ tags:
 - name: "ManualPayment"
   description: "Manual/external payments, evidences, validation, traced correction\
     \ and cancellation (P05)"
+- name: "Refund"
+  description: "Electronic and manual refunds, total and partial (P07)"
 paths:
+  /refunds/electronic:
+    post:
+      tags:
+      - "Refund"
+      summary: "Initiate an electronic refund for a SUCCEEDED payment transaction"
+      operationId: "initiateElectronicRefund"
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: "#/components/parameters/IdempotencyKeyHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ElectronicRefundCreateDTO"
+      responses:
+        "201":
+          description: "Electronic refund initiated"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefundDTO"
+        "400":
+          description: "Invalid refund input"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Original transaction not found"
+        "409":
+          description: "Invalid state or idempotency conflict"
+        "422":
+          description: "Excessive refund amount or provider refund unsupported"
+  /refunds/manual:
+    post:
+      tags:
+      - "Refund"
+      summary: "Record a manual/external refund for a succeeded transaction or manual\
+        \ payment"
+      operationId: "recordManualRefund"
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: "#/components/parameters/IdempotencyKeyHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ManualRefundCreateDTO"
+      responses:
+        "201":
+          description: "Manual refund recorded"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefundDTO"
+        "400":
+          description: "Invalid manual refund input or missing required evidence"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Original payment not found"
+        "409":
+          description: "Invalid state or idempotency conflict"
+        "422":
+          description: "Excessive refund amount"
+  /refunds:
+    get:
+      tags:
+      - "Refund"
+      summary: "List refunds for the authenticated client application"
+      operationId: "listRefunds"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "originalPaymentId"
+        in: "query"
+        required: false
+        schema:
+          type: "string"
+          format: "uuid"
+      - name: "status"
+        in: "query"
+        required: false
+        schema:
+          type: "string"
+      - name: "executionMode"
+        in: "query"
+        required: false
+        schema:
+          type: "string"
+      - name: "page"
+        in: "query"
+        required: false
+        schema:
+          type: "integer"
+          minimum: 0
+          default: 0
+      - name: "size"
+        in: "query"
+        required: false
+        schema:
+          type: "integer"
+          minimum: 1
+          maximum: 100
+          default: 50
+      responses:
+        "200":
+          description: "Refunds retrieved"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/RefundDTO"
+        "400":
+          description: "Invalid query parameters"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+  /refunds/{refundId}:
+    get:
+      tags:
+      - "Refund"
+      summary: "Get a refund by id for the authenticated client application"
+      operationId: "getRefundById"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "refundId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      responses:
+        "200":
+          description: "Refund retrieved"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefundDTO"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Refund not found"
+  /refunds/{refundId}/confirm:
+    post:
+      tags:
+      - "Refund"
+      summary: "Confirm a PENDING refund as SUCCEEDED"
+      operationId: "confirmRefund"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "refundId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      - $ref: "#/components/parameters/IdempotencyKeyHeader"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefundConfirmDTO"
+      responses:
+        "200":
+          description: "Refund confirmed"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefundDTO"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Refund not found"
+        "409":
+          description: "Invalid state transition or idempotency conflict"
+  /refunds/{refundId}/fail:
+    post:
+      tags:
+      - "Refund"
+      summary: "Mark a PENDING refund as FAILED"
+      operationId: "failRefund"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "refundId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      - $ref: "#/components/parameters/IdempotencyKeyHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefundFailDTO"
+      responses:
+        "200":
+          description: "Refund failed"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefundDTO"
+        "400":
+          description: "Invalid input"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Refund not found"
+        "409":
+          description: "Invalid state transition or idempotency conflict"
+  /refunds/{refundId}/history:
+    get:
+      tags:
+      - "Refund"
+      summary: "List status history entries for a refund"
+      operationId: "listRefundStatusHistory"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "refundId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      - name: "page"
+        in: "query"
+        required: false
+        schema:
+          type: "integer"
+          minimum: 0
+          default: 0
+      - name: "size"
+        in: "query"
+        required: false
+        schema:
+          type: "integer"
+          minimum: 1
+          maximum: 100
+          default: 50
+      responses:
+        "200":
+          description: "Status history retrieved"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/StatusHistoryDTO"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Refund not found"
+  /refunds/{refundId}/evidences:
+    get:
+      tags:
+      - "Refund"
+      summary: "List evidence references attached to a refund"
+      operationId: "listRefundEvidences"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "refundId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      responses:
+        "200":
+          description: "Evidences retrieved"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/PaymentEvidenceDTO"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Refund not found"
   /manual-payments:
     post:
       tags:
@@ -2454,5 +2761,157 @@ components:
           type: "string"
           format: "date-time"
         validatedAt:
+          type: "string"
+          format: "date-time"
+    ElectronicRefundCreateDTO:
+      type: "object"
+      required:
+      - "transactionId"
+      - "amount"
+      - "currency"
+      - "reason"
+      - "requestedBy"
+      properties:
+        transactionId:
+          type: "string"
+          format: "uuid"
+        amount:
+          type: "number"
+        currency:
+          type: "string"
+          minLength: 3
+          maxLength: 3
+        reason:
+          type: "string"
+          minLength: 1
+          maxLength: 1000
+        requestedBy:
+          type: "string"
+          minLength: 1
+          maxLength: 255
+    ManualRefundCreateDTO:
+      type: "object"
+      required:
+      - "originalPaymentType"
+      - "originalPaymentId"
+      - "amount"
+      - "currency"
+      - "refundMethod"
+      - "reason"
+      - "requestedBy"
+      properties:
+        originalPaymentType:
+          type: "string"
+        originalPaymentId:
+          type: "string"
+          format: "uuid"
+        amount:
+          type: "number"
+        currency:
+          type: "string"
+          minLength: 3
+          maxLength: 3
+        refundMethod:
+          type: "string"
+        reason:
+          type: "string"
+          minLength: 1
+          maxLength: 1000
+        requestedBy:
+          type: "string"
+          minLength: 1
+          maxLength: 255
+        confirmed:
+          type: "boolean"
+        evidence:
+          $ref: "#/components/schemas/PaymentEvidenceCreateDTO"
+    RefundConfirmDTO:
+      type: "object"
+      properties:
+        providerRefundId:
+          type: "string"
+          maxLength: 150
+        reason:
+          type: "string"
+          maxLength: 1000
+    RefundFailDTO:
+      type: "object"
+      required:
+      - "failureReason"
+      properties:
+        providerRefundId:
+          type: "string"
+          maxLength: 150
+        failureCode:
+          type: "string"
+          maxLength: 100
+        failureReason:
+          type: "string"
+          minLength: 1
+          maxLength: 1000
+    RefundDTO:
+      type: "object"
+      required:
+      - "id"
+      - "applicationId"
+      - "originalPaymentType"
+      - "originalPaymentId"
+      - "internalReference"
+      - "executionMode"
+      - "refundMethod"
+      - "amount"
+      - "currency"
+      - "reason"
+      - "requestedBy"
+      - "status"
+      - "uncertain"
+      - "requestedAt"
+      - "updatedAt"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        applicationId:
+          type: "string"
+        originalPaymentType:
+          type: "string"
+        originalPaymentId:
+          type: "string"
+          format: "uuid"
+        internalReference:
+          type: "string"
+        executionMode:
+          type: "string"
+        refundMethod:
+          type: "string"
+        providerCode:
+          type: "string"
+        providerEnvironment:
+          type: "string"
+        providerRefundId:
+          type: "string"
+        amount:
+          type: "number"
+        currency:
+          type: "string"
+        reason:
+          type: "string"
+        requestedBy:
+          type: "string"
+        status:
+          type: "string"
+        uncertain:
+          type: "boolean"
+        failureCode:
+          type: "string"
+        failureReason:
+          type: "string"
+        requestedAt:
+          type: "string"
+          format: "date-time"
+        confirmedAt:
+          type: "string"
+          format: "date-time"
+        updatedAt:
           type: "string"
           format: "date-time"

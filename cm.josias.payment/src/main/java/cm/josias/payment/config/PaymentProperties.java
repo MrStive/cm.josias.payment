@@ -19,6 +19,7 @@ public class PaymentProperties {
   private Idempotency idempotency = new Idempotency();
   private Requests requests = new Requests();
   private Transactions transactions = new Transactions();
+  private Refunds refunds = new Refunds();
   private Providers providers = new Providers();
   private Messaging messaging = new Messaging();
   private Outbox outbox = new Outbox();
@@ -51,6 +52,12 @@ public class PaymentProperties {
     private long mobileMoneyExpirationMinutes = 15L;
     private long cardExpirationMinutes = 30L;
     private long defaultExpirationMinutes = 30L;
+  }
+
+  @Getter
+  @Setter
+  public static class Refunds {
+    private boolean manualEvidenceRequired = false;
   }
 
   @Getter

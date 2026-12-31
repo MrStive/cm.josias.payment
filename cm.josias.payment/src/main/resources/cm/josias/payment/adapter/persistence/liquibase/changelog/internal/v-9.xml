@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.2.xsd">
+    <changeSet id="PAYMENT-9:1" author="josias.payment">
+        <createTable tableName="t_refund">
+            <column name="c_id" type="uuid">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_refund"/>
+            </column>
+            <column name="c_application_id" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_original_payment_type" type="varchar(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_original_payment_id" type="uuid">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_internal_reference" type="varchar(100)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_refund_internal_ref"/>
+            </column>
+            <column name="c_execution_mode" type="varchar(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_refund_method" type="varchar(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_provider_code" type="varchar(50)"/>
+            <column name="c_provider_environment" type="varchar(20)"/>
+            <column name="c_provider_refund_id" type="varchar(150)"/>
+            <column name="c_amount" type="numeric(19, 4)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_currency" type="varchar(3)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_reason" type="varchar(1000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_requested_by" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_status" type="varchar(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_uncertain" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_failure_code" type="varchar(100)"/>
+            <column name="c_failure_reason" type="varchar(1000)"/>
+            <column name="c_requested_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_confirmed_at" type="timestamp with time zone"/>
+            <column name="c_updated_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_deleted" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_version" type="bigint" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_refund_original" tableName="t_refund">
+            <column name="c_application_id"/>
+            <column name="c_original_payment_type"/>
+            <column name="c_original_payment_id"/>
+            <column name="c_status"/>
+        </createIndex>
+        <createIndex indexName="idx_refund_app_requested" tableName="t_refund">
+            <column name="c_application_id"/>
+            <column name="c_requested_at"/>
+            <column name="c_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>
