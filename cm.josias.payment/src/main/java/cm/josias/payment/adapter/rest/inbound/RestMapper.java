@@ -1,5 +1,6 @@
 package cm.josias.payment.adapter.rest.inbound;
 
+import cm.josias.generated.payment.adapter.rest.inbound.dto.AnomalyResolutionRequestDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.AuditLogDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.AvailablePaymentMethodDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.ElectronicRefundCreateDTO;
@@ -23,9 +24,15 @@ import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentRequestCancel
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentRequestCreateDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentRequestDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentTransactionDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.PendingVerificationSummaryDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.ReconciliationAnomalyDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.ReconciliationRunRequestDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.ReconciliationRunSummaryDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.RefundConfirmDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.RefundDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.RefundFailDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.StatementEntryDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.StatementImportRequestDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.StatusHistoryDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.TransactionCancelDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.TransactionInitiateDTO;
@@ -41,10 +48,12 @@ import cm.josias.payment.application.usecase.CreatePaymentRequestUseCase;
 import cm.josias.payment.application.usecase.FailRefundUseCase;
 import cm.josias.payment.application.usecase.InitiateElectronicPaymentUseCase;
 import cm.josias.payment.application.usecase.InitiateElectronicRefundUseCase;
+import cm.josias.payment.application.usecase.ReconcileProviderTransactionsUseCase;
 import cm.josias.payment.application.usecase.RecordManualPaymentUseCase;
 import cm.josias.payment.application.usecase.RecordManualRefundUseCase;
 import cm.josias.payment.application.usecase.RegisterPaymentProviderUseCase;
 import cm.josias.payment.application.usecase.RejectManualPaymentUseCase;
+import cm.josias.payment.application.usecase.ResolveReconciliationAnomalyUseCase;
 import cm.josias.payment.application.usecase.UpdatePaymentProviderUseCase;
 import cm.josias.payment.application.usecase.ValidateManualPaymentUseCase;
 import cm.josias.payment.application.views.AuditLogView;
@@ -58,6 +67,9 @@ import cm.josias.payment.application.views.PaymentNotificationView;
 import cm.josias.payment.application.views.PaymentProviderView;
 import cm.josias.payment.application.views.PaymentRequestView;
 import cm.josias.payment.application.views.PaymentTransactionView;
+import cm.josias.payment.application.views.PendingVerificationSummaryView;
+import cm.josias.payment.application.views.ReconciliationAnomalyView;
+import cm.josias.payment.application.views.ReconciliationRunSummaryView;
 import cm.josias.payment.application.views.RefundView;
 import cm.josias.payment.application.views.StatusHistoryView;
 import cm.josias.payment.application.views.TransactionReceiptView;
@@ -537,4 +549,78 @@ public interface RestMapper {
   @Mapping(target = "confirmedAt", source = "confirmedAt")
   @Mapping(target = "updatedAt", source = "updatedAt")
   RefundDTO toRefundDto(RefundView view);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "providerCode", source = "providerCode")
+  @Mapping(target = "from", source = "from")
+  @Mapping(target = "to", source = "to")
+  @Mapping(target = "currency", source = "currency")
+  ReconcileProviderTransactionsUseCase.RunApiCommand toRunApiCommand(
+      ReconciliationRunRequestDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "providerTransactionId", source = "providerTransactionId")
+  @Mapping(target = "internalReference", source = "internalReference")
+  @Mapping(target = "amount", source = "amount")
+  @Mapping(target = "currency", source = "currency")
+  @Mapping(target = "status", source = "status")
+  ReconcileProviderTransactionsUseCase.EntryInput toStatementEntryInput(StatementEntryDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "providerCode", source = "providerCode")
+  @Mapping(target = "from", source = "from")
+  @Mapping(target = "to", source = "to")
+  @Mapping(target = "entries", source = "entries")
+  @Mapping(target = "csvContent", source = "csvContent")
+  ReconcileProviderTransactionsUseCase.ImportCommand toImportCommand(StatementImportRequestDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "anomalyId", source = "anomalyId")
+  @Mapping(target = "action", source = "dto.action")
+  @Mapping(target = "actor", source = "dto.actor")
+  @Mapping(target = "notes", source = "dto.notes")
+  ResolveReconciliationAnomalyUseCase.Command toCommand(
+      UUID anomalyId, AnomalyResolutionRequestDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "id", source = "id")
+  @Mapping(target = "providerCode", source = "providerCode")
+  @Mapping(target = "providerEnvironment", source = "providerEnvironment")
+  @Mapping(target = "applicationId", source = "applicationId")
+  @Mapping(target = "transactionId", source = "transactionId")
+  @Mapping(target = "internalReference", source = "internalReference")
+  @Mapping(target = "providerTransactionId", source = "providerTransactionId")
+  @Mapping(target = "anomalyType", source = "anomalyType")
+  @Mapping(target = "source", source = "source")
+  @Mapping(target = "expectedAmount", source = "expectedAmount")
+  @Mapping(target = "expectedCurrency", source = "expectedCurrency")
+  @Mapping(target = "providerAmount", source = "providerAmount")
+  @Mapping(target = "providerCurrency", source = "providerCurrency")
+  @Mapping(target = "internalStatus", source = "internalStatus")
+  @Mapping(target = "providerStatus", source = "providerStatus")
+  @Mapping(target = "details", source = "details")
+  @Mapping(target = "resolutionStatus", source = "resolutionStatus")
+  @Mapping(target = "resolvedBy", source = "resolvedBy")
+  @Mapping(target = "resolutionNotes", source = "resolutionNotes")
+  @Mapping(target = "detectedAt", source = "detectedAt")
+  @Mapping(target = "resolvedAt", source = "resolvedAt")
+  @Mapping(target = "updatedAt", source = "updatedAt")
+  ReconciliationAnomalyDTO toAnomalyDto(ReconciliationAnomalyView view);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "providerCode", source = "providerCode")
+  @Mapping(target = "source", source = "source")
+  @Mapping(target = "checkedInternalCount", source = "checkedInternalCount")
+  @Mapping(target = "checkedProviderCount", source = "checkedProviderCount")
+  @Mapping(target = "anomaliesDetected", source = "anomaliesDetected")
+  @Mapping(target = "anomalyIds", source = "anomalyIds")
+  ReconciliationRunSummaryDTO toRunSummaryDto(ReconciliationRunSummaryView view);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "checkedCount", source = "checkedCount")
+  @Mapping(target = "succeededCount", source = "succeededCount")
+  @Mapping(target = "failedCount", source = "failedCount")
+  @Mapping(target = "stillPendingCount", source = "stillPendingCount")
+  @Mapping(target = "anomaliesDetected", source = "anomaliesDetected")
+  PendingVerificationSummaryDTO toPendingSummaryDto(PendingVerificationSummaryView view);
 }

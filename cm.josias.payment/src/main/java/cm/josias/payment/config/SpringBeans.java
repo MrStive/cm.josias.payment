@@ -14,6 +14,7 @@ import cm.josias.payment.adapter.persistence.jdbc.outbound.JdbcPaymentAuditRepos
 import cm.josias.payment.adapter.persistence.jdbc.outbound.JdbcPaymentEvidenceRepository;
 import cm.josias.payment.adapter.persistence.jdbc.outbound.JdbcPaymentNotificationRepository;
 import cm.josias.payment.adapter.persistence.jdbc.outbound.JdbcPaymentStatusHistoryRepository;
+import cm.josias.payment.adapter.persistence.jdbc.outbound.JdbcReconciliationAnomalyRepository;
 import cm.josias.payment.adapter.security.JwtClientApplicationContext;
 import cm.josias.payment.application.outbound.ClientApplicationContext;
 import cm.josias.payment.application.outbound.DomainEventOutbox;
@@ -29,6 +30,7 @@ import cm.josias.payment.application.outbound.PaymentProviderRepository;
 import cm.josias.payment.application.outbound.PaymentRequestRepository;
 import cm.josias.payment.application.outbound.PaymentStatusHistoryRepository;
 import cm.josias.payment.application.outbound.PaymentTransactionRepository;
+import cm.josias.payment.application.outbound.ReconciliationAnomalyRepository;
 import cm.josias.payment.application.outbound.ReferenceGenerator;
 import cm.josias.payment.application.outbound.RefundRepository;
 import cm.josias.payment.application.outbound.TransactionRunner;
@@ -52,6 +54,7 @@ import cm.josias.payment.application.usecase.GetManualPaymentReceiptUseCase;
 import cm.josias.payment.application.usecase.GetPaymentNotificationByIdUseCase;
 import cm.josias.payment.application.usecase.GetPaymentProviderByIdUseCase;
 import cm.josias.payment.application.usecase.GetPaymentRequestByIdUseCase;
+import cm.josias.payment.application.usecase.GetReconciliationAnomalyByIdUseCase;
 import cm.josias.payment.application.usecase.GetRefundByIdUseCase;
 import cm.josias.payment.application.usecase.GetTransactionByIdUseCase;
 import cm.josias.payment.application.usecase.GetTransactionReceiptUseCase;
@@ -68,19 +71,23 @@ import cm.josias.payment.application.usecase.ListPaymentNotificationsUseCase;
 import cm.josias.payment.application.usecase.ListPaymentProvidersUseCase;
 import cm.josias.payment.application.usecase.ListPaymentRequestStatusHistoryUseCase;
 import cm.josias.payment.application.usecase.ListPaymentRequestsUseCase;
+import cm.josias.payment.application.usecase.ListReconciliationAnomaliesUseCase;
 import cm.josias.payment.application.usecase.ListRefundEvidencesUseCase;
 import cm.josias.payment.application.usecase.ListRefundStatusHistoryUseCase;
 import cm.josias.payment.application.usecase.ListRefundsUseCase;
 import cm.josias.payment.application.usecase.ListTransactionStatusHistoryUseCase;
 import cm.josias.payment.application.usecase.ListTransactionsUseCase;
 import cm.josias.payment.application.usecase.ReceiveProviderWebhookUseCase;
+import cm.josias.payment.application.usecase.ReconcileProviderTransactionsUseCase;
 import cm.josias.payment.application.usecase.RecordManualPaymentUseCase;
 import cm.josias.payment.application.usecase.RecordManualRefundUseCase;
 import cm.josias.payment.application.usecase.RegisterPaymentProviderUseCase;
 import cm.josias.payment.application.usecase.RejectManualPaymentUseCase;
 import cm.josias.payment.application.usecase.ReplayPaymentNotificationUseCase;
+import cm.josias.payment.application.usecase.ResolveReconciliationAnomalyUseCase;
 import cm.josias.payment.application.usecase.UpdatePaymentProviderUseCase;
 import cm.josias.payment.application.usecase.ValidateManualPaymentUseCase;
+import cm.josias.payment.application.usecase.VerifyPendingTransactionsBatchUseCase;
 import cm.josias.payment.application.usecase.VerifyTransactionStatusUseCase;
 import cm.josias.payment.application.usecase.support.IdempotentOperationExecutor;
 import cm.josias.payment.application.views.ManualPaymentView;
@@ -541,6 +548,78 @@ public class SpringBeans {
       PaymentEvidenceRepository evidenceRepository) {
     return new ListRefundEvidencesUseCase(
         clientApplicationContext, refundRepository, evidenceRepository);
+  }
+
+  @Bean
+  public ReconciliationAnomalyRepository reconciliationAnomalyRepository(
+      JdbcTemplate jdbcTemplate) {
+    return new JdbcReconciliationAnomalyRepository(jdbcTemplate);
+  }
+
+  @Bean
+  public ReconcileProviderTransactionsUseCase reconcileProviderTransactionsUseCase(
+      PaymentProviderRepository providerRepository,
+      PaymentTransactionRepository transactionRepository,
+      ReconciliationAnomalyRepository anomalyRepository,
+      PaymentProviderGatewayRegistry gatewayRegistry,
+      PaymentAuditLogger auditLogger,
+      TransactionRunner transactionRunner,
+      PaymentProperties properties,
+      Clock clock) {
+    return new ReconcileProviderTransactionsUseCase(
+        providerRepository,
+        transactionRepository,
+        anomalyRepository,
+        gatewayRegistry,
+        auditLogger,
+        transactionRunner,
+        properties.getProviders().getActiveEnvironment(),
+        clock);
+  }
+
+  @Bean
+  public VerifyPendingTransactionsBatchUseCase verifyPendingTransactionsBatchUseCase(
+      PaymentTransactionRepository transactionRepository,
+      PaymentRequestRepository requestRepository,
+      PaymentProviderRepository providerRepository,
+      ReconciliationAnomalyRepository anomalyRepository,
+      PaymentProviderGatewayRegistry gatewayRegistry,
+      PaymentStatusHistoryRepository statusHistoryRepository,
+      PaymentAuditLogger auditLogger,
+      DomainEventPublisher domainEventPublisher,
+      TransactionRunner transactionRunner,
+      Clock clock) {
+    return new VerifyPendingTransactionsBatchUseCase(
+        transactionRepository,
+        requestRepository,
+        providerRepository,
+        anomalyRepository,
+        gatewayRegistry,
+        statusHistoryRepository,
+        auditLogger,
+        domainEventPublisher,
+        transactionRunner,
+        clock);
+  }
+
+  @Bean
+  public ListReconciliationAnomaliesUseCase listReconciliationAnomaliesUseCase(
+      ReconciliationAnomalyRepository anomalyRepository) {
+    return new ListReconciliationAnomaliesUseCase(anomalyRepository);
+  }
+
+  @Bean
+  public GetReconciliationAnomalyByIdUseCase getReconciliationAnomalyByIdUseCase(
+      ReconciliationAnomalyRepository anomalyRepository) {
+    return new GetReconciliationAnomalyByIdUseCase(anomalyRepository);
+  }
+
+  @Bean
+  public ResolveReconciliationAnomalyUseCase resolveReconciliationAnomalyUseCase(
+      ReconciliationAnomalyRepository anomalyRepository,
+      PaymentAuditLogger auditLogger,
+      Clock clock) {
+    return new ResolveReconciliationAnomalyUseCase(anomalyRepository, auditLogger, clock);
   }
 
   @Bean

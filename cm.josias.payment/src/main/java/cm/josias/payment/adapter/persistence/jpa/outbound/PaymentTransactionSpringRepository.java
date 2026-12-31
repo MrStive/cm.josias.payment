@@ -1,5 +1,6 @@
 package cm.josias.payment.adapter.persistence.jpa.outbound;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -58,4 +59,25 @@ interface PaymentTransactionSpringRepository extends JpaRepository<PaymentTransa
       @Param("paymentMethod") @Nullable String paymentMethod,
       @Param("providerCode") @Nullable String providerCode,
       Pageable pageable);
+
+  @Query(
+      """
+      SELECT t FROM PaymentTransactionJpa t
+      WHERE t.providerCode = :providerCode
+        AND t.initiatedAt >= :fromInclusive
+        AND t.initiatedAt < :toExclusive
+      ORDER BY t.initiatedAt ASC, t.id ASC
+      """)
+  List<PaymentTransactionJpa> findByProviderAndInitiatedBetween(
+      @Param("providerCode") String providerCode,
+      @Param("fromInclusive") Instant fromInclusive,
+      @Param("toExclusive") Instant toExclusive);
+
+  @Query(
+      """
+      SELECT t FROM PaymentTransactionJpa t
+      WHERE t.status = 'PENDING'
+      ORDER BY t.uncertain DESC, t.initiatedAt ASC, t.id ASC
+      """)
+  List<PaymentTransactionJpa> findPendingTransactions(Pageable pageable);
 }

@@ -10,6 +10,7 @@ import cm.josias.payment.domain.request.PaymentRequestId;
 import cm.josias.payment.domain.transaction.PaymentTransaction;
 import cm.josias.payment.domain.transaction.PaymentTransactionId;
 import cm.josias.payment.domain.transaction.TransactionStatus;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
@@ -42,4 +43,9 @@ public interface PaymentTransactionRepository {
       @Nullable PaymentMethod paymentMethod,
       @Nullable ProviderCode providerCode,
       PageSpec page);
+
+  List<PaymentTransaction> findByProviderAndInitiatedBetween(
+      ProviderCode providerCode, Instant fromInclusive, Instant toExclusive);
+
+  List<PaymentTransaction> findPendingTransactions(int limit);
 }

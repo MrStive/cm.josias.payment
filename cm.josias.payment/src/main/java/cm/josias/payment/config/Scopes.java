@@ -23,4 +23,7 @@ public class Scopes {
   public static final String MANUAL_PAYMENT_VALIDATE = "SCOPE_payment:manual:validate";
   public static final String REFUND_READ = "SCOPE_payment:refund:read";
   public static final String REFUND_WRITE = "SCOPE_payment:refund:write";
+  public static final String ADMIN_RECONCILIATION_READ = "SCOPE_payment:admin:reconciliation:read";
+  public static final String ADMIN_RECONCILIATION_WRITE =
+      "SCOPE_payment:admin:reconciliation:write";
 }

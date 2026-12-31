@@ -12,6 +12,7 @@ import cm.josias.payment.domain.transaction.PaymentTransaction;
 import cm.josias.payment.domain.transaction.PaymentTransactionId;
 import cm.josias.payment.domain.transaction.PaymentTransactionNotFoundException;
 import cm.josias.payment.domain.transaction.TransactionStatus;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
@@ -120,6 +121,23 @@ class JpaPaymentTransactionRepository implements PaymentTransactionRepository {
             PageRequest.of(page.page(), page.size()))
         .stream()
         .map(jpaMapper::toView)
+        .toList();
+  }
+
+  @Override
+  public List<PaymentTransaction> findByProviderAndInitiatedBetween(
+      ProviderCode providerCode, Instant fromInclusive, Instant toExclusive) {
+    return springRepository
+        .findByProviderAndInitiatedBetween(providerCode.value(), fromInclusive, toExclusive)
+        .stream()
+        .map(jpaMapper::toDomain)
+        .toList();
+  }
+
+  @Override
+  public List<PaymentTransaction> findPendingTransactions(int limit) {
+    return springRepository.findPendingTransactions(PageRequest.of(0, limit)).stream()
+        .map(jpaMapper::toDomain)
         .toList();
   }
 

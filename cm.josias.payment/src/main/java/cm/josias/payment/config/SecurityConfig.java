@@ -8,6 +8,12 @@ import static cm.josias.payment.domain.Constants.PATH_ADMIN_PAYMENT_REQUESTS_EXP
 import static cm.josias.payment.domain.Constants.PATH_ADMIN_PROVIDERS;
 import static cm.josias.payment.domain.Constants.PATH_ADMIN_PROVIDER_ACTIVATION;
 import static cm.josias.payment.domain.Constants.PATH_ADMIN_PROVIDER_ID;
+import static cm.josias.payment.domain.Constants.PATH_ADMIN_RECONCILIATION_ANOMALIES;
+import static cm.josias.payment.domain.Constants.PATH_ADMIN_RECONCILIATION_ANOMALY_ID;
+import static cm.josias.payment.domain.Constants.PATH_ADMIN_RECONCILIATION_ANOMALY_RESOLVE;
+import static cm.josias.payment.domain.Constants.PATH_ADMIN_RECONCILIATION_IMPORT;
+import static cm.josias.payment.domain.Constants.PATH_ADMIN_RECONCILIATION_RUN;
+import static cm.josias.payment.domain.Constants.PATH_ADMIN_RECONCILIATION_VERIFY_PENDING;
 import static cm.josias.payment.domain.Constants.PATH_AUDIT_LOGS;
 import static cm.josias.payment.domain.Constants.PATH_AUDIT_LOG_ID;
 import static cm.josias.payment.domain.Constants.PATH_MANUAL_PAYMENTS;
@@ -167,6 +173,18 @@ public class SecurityConfig {
                     .hasAuthority(Scopes.REFUND_READ)
                     .requestMatchers(HttpMethod.GET, PATH_REFUND_EVIDENCES)
                     .hasAuthority(Scopes.REFUND_READ)
+                    .requestMatchers(HttpMethod.POST, PATH_ADMIN_RECONCILIATION_RUN)
+                    .hasAuthority(Scopes.ADMIN_RECONCILIATION_WRITE)
+                    .requestMatchers(HttpMethod.POST, PATH_ADMIN_RECONCILIATION_IMPORT)
+                    .hasAuthority(Scopes.ADMIN_RECONCILIATION_WRITE)
+                    .requestMatchers(HttpMethod.POST, PATH_ADMIN_RECONCILIATION_VERIFY_PENDING)
+                    .hasAuthority(Scopes.ADMIN_RECONCILIATION_WRITE)
+                    .requestMatchers(HttpMethod.GET, PATH_ADMIN_RECONCILIATION_ANOMALIES)
+                    .hasAuthority(Scopes.ADMIN_RECONCILIATION_READ)
+                    .requestMatchers(HttpMethod.GET, PATH_ADMIN_RECONCILIATION_ANOMALY_ID)
+                    .hasAuthority(Scopes.ADMIN_RECONCILIATION_READ)
+                    .requestMatchers(HttpMethod.POST, PATH_ADMIN_RECONCILIATION_ANOMALY_RESOLVE)
+                    .hasAuthority(Scopes.ADMIN_RECONCILIATION_WRITE)
                     .requestMatchers(HttpMethod.POST, PATH_ADMIN_PROVIDERS)
                     .hasAuthority(Scopes.ADMIN_PROVIDER_WRITE)
                     .requestMatchers(HttpMethod.GET, PATH_ADMIN_PROVIDERS)

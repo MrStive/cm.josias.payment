@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.2.xsd">
+    <changeSet id="PAYMENT-10:1" author="josias.payment">
+        <createTable tableName="t_reconciliation_anomaly">
+            <column name="c_id" type="uuid">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_reconciliation_anomaly"/>
+            </column>
+            <column name="c_provider_code" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_provider_environment" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_application_id" type="varchar(100)"/>
+            <column name="c_transaction_id" type="uuid"/>
+            <column name="c_internal_reference" type="varchar(100)"/>
+            <column name="c_provider_transaction_id" type="varchar(150)"/>
+            <column name="c_anomaly_type" type="varchar(60)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_source" type="varchar(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_expected_amount" type="numeric(19, 4)"/>
+            <column name="c_expected_currency" type="varchar(3)"/>
+            <column name="c_provider_amount" type="numeric(19, 4)"/>
+            <column name="c_provider_currency" type="varchar(3)"/>
+            <column name="c_internal_status" type="varchar(30)"/>
+            <column name="c_provider_status" type="varchar(30)"/>
+            <column name="c_details" type="varchar(1000)"/>
+            <column name="c_resolution_status" type="varchar(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_resolved_by" type="varchar(255)"/>
+            <column name="c_resolution_notes" type="varchar(1000)"/>
+            <column name="c_detected_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_resolved_at" type="timestamp with time zone"/>
+            <column name="c_updated_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_recon_anom_status_detected" tableName="t_reconciliation_anomaly">
+            <column name="c_resolution_status"/>
+            <column name="c_detected_at"/>
+        </createIndex>
+        <createIndex indexName="idx_recon_anom_provider_tx" tableName="t_reconciliation_anomaly">
+            <column name="c_provider_code"/>
+            <column name="c_transaction_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

@@ -9,6 +9,7 @@ import cm.josias.payment.application.outbound.provider.ProviderInitResult;
 import cm.josias.payment.application.outbound.provider.ProviderNormalizedError;
 import cm.josias.payment.application.outbound.provider.ProviderRefundCommand;
 import cm.josias.payment.application.outbound.provider.ProviderRefundResult;
+import cm.josias.payment.application.outbound.provider.ProviderStatementQuery;
 import cm.josias.payment.application.outbound.provider.ProviderStatusQuery;
 import cm.josias.payment.application.outbound.provider.ProviderStatusResult;
 import cm.josias.payment.application.outbound.provider.RawProviderNotification;
@@ -20,6 +21,7 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -157,6 +159,26 @@ public class TestGatewayProvider implements PaymentProviderGateway {
       ProviderConnectionConfig config, ProviderRefundCommand command) {
     return new ProviderRefundResult(
         NormalizedTransactionStatus.PENDING, "TG-RFD-" + command.internalRefundReference(), null);
+  }
+
+  @Override
+  public List<ProviderStatusResult> listTransactions(
+      ProviderConnectionConfig config, ProviderStatementQuery query) {
+    return amountsByInternalRef.entrySet().stream()
+        .map(
+            entry ->
+                new ProviderStatusResult(
+                    NormalizedTransactionStatus.SUCCEEDED,
+                    "TG-" + entry.getKey(),
+                    "TG-REF-" + entry.getKey(),
+                    entry.getKey(),
+                    entry.getValue(),
+                    entry.getValue(),
+                    null,
+                    "approved",
+                    Instant.now(),
+                    null))
+        .toList();
   }
 
   @Override
