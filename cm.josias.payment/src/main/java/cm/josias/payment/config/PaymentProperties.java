@@ -23,6 +23,7 @@ public class PaymentProperties {
   private Providers providers = new Providers();
   private Messaging messaging = new Messaging();
   private Outbox outbox = new Outbox();
+  private Observability observability = new Observability();
 
   @Getter
   @Setter
@@ -102,5 +103,11 @@ public class PaymentProperties {
     private int claimLimit = 10;
     private int claimLeaseSeconds = 300;
     private int sendTimeoutSeconds = 10;
+  }
+
+  @Getter
+  @Setter
+  public static class Observability {
+    private long metricsCacheSeconds = 5L;
   }
 }

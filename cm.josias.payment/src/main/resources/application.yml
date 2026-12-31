@@ -84,11 +84,16 @@ payment:
     claim-limit: "${PAYMENT_OUTBOX_CLAIM_LIMIT:10}"
     claim-lease-seconds: "${PAYMENT_OUTBOX_CLAIM_LEASE_SECONDS:300}"
     send-timeout-seconds: "${PAYMENT_OUTBOX_SEND_TIMEOUT_SECONDS:10}"
+  observability:
+    metrics-cache-seconds: "${PAYMENT_OBSERVABILITY_METRICS_CACHE_SECONDS:5}"
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:payment},%X{correlationId:-}]"
 management:
   endpoints:
     web:
       exposure:
-        include: "health,info"
+        include: "health,info,metrics"
   endpoint:
     health:
       show-details: "never"

@@ -31,3 +31,20 @@ Feature: Security, JWT validation, and Actuator probes
     Given I am connected as application 'APP-ALPHA' and user id 'USER-101' with the scopes 'payment:request:read,payment:request:write'
     When I call GET '/unknown-route'
     Then The last request failed with the http status 'FORBIDDEN' and error code ''
+
+  Scenario: Actuator metrics endpoint requires admin observability scope and exposes payment gauges
+    Given I am not authenticated
+    When I call GET '/actuator/metrics'
+    Then The last request failed with the http status 'UNAUTHORIZED' and error code ''
+    Given I am connected as application 'APP-ALPHA' and user id 'USER-101' with the scopes 'payment:request:read'
+    When I call GET '/actuator/metrics'
+    Then The last request failed with the http status 'FORBIDDEN' and error code ''
+    Given I am connected as application 'APP-ALPHA' and user id 'OPS-1' with the scopes 'payment:admin:observability:read'
+    When I call GET '/actuator/metrics'
+    Then The last request succeeded with the http status 'OK'
+    When I call GET '/actuator/metrics/payment.transactions.pending'
+    Then The last request succeeded with the http status 'OK'
+    When I call GET '/actuator/metrics/payment.provider.available'
+    Then The last request succeeded with the http status 'OK'
+    When I call GET '/actuator/metrics/payment.reconciliation.anomalies.open'
+    Then The last request succeeded with the http status 'OK'

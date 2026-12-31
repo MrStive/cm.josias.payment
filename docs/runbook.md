@@ -150,6 +150,28 @@
 - **Rotation de secrets** : ne jamais écrire de clé secrète dans `c_configuration_reference`. Mettre à jour `FLUTTERWAVE_SECRET_KEY` / `FLUTTERWAVE_WEBHOOK_SECRET_HASH` dans le gestionnaire de secrets / variables d'environnement, puis redémarrer (rolling restart) les instances pour recharger `PaymentProperties.providers.secrets`.
 - **Circuit breaker ouvert** : lorsqu'un prestataire renvoie des erreurs réseau/5xx répétées, le circuit breaker Resilience4j s'ouvre (`PAYMENT_PROVIDER_CB_WAIT_SECONDS`, défaut `30s`) et `/payment-methods` cesse d'exposer le moyen comme disponible pendant l'ouverture. Ne jamais interpréter un appel bloqué/timeout comme un échec financier définitif (`UNCERTAIN` → vérifier via P08).
 
+## Observabilité, métriques et alertes (§15.4)
+
+- **Endpoint sécurisé** : `GET /actuator/metrics` et `GET /actuator/metrics/{name}` requièrent le scope `payment:admin:observability:read`. `/actuator/health` et `/actuator/info` restent publics avec `show-details: never`.
+- **Corrélation** : chaque ligne de log inclut `%X{correlationId}` propagé par `CorrelationIdFilter` (`X-Correlation-Id`).
+- **Gauges Micrometer exposées** (snapshot SQL caché `PAYMENT_OBSERVABILITY_METRICS_CACHE_SECONDS`, défaut `5s`) :
+  - `payment.transactions.pending` — transactions actives en statut `PENDING`.
+  - `payment.transactions.pending.uncertain` — transactions `PENDING` incertaines nécessitant une vérification P08.
+  - `payment.transactions.failed` — transactions actives en statut `FAILED`.
+  - `payment.outbox.pending` — événements en attente de publication dans `t_domain_event_outbox`.
+  - `payment.outbox.dead_lettered` — événements en dead-letter dans `t_domain_event_outbox`.
+  - `payment.inbox.quarantined` — événements Kafka entrants en quarantaine dans `t_inbox_event`.
+  - `payment.notifications.failed` — webhooks prestataires en statut `FAILED`.
+  - `payment.notifications.quarantined` — webhooks prestataires en statut `QUARANTINED`.
+  - `payment.reconciliation.anomalies.open` — anomalies de rapprochement en statut `OPEN` ou `IN_REVIEW`.
+  - `payment.provider.available` (tag `provider`) — `1.0` si le circuit breaker est opérationnel, `0.0` s'il est `OPEN` / `FORCED_OPEN`.
+- **Seuils d'alerte recommandés** :
+  - `payment.outbox.dead_lettered > 0` (critique : événement financier non publié).
+  - `payment.inbox.quarantined > 0` ou `payment.notifications.quarantined > 0` (haute : intervention opérateur requise).
+  - `payment.reconciliation.anomalies.open > 0` (haute : écart détecté à analyser).
+  - `payment.provider.available == 0` (critique : prestataire indisponible / circuit breaker ouvert).
+  - `payment.transactions.pending.uncertain` en croissance continue (moyenne/haute : lancer `POST /admin/reconciliation/verify-pending`).
+
 ## Tests et qualité
 
 ```bash
