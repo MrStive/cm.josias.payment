@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.2.xsd">
+    <changeSet id="PAYMENT-5:1" author="josias.payment">
+        <dropTable tableName="t_demo" cascadeConstraints="true"/>
+    </changeSet>
+    <changeSet id="PAYMENT-5:2" author="josias.payment">
+        <createTable tableName="t_payment_request">
+            <column name="c_id" type="uuid">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_payment_request"/>
+            </column>
+            <column name="c_application_id" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_amount" type="numeric(19, 4)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_currency" type="varchar(3)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_payer_reference" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_external_reference" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_source_system" type="varchar(100)"/>
+            <column name="c_description" type="varchar(1000)"/>
+            <column name="c_preferred_method" type="varchar(40)"/>
+            <column name="c_return_url" type="varchar(500)"/>
+            <column name="c_fee_bearer" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_subaccount_id" type="varchar(100)"/>
+            <column name="c_status" type="varchar(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_expires_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_cancelled_at" type="timestamp with time zone"/>
+            <column name="c_expired_at" type="timestamp with time zone"/>
+            <column name="c_cancellation_reason" type="varchar(1000)"/>
+            <column name="c_created_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_updated_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_deleted" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_version" type="bigint" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <sql>CREATE UNIQUE INDEX uk_payment_request_app_ext_ref_active ON t_payment_request (c_application_id, c_external_reference) WHERE c_deleted = false AND c_status IN ('OPEN', 'PROCESSING', 'COMPLETED');</sql>
+        <createIndex indexName="idx_payment_request_app_created" tableName="t_payment_request">
+            <column name="c_application_id"/>
+            <column name="c_created_at"/>
+            <column name="c_id"/>
+        </createIndex>
+        <createIndex indexName="idx_payment_request_app_status" tableName="t_payment_request">
+            <column name="c_application_id"/>
+            <column name="c_status"/>
+        </createIndex>
+        <createIndex indexName="idx_payment_request_status_expires" tableName="t_payment_request">
+            <column name="c_status"/>
+            <column name="c_expires_at"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="PAYMENT-5:3" author="josias.payment" context="e2e">
+        <insert tableName="t_payment_request">
+            <column name="c_id" value="d1111111-1111-4111-8111-111111111111"/>
+            <column name="c_application_id" value="APP-ALPHA"/>
+            <column name="c_amount" valueNumeric="150000"/>
+            <column name="c_currency" value="XAF"/>
+            <column name="c_payer_reference" value="USER-101"/>
+            <column name="c_external_reference" value="EXT-ALPHA-SEED-1"/>
+            <column name="c_fee_bearer" value="MERCHANT"/>
+            <column name="c_status" value="OPEN"/>
+            <column name="c_expires_at" valueDate="2099-12-31T23:59:59"/>
+            <column name="c_created_at" valueDate="2026-12-23T10:00:00"/>
+            <column name="c_updated_at" valueDate="2026-12-23T10:00:00"/>
+            <column name="c_deleted" valueBoolean="false"/>
+            <column name="c_version" valueNumeric="0"/>
+        </insert>
+        <insert tableName="t_payment_request">
+            <column name="c_id" value="d2222222-2222-4222-8222-222222222222"/>
+            <column name="c_application_id" value="APP-BETA"/>
+            <column name="c_amount" valueNumeric="75000"/>
+            <column name="c_currency" value="XAF"/>
+            <column name="c_payer_reference" value="USER-202"/>
+            <column name="c_external_reference" value="EXT-BETA-SEED-1"/>
+            <column name="c_fee_bearer" value="MERCHANT"/>
+            <column name="c_status" value="OPEN"/>
+            <column name="c_expires_at" valueDate="2099-12-31T23:59:59"/>
+            <column name="c_created_at" valueDate="2026-12-23T10:05:00"/>
+            <column name="c_updated_at" valueDate="2026-12-23T10:05:00"/>
+            <column name="c_deleted" valueBoolean="false"/>
+            <column name="c_version" valueNumeric="0"/>
+        </insert>
+        <insert tableName="t_payment_request">
+            <column name="c_id" value="d3333333-3333-4333-8333-333333333333"/>
+            <column name="c_application_id" value="APP-ALPHA"/>
+            <column name="c_amount" valueNumeric="50000"/>
+            <column name="c_currency" value="XAF"/>
+            <column name="c_payer_reference" value="USER-101"/>
+            <column name="c_external_reference" value="EXT-ALPHA-OVERDUE-1"/>
+            <column name="c_fee_bearer" value="MERCHANT"/>
+            <column name="c_status" value="OPEN"/>
+            <column name="c_expires_at" valueDate="2026-01-01T00:00:00"/>
+            <column name="c_created_at" valueDate="2025-12-31T00:00:00"/>
+            <column name="c_updated_at" valueDate="2025-12-31T00:00:00"/>
+            <column name="c_deleted" valueBoolean="false"/>
+            <column name="c_version" valueNumeric="0"/>
+        </insert>
+        <insert tableName="t_payment_request">
+            <column name="c_id" value="d4444444-4444-4444-8444-444444444444"/>
+            <column name="c_application_id" value="APP-ALPHA"/>
+            <column name="c_amount" valueNumeric="90000"/>
+            <column name="c_currency" value="XAF"/>
+            <column name="c_payer_reference" value="USER-101"/>
+            <column name="c_external_reference" value="EXT-ALPHA-INBOUND-1"/>
+            <column name="c_fee_bearer" value="MERCHANT"/>
+            <column name="c_status" value="OPEN"/>
+            <column name="c_expires_at" valueDate="2099-12-31T23:59:59"/>
+            <column name="c_created_at" valueDate="2026-12-23T10:10:00"/>
+            <column name="c_updated_at" valueDate="2026-12-23T10:10:00"/>
+            <column name="c_deleted" valueBoolean="false"/>
+            <column name="c_version" valueNumeric="0"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

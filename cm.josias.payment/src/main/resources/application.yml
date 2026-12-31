@@ -50,6 +50,11 @@ payment:
   supported-currencies: "${PAYMENT_SUPPORTED_CURRENCIES:XAF}"
   idempotency:
     ttl-hours: "${PAYMENT_IDEMPOTENCY_TTL_HOURS:24}"
+  requests:
+    default-expiration-hours: "${PAYMENT_REQUEST_DEFAULT_EXPIRATION_HOURS:24}"
+    expiration-sweep-enabled: "${PAYMENT_REQUEST_EXPIRATION_SWEEP_ENABLED:true}"
+    expiration-sweep-delay-ms: "${PAYMENT_REQUEST_EXPIRATION_SWEEP_DELAY_MS:60000}"
+    expiration-batch-size: "${PAYMENT_REQUEST_EXPIRATION_BATCH_SIZE:100}"
   providers:
     active-environment: "${PAYMENT_ACTIVE_ENVIRONMENT:SANDBOX}"
     connect-timeout-ms: "${PAYMENT_PROVIDER_CONNECT_TIMEOUT_MS:3000}"
@@ -65,7 +70,7 @@ payment:
         webhook-secret-hash: "${FLUTTERWAVE_WEBHOOK_SECRET_HASH:}"
   messaging:
     domain-events-topic: "${PAYMENT_DOMAIN_EVENTS_TOPIC:payment.domain.events}"
-    inbound-topic: "${PAYMENT_INBOUND_TOPIC:payment.demo.inbound}"
+    inbound-topic: "${PAYMENT_INBOUND_TOPIC:payment.inbound.events}"
   outbox:
     enabled: "${PAYMENT_OUTBOX_ENABLED:true}"
     poll-delay-ms: "${PAYMENT_OUTBOX_POLL_DELAY_MS:1000}"

@@ -1,7 +1,7 @@
 # ADR 0003 — Tranche de fumée technique `Demo` (temporaire, à supprimer)
 
-- **Statut** : Accepté (temporaire)
-- **Date** : 2026-12-23
+- **Statut** : Supprimé (exécuté en T3 / P01)
+- **Date** : 2026-12-23 (suppression : 2026-12-31)
 
 ## Contexte
 

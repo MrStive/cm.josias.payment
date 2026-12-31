@@ -1,8 +1,6 @@
 package cm.josias.payment.adapter.rest.inbound;
 
 import cm.josias.payment.domain.DomainException;
-import cm.josias.payment.domain.demo.DemoAlreadyExistsException;
-import cm.josias.payment.domain.demo.DemoNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.time.Instant;
@@ -29,20 +27,6 @@ public class ApiExceptionHandler {
   private static final String DOMAIN_ERROR_CODE = "PAYMENT-400-001";
   private static final String RESOURCE_NOT_FOUND_ERROR_CODE = "PAYMENT-404-001";
   private static final String INTERNAL_ERROR_CODE = "PAYMENT-500-001";
-
-  @ExceptionHandler(DemoNotFoundException.class)
-  public ResponseEntity<ApiError> handleDemoNotFound(
-      DemoNotFoundException exception, HttpServletRequest request) {
-    return ResponseEntity.status(HttpStatus.NOT_FOUND)
-        .body(buildError(exception.getErrorCode().value(), exception.getMessage(), request));
-  }
-
-  @ExceptionHandler(DemoAlreadyExistsException.class)
-  public ResponseEntity<ApiError> handleDemoAlreadyExists(
-      DemoAlreadyExistsException exception, HttpServletRequest request) {
-    return ResponseEntity.status(HttpStatus.CONFLICT)
-        .body(buildError(exception.getErrorCode().value(), exception.getMessage(), request));
-  }
 
   @ExceptionHandler(DomainException.class)
   public ResponseEntity<ApiError> handleDomainException(

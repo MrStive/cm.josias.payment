@@ -1,5 +1,7 @@
 ---
 payment:
+  requests:
+    expiration-sweep-enabled: false
   providers:
     active-environment: "SANDBOX"
     secrets:
@@ -11,7 +13,7 @@ payment:
         webhook-secret-hash: "test-only-sim-hash"
   messaging:
     domain-events-topic: "payment.domain.events"
-    inbound-topic: "payment.demo.inbound"
+    inbound-topic: "payment.inbound.events"
   outbox:
     claim-lease-seconds: 30
     claim-limit: 10

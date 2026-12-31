@@ -2,20 +2,24 @@ package cm.josias.payment.adapter.rest.inbound;
 
 import cm.josias.generated.payment.adapter.rest.inbound.dto.AuditLogDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.AvailablePaymentMethodDTO;
-import cm.josias.generated.payment.adapter.rest.inbound.dto.DemoCreateDTO;
-import cm.josias.generated.payment.adapter.rest.inbound.dto.DemoDTO;
-import cm.josias.generated.payment.adapter.rest.inbound.dto.DemoUpdateDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentAttemptSummaryDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentProviderCreateDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentProviderDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentProviderUpdateDTO;
-import cm.josias.payment.application.usecase.CreateDemoUseCase;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentRequestCancelDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentRequestCreateDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentRequestDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.StatusHistoryDTO;
+import cm.josias.payment.application.usecase.CancelPaymentRequestUseCase;
+import cm.josias.payment.application.usecase.CreatePaymentRequestUseCase;
 import cm.josias.payment.application.usecase.RegisterPaymentProviderUseCase;
-import cm.josias.payment.application.usecase.UpdateDemoUseCase;
 import cm.josias.payment.application.usecase.UpdatePaymentProviderUseCase;
 import cm.josias.payment.application.views.AuditLogView;
 import cm.josias.payment.application.views.AvailablePaymentMethodView;
-import cm.josias.payment.application.views.DemoView;
+import cm.josias.payment.application.views.PaymentAttemptSummaryView;
 import cm.josias.payment.application.views.PaymentProviderView;
+import cm.josias.payment.application.views.PaymentRequestView;
+import cm.josias.payment.application.views.StatusHistoryView;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -31,24 +35,6 @@ import org.mapstruct.ReportingPolicy;
     injectionStrategy = InjectionStrategy.CONSTRUCTOR,
     unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface RestMapper {
-
-  @BeanMapping(ignoreByDefault = true)
-  @Mapping(target = "name", source = "name")
-  @Mapping(target = "description", source = "description")
-  CreateDemoUseCase.Command toCommand(DemoCreateDTO demoCreateDTO);
-
-  @BeanMapping(ignoreByDefault = true)
-  @Mapping(target = "demoId", source = "demoId")
-  @Mapping(target = "name", source = "dto.name")
-  @Mapping(target = "description", source = "dto.description")
-  UpdateDemoUseCase.Command toCommand(UUID demoId, DemoUpdateDTO dto);
-
-  @BeanMapping(ignoreByDefault = true)
-  @Mapping(target = "id", source = "demoId")
-  @Mapping(target = "name", source = "name")
-  @Mapping(target = "reference", source = "reference")
-  @Mapping(target = "description", source = "description")
-  DemoDTO fromDomain(DemoView value);
 
   @BeanMapping(ignoreByDefault = true)
   @Mapping(target = "id", source = "id")
@@ -67,9 +53,81 @@ public interface RestMapper {
   @Mapping(target = "occurredAt", source = "occurredAt")
   AuditLogDTO toAuditLogDto(AuditLogView value);
 
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "id", source = "id")
+  @Mapping(target = "applicationId", source = "applicationId")
+  @Mapping(target = "entityType", source = "entityType")
+  @Mapping(target = "entityId", source = "entityId")
+  @Mapping(target = "previousStatus", source = "previousStatus")
+  @Mapping(target = "newStatus", source = "newStatus")
+  @Mapping(target = "source", source = "source")
+  @Mapping(target = "notificationReference", source = "notificationReference")
+  @Mapping(target = "reason", source = "reason")
+  @Mapping(target = "actorReference", source = "actorReference")
+  @Mapping(target = "changedAt", source = "changedAt")
+  StatusHistoryDTO toStatusHistoryDto(StatusHistoryView value);
+
   default LocalDateTime toUtcLocalDateTime(Instant instant) {
     return instant == null ? null : LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
   }
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "idempotencyKey", source = "idempotencyKey")
+  @Mapping(target = "amount", source = "dto.amount")
+  @Mapping(target = "currency", source = "dto.currency")
+  @Mapping(target = "payerReference", source = "dto.payerReference")
+  @Mapping(target = "externalReference", source = "dto.externalReference")
+  @Mapping(target = "sourceSystem", source = "dto.sourceSystem")
+  @Mapping(target = "description", source = "dto.description")
+  @Mapping(target = "preferredMethod", source = "dto.preferredMethod")
+  @Mapping(target = "returnUrl", source = "dto.returnUrl")
+  @Mapping(target = "feeBearer", source = "dto.feeBearer")
+  @Mapping(target = "subaccountId", source = "dto.subaccountId")
+  @Mapping(target = "expiresAt", source = "dto.expiresAt")
+  CreatePaymentRequestUseCase.Command toCommand(String idempotencyKey, PaymentRequestCreateDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "idempotencyKey", source = "idempotencyKey")
+  @Mapping(target = "requestId", source = "requestId")
+  @Mapping(target = "reason", source = "dto.reason")
+  @Mapping(target = "requestedBy", source = "dto.requestedBy")
+  CancelPaymentRequestUseCase.Command toCommand(
+      String idempotencyKey, UUID requestId, PaymentRequestCancelDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "id", source = "id")
+  @Mapping(target = "applicationId", source = "applicationId")
+  @Mapping(target = "amount", source = "amount")
+  @Mapping(target = "currency", source = "currency")
+  @Mapping(target = "payerReference", source = "payerReference")
+  @Mapping(target = "externalReference", source = "externalReference")
+  @Mapping(target = "sourceSystem", source = "sourceSystem")
+  @Mapping(target = "description", source = "description")
+  @Mapping(target = "preferredMethod", source = "preferredMethod")
+  @Mapping(target = "returnUrl", source = "returnUrl")
+  @Mapping(target = "feeBearer", source = "feeBearer")
+  @Mapping(target = "subaccountId", source = "subaccountId")
+  @Mapping(target = "status", source = "status")
+  @Mapping(target = "expiresAt", source = "expiresAt")
+  @Mapping(target = "cancelledAt", source = "cancelledAt")
+  @Mapping(target = "expiredAt", source = "expiredAt")
+  @Mapping(target = "cancellationReason", source = "cancellationReason")
+  @Mapping(target = "createdAt", source = "createdAt")
+  @Mapping(target = "updatedAt", source = "updatedAt")
+  @Mapping(target = "attempts", source = "attempts")
+  PaymentRequestDTO toPaymentRequestDto(PaymentRequestView view);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "transactionId", source = "transactionId")
+  @Mapping(target = "internalReference", source = "internalReference")
+  @Mapping(target = "paymentMethod", source = "paymentMethod")
+  @Mapping(target = "providerCode", source = "providerCode")
+  @Mapping(target = "amount", source = "amount")
+  @Mapping(target = "currency", source = "currency")
+  @Mapping(target = "status", source = "status")
+  @Mapping(target = "initiatedAt", source = "initiatedAt")
+  @Mapping(target = "confirmedAt", source = "confirmedAt")
+  PaymentAttemptSummaryDTO toAttemptSummaryDto(PaymentAttemptSummaryView view);
 
   @BeanMapping(ignoreByDefault = true)
   @Mapping(target = "idempotencyKey", source = "idempotencyKey")

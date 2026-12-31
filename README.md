@@ -2,7 +2,7 @@
 
 Microservice **Payment** générique, indépendant et multi-applications (**Spring Boot 4.1.0 / Java 25 / Gradle 9.5.1**), basé sur les conventions et bonnes pratiques de `cm.macite.rental` et le cahier des spécifications [documentation.txt](cm.josias.payment/specs/openapi/documentation.txt) (v2.0, P01–P09).
 
-> La tranche `Demo` actuellement présente est uniquement un **socle de fumée technique temporaire** ([ADR 0003](docs/adr/0003-demo-smoke-slice.md)).
+> La tranche de fumée temporaire `Demo` a été supprimée en T3 (P01) conformément à [ADR 0003](docs/adr/0003-demo-smoke-slice.md).
 
 ## Structure du dépôt
 

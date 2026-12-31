@@ -34,53 +34,82 @@ components:
           format: "date-time"
         payload:
           oneOf:
-          - $ref: "#/components/schemas/DemoCreatedEventDTO"
-          - $ref: "#/components/schemas/DemoUpdatedEventDTO"
-          - $ref: "#/components/schemas/DemoDeletedEventDTO"
+          - $ref: "#/components/schemas/PaymentCancelledEventDTO"
+          - $ref: "#/components/schemas/PaymentExpiredEventDTO"
     DomainEventEnvelopePayload:
       oneOf:
-      - $ref: "#/components/schemas/DemoCreatedEventDTO"
-      - $ref: "#/components/schemas/DemoUpdatedEventDTO"
-      - $ref: "#/components/schemas/DemoDeletedEventDTO"
+      - $ref: "#/components/schemas/PaymentCancelledEventDTO"
+      - $ref: "#/components/schemas/PaymentExpiredEventDTO"
     DomainEventType:
       type: "string"
       enum:
-      - "DEMO_CREATED"
-      - "DEMO_UPDATED"
-      - "DEMO_DELETED"
-    DemoCreatedEventDTO:
+      - "PaymentCancelled"
+      - "PaymentExpired"
+    PaymentCancelledEventDTO:
       type: "object"
       required:
-      - "demoId"
+      - "paymentRequestId"
+      - "applicationId"
+      - "externalReference"
+      - "payerReference"
+      - "amount"
+      - "currency"
+      - "cancelledAt"
       properties:
-        demoId:
+        paymentRequestId:
           type: "string"
           format: "uuid"
-        name:
+        transactionId:
           type: "string"
-        reference:
+          format: "uuid"
+        applicationId:
           type: "string"
-        description:
+        sourceSystem:
           type: "string"
-    DemoUpdatedEventDTO:
+        externalReference:
+          type: "string"
+        payerReference:
+          type: "string"
+        amount:
+          type: "number"
+        currency:
+          type: "string"
+        reason:
+          type: "string"
+        cancelledAt:
+          type: "string"
+          format: "date-time"
+    PaymentExpiredEventDTO:
       type: "object"
       required:
-      - "demoId"
+      - "paymentRequestId"
+      - "applicationId"
+      - "externalReference"
+      - "payerReference"
+      - "amount"
+      - "currency"
+      - "expiredAt"
       properties:
-        demoId:
+        paymentRequestId:
           type: "string"
           format: "uuid"
-        name:
-          type: "string"
-        reference:
-          type: "string"
-        description:
-          type: "string"
-    DemoDeletedEventDTO:
-      type: "object"
-      required:
-      - "demoId"
-      properties:
-        demoId:
+        transactionId:
           type: "string"
           format: "uuid"
+        applicationId:
+          type: "string"
+        sourceSystem:
+          type: "string"
+        externalReference:
+          type: "string"
+        payerReference:
+          type: "string"
+        amount:
+          type: "number"
+        currency:
+          type: "string"
+        reason:
+          type: "string"
+        expiredAt:
+          type: "string"
+          format: "date-time"

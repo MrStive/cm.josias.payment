@@ -27,10 +27,10 @@ class JdbcInboundEventInboxDataTest extends AbstractPostgresDataTest {
 
     boolean first =
         inboundEventProcessor.process(
-            "evt-dup-1", "DEMO_SYNC_REQUESTED", "hash-1", invocations::incrementAndGet);
+            "evt-dup-1", "PaymentRequestCancelRequested", "hash-1", invocations::incrementAndGet);
     boolean second =
         inboundEventProcessor.process(
-            "evt-dup-1", "DEMO_SYNC_REQUESTED", "hash-1", invocations::incrementAndGet);
+            "evt-dup-1", "PaymentRequestCancelRequested", "hash-1", invocations::incrementAndGet);
 
     assertThat(first).isTrue();
     assertThat(second).isFalse();
@@ -63,7 +63,7 @@ class JdbcInboundEventInboxDataTest extends AbstractPostgresDataTest {
                   start.await(5, TimeUnit.SECONDS);
                   return inboundEventProcessor.process(
                       "evt-race-1",
-                      "DEMO_SYNC_REQUESTED",
+                      "PaymentRequestCancelRequested",
                       "hash-race",
                       handlerExecutions::incrementAndGet);
                 }));
@@ -97,7 +97,7 @@ class JdbcInboundEventInboxDataTest extends AbstractPostgresDataTest {
             () ->
                 inboundEventProcessor.process(
                     eventId,
-                    "DEMO_SYNC_REQUESTED",
+                    "PaymentRequestCancelRequested",
                     "hash-fail",
                     () -> {
                       throw new IllegalStateException("boom");
@@ -114,7 +114,8 @@ class JdbcInboundEventInboxDataTest extends AbstractPostgresDataTest {
     assertThat(processingCount).isZero();
 
     InboxFailureOutcome outcome1 =
-        inboundEventInbox.recordFailure(eventId, "DEMO_SYNC_REQUESTED", "hash-fail", "boom-1");
+        inboundEventInbox.recordFailure(
+            eventId, "PaymentRequestCancelRequested", "hash-fail", "boom-1");
     assertThat(outcome1).isEqualTo(InboxFailureOutcome.RETRYABLE);
 
     var afterFailure1 =
@@ -126,12 +127,14 @@ class JdbcInboundEventInboxDataTest extends AbstractPostgresDataTest {
 
     // Retry fails -> attempt 2
     InboxFailureOutcome outcome2 =
-        inboundEventInbox.recordFailure(eventId, "DEMO_SYNC_REQUESTED", "hash-fail", "boom-2");
+        inboundEventInbox.recordFailure(
+            eventId, "PaymentRequestCancelRequested", "hash-fail", "boom-2");
     assertThat(outcome2).isEqualTo(InboxFailureOutcome.RETRYABLE);
 
     // Retry fails -> attempt 3 (max-attempts=3 in application-data.yml) -> QUARANTINED
     InboxFailureOutcome outcome3 =
-        inboundEventInbox.recordFailure(eventId, "DEMO_SYNC_REQUESTED", "hash-fail", "boom-3");
+        inboundEventInbox.recordFailure(
+            eventId, "PaymentRequestCancelRequested", "hash-fail", "boom-3");
     assertThat(outcome3).isEqualTo(InboxFailureOutcome.QUARANTINED);
 
     var afterFailure3 =

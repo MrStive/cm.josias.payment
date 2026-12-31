@@ -17,7 +17,7 @@
 | `JWT_PUBLIC_KEY_LOCATION` | `classpath:security/jwt-public.pem` | Clé publique RSA (PEM) pour valider RS256 |
 | `KAPITA_KAFKA_INBOUND_MAX_ATTEMPTS` | `3` | Nombre max de tentatives inbox avant quarantaine |
 | `PAYMENT_DOMAIN_EVENTS_TOPIC` | `payment.domain.events` | Topic Kafka des événements sortants |
-| `PAYMENT_INBOUND_TOPIC` | `payment.demo.inbound` | Topic Kafka des événements entrants |
+| `PAYMENT_INBOUND_TOPIC` | `payment.inbound.events` | Topic Kafka des événements entrants |
 | `PAYMENT_OUTBOX_ENABLED` | `true` | Active le relay outbox |
 | `PAYMENT_OUTBOX_POLL_DELAY_MS` | `1000` | Délai de polling outbox (ms) |
 | `PAYMENT_OUTBOX_MAX_ATTEMPTS` | `10` | Tentatives max avant dead-letter outbox |
@@ -26,6 +26,10 @@
 | `PAYMENT_OUTBOX_SEND_TIMEOUT_SECONDS` | `10` | Timeout d'envoi Kafka outbox (s) |
 | `PAYMENT_SUPPORTED_CURRENCIES` | `XAF` | Devises ISO-4217 supportées (liste séparée par virgules) |
 | `PAYMENT_IDEMPOTENCY_TTL_HOURS` | `24` | Durée de conservation des clés d'idempotence (heures) |
+| `PAYMENT_REQUEST_DEFAULT_EXPIRATION_HOURS` | `24` | Durée de validité par défaut d'une `PaymentRequest` (heures) |
+| `PAYMENT_REQUEST_EXPIRATION_SWEEP_ENABLED` | `true` | Active le scheduler d'expiration des demandes `OPEN` échues |
+| `PAYMENT_REQUEST_EXPIRATION_SWEEP_DELAY_MS` | `60000` | Délai entre deux passages du scheduler d'expiration (ms) |
+| `PAYMENT_REQUEST_EXPIRATION_BATCH_SIZE` | `100` | Taille maximale de lot traitée par le scheduler d'expiration |
 | `PAYMENT_ACTIVE_ENVIRONMENT` | `SANDBOX` | Environnement prestataire actif (`SANDBOX` ou `PRODUCTION`) |
 | `PAYMENT_PROVIDER_CONNECT_TIMEOUT_MS` | `3000` | Timeout de connexion HTTP vers les prestataires (ms) |
 | `PAYMENT_PROVIDER_READ_TIMEOUT_MS` | `8000` | Timeout de lecture HTTP vers les prestataires (ms) |

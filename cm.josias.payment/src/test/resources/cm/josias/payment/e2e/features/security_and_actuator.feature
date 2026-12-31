@@ -15,19 +15,19 @@ Feature: Security, JWT validation, and Actuator probes
 
   Scenario: Invalid JWT tokens are rejected with 401
     Given I am connected with an 'expired' token
-    When I call GET '/demos'
+    When I call GET '/payment-requests'
     Then The last request failed with the http status 'UNAUTHORIZED' and error code ''
     Given I am connected with an 'wrong-issuer' token
-    When I call GET '/demos'
+    When I call GET '/payment-requests'
     Then The last request failed with the http status 'UNAUTHORIZED' and error code ''
     Given I am connected with an 'wrong-audience' token
-    When I call GET '/demos'
+    When I call GET '/payment-requests'
     Then The last request failed with the http status 'UNAUTHORIZED' and error code ''
     Given I am connected with an 'invalid-signature' token
-    When I call GET '/demos'
+    When I call GET '/payment-requests'
     Then The last request failed with the http status 'UNAUTHORIZED' and error code ''
 
   Scenario: Unknown routes are denied by default even for authenticated callers
-    Given I am connected as user id 'ee600019-5d11-4834-a83c-c89e7e940d22' with the scopes 'demo:read,demo:write'
+    Given I am connected as application 'APP-ALPHA' and user id 'USER-101' with the scopes 'payment:request:read,payment:request:write'
     When I call GET '/unknown-route'
     Then The last request failed with the http status 'FORBIDDEN' and error code ''

@@ -4,9 +4,6 @@ public final class Constants {
 
   private Constants() {}
 
-  public static final String DEMO = "demo";
-  public static final String PATH_DEMOS = "/demos";
-  public static final String PATH_DEMO_ID = PATH_DEMOS + "/{demoId}";
   public static final String PATH_AUDIT_LOGS = "/audit-logs";
   public static final String PATH_AUDIT_LOG_ID = PATH_AUDIT_LOGS + "/{auditId}";
   public static final String PATH_ADMIN_AUDIT_LOGS = "/admin/audit-logs";
@@ -15,4 +12,9 @@ public final class Constants {
   public static final String PATH_ADMIN_PROVIDER_ACTIVATION =
       PATH_ADMIN_PROVIDER_ID + "/activation";
   public static final String PATH_PAYMENT_METHODS = "/payment-methods";
+  public static final String PATH_PAYMENT_REQUESTS = "/payment-requests";
+  public static final String PATH_PAYMENT_REQUEST_ID = PATH_PAYMENT_REQUESTS + "/{requestId}";
+  public static final String PATH_PAYMENT_REQUEST_HISTORY = PATH_PAYMENT_REQUEST_ID + "/history";
+  public static final String PATH_PAYMENT_REQUEST_CANCEL = PATH_PAYMENT_REQUEST_ID + "/cancel";
+  public static final String PATH_ADMIN_PAYMENT_REQUESTS_EXPIRE = "/admin/payment-requests/expire";
 }

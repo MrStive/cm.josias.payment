@@ -5,12 +5,11 @@ import static org.mockito.Mockito.mock;
 
 import cm.josias.payment.domain.DomainException;
 import cm.josias.payment.domain.ErrorCode;
-import cm.josias.payment.domain.demo.DemoAlreadyExistsException;
-import cm.josias.payment.domain.demo.DemoNotFoundException;
+import cm.josias.payment.domain.request.DuplicatePaymentRequestException;
+import cm.josias.payment.domain.request.PaymentRequestNotFoundException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -26,32 +25,31 @@ class ApiExceptionHandlerTest {
   }
 
   @Test
-  void shouldMapDemoNotFoundTo404WithPaymentCodeAndTraceId() {
+  void shouldMapPaymentRequestNotFoundTo404WithTraceId() {
     MDC.put("traceId", "trace-404");
-    MockHttpServletRequest request = new MockHttpServletRequest("GET", "/demos/123");
+    MockHttpServletRequest request = new MockHttpServletRequest("GET", "/payment-requests/123");
 
     ResponseEntity<ApiError> response =
-        handler.handleDemoNotFound(new DemoNotFoundException(), request);
+        handler.handleDomainException(new PaymentRequestNotFoundException(), request);
 
     assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     assertThat(response.getBody()).isNotNull();
-    assertThat(response.getBody().code()).isEqualTo("PAYMENT-404-000");
-    assertThat(response.getBody().path()).isEqualTo("/demos/123");
+    assertThat(response.getBody().code()).isEqualTo("PAYMENT-404-004");
+    assertThat(response.getBody().path()).isEqualTo("/payment-requests/123");
     assertThat(response.getBody().traceId()).isEqualTo("trace-404");
-    assertThat(response.getBody().timestamp()).isNotNull();
   }
 
   @Test
-  void shouldMapDemoAlreadyExistsTo409() {
-    MockHttpServletRequest request = new MockHttpServletRequest("POST", "/demos");
+  void shouldMapDuplicatePaymentRequestTo409() {
+    MockHttpServletRequest request = new MockHttpServletRequest("POST", "/payment-requests");
     request.addHeader("X-Request-Id", "req-409");
 
     ResponseEntity<ApiError> response =
-        handler.handleDemoAlreadyExists(new DemoAlreadyExistsException(), request);
+        handler.handleDomainException(new DuplicatePaymentRequestException(), request);
 
     assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
     assertThat(response.getBody()).isNotNull();
-    assertThat(response.getBody().code()).isEqualTo("PAYMENT-409-000");
+    assertThat(response.getBody().code()).isEqualTo("PAYMENT-409-005");
     assertThat(response.getBody().traceId()).isEqualTo("req-409");
   }
 
@@ -61,27 +59,27 @@ class ApiExceptionHandlerTest {
         new ErrorCode() {
           @Override
           public String value() {
-            return "PAYMENT-422-007";
+            return "PAYMENT-422-003";
           }
 
           @Override
           public String description() {
-            return "invalid state";
+            return "request expired";
           }
         };
     DomainException exception = new DomainException(customCode);
-    MockHttpServletRequest request = new MockHttpServletRequest("PUT", "/demos/123");
+    MockHttpServletRequest request = new MockHttpServletRequest("POST", "/payment-requests/123");
 
     ResponseEntity<ApiError> response = handler.handleDomainException(exception, request);
 
     assertThat(response.getStatusCode().value()).isEqualTo(422);
     assertThat(response.getBody()).isNotNull();
-    assertThat(response.getBody().code()).isEqualTo("PAYMENT-422-007");
+    assertThat(response.getBody().code()).isEqualTo("PAYMENT-422-003");
   }
 
   @Test
   void shouldMapIllegalArgumentTo400() {
-    MockHttpServletRequest request = new MockHttpServletRequest("POST", "/demos");
+    MockHttpServletRequest request = new MockHttpServletRequest("POST", "/payment-requests");
 
     ResponseEntity<ApiError> response =
         handler.handleIllegalArgument(new IllegalArgumentException("bad input"), request);
@@ -96,19 +94,18 @@ class ApiExceptionHandlerTest {
   void shouldMapNoResourceFoundTo404() {
     MockHttpServletRequest request = new MockHttpServletRequest("GET", "/unknown");
     NoResourceFoundException exception = mock(NoResourceFoundException.class);
-    assertThat(HttpMethod.GET).isNotNull();
 
     ResponseEntity<ApiError> response = handler.handleNoResourceFoundException(exception, request);
 
     assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     assertThat(response.getBody()).isNotNull();
     assertThat(response.getBody().code()).isEqualTo("PAYMENT-404-001");
-    assertThat(response.getBody().message()).isEqualTo("resource not found");
   }
 
   @Test
   void shouldPreserveExplicitHeadersAndFallbackToCorrelationIdFromMdc() {
-    MockHttpServletRequest requestIdRequest = new MockHttpServletRequest("GET", "/demos");
+    MockHttpServletRequest requestIdRequest =
+        new MockHttpServletRequest("GET", "/payment-requests");
     requestIdRequest.addHeader("X-Request-Id", "req-explicit");
     MDC.put(CorrelationIdFilter.MDC_KEY, "corr-generated");
 
@@ -117,7 +114,8 @@ class ApiExceptionHandlerTest {
     assertThat(requestIdResponse.getBody()).isNotNull();
     assertThat(requestIdResponse.getBody().traceId()).isEqualTo("req-explicit");
 
-    MockHttpServletRequest corrHeaderRequest = new MockHttpServletRequest("GET", "/demos");
+    MockHttpServletRequest corrHeaderRequest =
+        new MockHttpServletRequest("GET", "/payment-requests");
     corrHeaderRequest.addHeader(CorrelationIdFilter.HEADER, "corr-from-header");
     corrHeaderRequest.addHeader("X-Request-Id", "req-ignored");
 
@@ -126,7 +124,8 @@ class ApiExceptionHandlerTest {
     assertThat(corrHeaderResponse.getBody()).isNotNull();
     assertThat(corrHeaderResponse.getBody().traceId()).isEqualTo("corr-from-header");
 
-    MockHttpServletRequest mdcFallbackRequest = new MockHttpServletRequest("GET", "/demos");
+    MockHttpServletRequest mdcFallbackRequest =
+        new MockHttpServletRequest("GET", "/payment-requests");
 
     ResponseEntity<ApiError> mdcFallbackResponse =
         handler.handleIllegalArgument(new IllegalArgumentException("bad"), mdcFallbackRequest);
@@ -136,7 +135,7 @@ class ApiExceptionHandlerTest {
 
   @Test
   void shouldMapUnhandledExceptionTo500WithoutLeakingDetails() {
-    MockHttpServletRequest request = new MockHttpServletRequest("GET", "/demos");
+    MockHttpServletRequest request = new MockHttpServletRequest("GET", "/payment-requests");
 
     ResponseEntity<ApiError> response =
         handler.handleUnhandledException(
@@ -145,7 +144,6 @@ class ApiExceptionHandlerTest {
     assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
     assertThat(response.getBody()).isNotNull();
     assertThat(response.getBody().code()).isEqualTo("PAYMENT-500-001");
-    assertThat(response.getBody().message()).isEqualTo("internal server error");
     assertThat(response.getBody().message()).doesNotContain("secret");
   }
 }

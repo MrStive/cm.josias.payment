@@ -1,14 +1,11 @@
 package cm.josias.payment.application.outbound;
 
-import cm.josias.payment.domain.demo.DemoCreatedEvent;
-import cm.josias.payment.domain.demo.DemoDeletedEvent;
-import cm.josias.payment.domain.demo.DemoUpdatedEvent;
+import cm.josias.payment.domain.request.PaymentCancelledEvent;
+import cm.josias.payment.domain.request.PaymentExpiredEvent;
 
 public interface DomainEventPublisher {
 
-  void publishDemoCreatedEvent(DemoCreatedEvent event);
+  void publishPaymentCancelled(PaymentCancelledEvent event);
 
-  void publishDemoUpdatedEvent(DemoUpdatedEvent event);
-
-  void publishDemoDeletedEvent(DemoDeletedEvent event);
+  void publishPaymentExpired(PaymentExpiredEvent event);
 }

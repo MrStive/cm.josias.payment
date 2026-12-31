@@ -1,0 +1,26 @@
+package cm.josias.payment.adapter.persistence.jpa.outbound;
+
+import cm.josias.payment.application.outbound.PaymentProviderRepository;
+import cm.josias.payment.application.outbound.PaymentRequestRepository;
+import com.domeni.kapita.jpa.autoconfigure.EnableKapitaJpaRepositories;
+import org.springframework.boot.persistence.autoconfigure.EntityScan;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@EntityScan(basePackages = {"cm.josias.payment.adapter.persistence.jpa"})
+@EnableKapitaJpaRepositories(basePackages = {"cm.josias.payment.adapter.persistence.jpa"})
+@Configuration
+public class PaymentJpaConfiguration {
+
+  @Bean
+  PaymentProviderRepository paymentProviderRepository(
+      PaymentProviderSpringRepository springRepository) {
+    return new JpaPaymentProviderRepository(springRepository);
+  }
+
+  @Bean
+  PaymentRequestRepository paymentRequestRepository(
+      PaymentRequestSpringRepository springRepository, JpaMapper jpaMapper) {
+    return new JpaPaymentRequestRepository(springRepository, jpaMapper);
+  }
+}

@@ -6,7 +6,7 @@ import java.util.UUID;
 public class UuidReferenceGenerator implements ReferenceGenerator {
 
   @Override
-  public String generateForDemo() {
-    return UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase();
+  public String generateTransactionReference() {
+    return "PAY-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase();
   }
 }

@@ -1,14 +1,17 @@
 package cm.josias.payment.config;
 
 import static cm.josias.payment.domain.Constants.PATH_ADMIN_AUDIT_LOGS;
+import static cm.josias.payment.domain.Constants.PATH_ADMIN_PAYMENT_REQUESTS_EXPIRE;
 import static cm.josias.payment.domain.Constants.PATH_ADMIN_PROVIDERS;
 import static cm.josias.payment.domain.Constants.PATH_ADMIN_PROVIDER_ACTIVATION;
 import static cm.josias.payment.domain.Constants.PATH_ADMIN_PROVIDER_ID;
 import static cm.josias.payment.domain.Constants.PATH_AUDIT_LOGS;
 import static cm.josias.payment.domain.Constants.PATH_AUDIT_LOG_ID;
-import static cm.josias.payment.domain.Constants.PATH_DEMOS;
-import static cm.josias.payment.domain.Constants.PATH_DEMO_ID;
 import static cm.josias.payment.domain.Constants.PATH_PAYMENT_METHODS;
+import static cm.josias.payment.domain.Constants.PATH_PAYMENT_REQUESTS;
+import static cm.josias.payment.domain.Constants.PATH_PAYMENT_REQUEST_CANCEL;
+import static cm.josias.payment.domain.Constants.PATH_PAYMENT_REQUEST_HISTORY;
+import static cm.josias.payment.domain.Constants.PATH_PAYMENT_REQUEST_ID;
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
 
 import org.springframework.context.annotation.Bean;
@@ -41,16 +44,18 @@ public class SecurityConfig {
         .authorizeHttpRequests(
             authorize ->
                 authorize
-                    .requestMatchers(HttpMethod.GET, PATH_DEMOS)
-                    .hasAuthority(Scopes.DEMO_READ)
-                    .requestMatchers(HttpMethod.POST, PATH_DEMOS)
-                    .hasAuthority(Scopes.DEMO_WRITE)
-                    .requestMatchers(HttpMethod.GET, PATH_DEMO_ID)
-                    .hasAuthority(Scopes.DEMO_READ)
-                    .requestMatchers(HttpMethod.PUT, PATH_DEMO_ID)
-                    .hasAuthority(Scopes.DEMO_WRITE)
-                    .requestMatchers(HttpMethod.DELETE, PATH_DEMO_ID)
-                    .hasAuthority(Scopes.DEMO_WRITE)
+                    .requestMatchers(HttpMethod.POST, PATH_PAYMENT_REQUESTS)
+                    .hasAuthority(Scopes.PAYMENT_REQUEST_WRITE)
+                    .requestMatchers(HttpMethod.GET, PATH_PAYMENT_REQUESTS)
+                    .hasAuthority(Scopes.PAYMENT_REQUEST_READ)
+                    .requestMatchers(HttpMethod.GET, PATH_PAYMENT_REQUEST_ID)
+                    .hasAuthority(Scopes.PAYMENT_REQUEST_READ)
+                    .requestMatchers(HttpMethod.GET, PATH_PAYMENT_REQUEST_HISTORY)
+                    .hasAuthority(Scopes.PAYMENT_REQUEST_READ)
+                    .requestMatchers(HttpMethod.POST, PATH_PAYMENT_REQUEST_CANCEL)
+                    .hasAuthority(Scopes.PAYMENT_REQUEST_WRITE)
+                    .requestMatchers(HttpMethod.POST, PATH_ADMIN_PAYMENT_REQUESTS_EXPIRE)
+                    .hasAuthority(Scopes.ADMIN_PAYMENT_REQUEST_WRITE)
                     .requestMatchers(HttpMethod.GET, PATH_AUDIT_LOGS)
                     .hasAuthority(Scopes.AUDIT_READ)
                     .requestMatchers(HttpMethod.GET, PATH_AUDIT_LOG_ID)

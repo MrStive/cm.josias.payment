@@ -56,6 +56,20 @@
   LIMIT 50;
   ```
 
+## Opérations Demandes de paiement (`t_payment_request`, P01)
+
+- Lister les demandes `OPEN` échues en attente d'expiration :
+  ```sql
+  SELECT c_id, c_application_id, c_external_reference, c_amount, c_currency, c_expires_at
+  FROM t_payment_request
+  WHERE c_deleted = false
+    AND c_status = 'OPEN'
+    AND c_expires_at <= CURRENT_TIMESTAMP
+  ORDER BY c_expires_at ASC
+  LIMIT 50;
+  ```
+- Déclencher manuellement un balayage d'expiration (scope `payment:admin:request:write`) : `POST /admin/payment-requests/expire`.
+
 ## Opérations Prestataires (`t_payment_provider`, P03)
 
 - Lister les prestataires non supprimés (actifs et inactifs) :

@@ -71,20 +71,6 @@ public class KafkaEventVerifier {
         .noneMatch(event -> aggregateId.toString().equals(text(event.json(), "aggregateId")));
   }
 
-  public void assertNoEventWithTypeAndName(String eventType, String name, Duration wait)
-      throws InterruptedException {
-    Thread.sleep(wait.toMillis());
-    assertThat(events)
-        .noneMatch(
-            event -> {
-              if (!eventType.equals(text(event.json(), "eventType"))) {
-                return false;
-              }
-              JsonNode payload = event.json().get("payload");
-              return payload != null && name.equals(text(payload, "name"));
-            });
-  }
-
   private static String text(JsonNode node, String field) {
     JsonNode child = node.get(field);
     return child == null || child.isNull() ? null : child.asString();
