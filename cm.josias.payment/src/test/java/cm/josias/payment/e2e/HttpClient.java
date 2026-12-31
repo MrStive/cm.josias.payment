@@ -4,6 +4,7 @@ import static io.cucumber.spring.CucumberTestContext.SCOPE_CUCUMBER_GLUE;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.context.annotation.Scope;
 import org.springframework.http.HttpHeaders;
@@ -94,7 +95,11 @@ public class HttpClient {
   }
 
   public HttpResponse postWithIdempotencyKey(String path, String idempotencyKey, String jsonBody) {
-    return execute(HttpMethod.POST, path, jsonBody, idempotencyKey);
+    return execute(HttpMethod.POST, path, jsonBody, idempotencyKey, Map.of());
+  }
+
+  public HttpResponse postWebhook(String path, Map<String, String> headers, String jsonBody) {
+    return execute(HttpMethod.POST, path, jsonBody, null, headers);
   }
 
   public HttpResponse put(String path, String jsonBody) {
@@ -115,6 +120,15 @@ public class HttpClient {
 
   private HttpResponse execute(
       HttpMethod method, String path, String jsonBody, String idempotencyKey) {
+    return execute(method, path, jsonBody, idempotencyKey, Map.of());
+  }
+
+  private HttpResponse execute(
+      HttpMethod method,
+      String path,
+      String jsonBody,
+      String idempotencyKey,
+      Map<String, String> extraHeaders) {
     var spec = restClient.method(method).uri(path);
     if (bearerToken != null && !bearerToken.isBlank()) {
       spec = spec.header(HttpHeaders.AUTHORIZATION, "Bearer " + bearerToken);
@@ -124,6 +138,9 @@ public class HttpClient {
     }
     if (idempotencyKey != null && !idempotencyKey.isBlank()) {
       spec = spec.header("Idempotency-Key", idempotencyKey);
+    }
+    for (var entry : extraHeaders.entrySet()) {
+      spec = spec.header(entry.getKey(), entry.getValue());
     }
     if (jsonBody != null) {
       spec = spec.contentType(MediaType.APPLICATION_JSON).body(jsonBody);

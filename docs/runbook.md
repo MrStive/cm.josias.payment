@@ -56,6 +56,24 @@
   LIMIT 50;
   ```
 
+## Opérations Notifications / Webhooks (`t_payment_notification`, P06)
+
+- **Chaîne de sécurité dédiée** : `POST /webhooks/{providerCode}` (ex. `/webhooks/flutterwave`) n'accepte pas de JWT client ; l'authenticité repose exclusivement sur la signature / secret hash du prestataire (`verif-hash` en temps constant pour Flutterwave). Les en-têtes secrets ne sont **jamais** stockés en base ni journalisés.
+- **Consultation admin** (scope `payment:admin:notification:read`) :
+  - `GET /admin/notifications?status=QUARANTINED`
+  - `GET /admin/notifications?status=FAILED`
+  - `GET /admin/notifications/{notificationId}`
+- **Reprise admin** (scope `payment:admin:notification:write`) :
+  - `POST /admin/notifications/{notificationId}/replay` (autorisé uniquement pour les notifications **authentifiées** en statut `QUARANTINED` ou `FAILED` ; déclenche systématiquement une vérification serveur `/verify` hors transaction DB).
+- Inspecter les anomalies récentes en base :
+  ```sql
+  SELECT c_id, c_provider_code, c_provider_event_id, c_transaction_id, c_status, c_attempts, c_failure_reason, c_received_at
+  FROM t_payment_notification
+  WHERE c_status IN ('QUARANTINED', 'FAILED', 'REJECTED_UNAUTHENTICATED')
+  ORDER BY c_received_at DESC
+  LIMIT 50;
+  ```
+
 ## Opérations Transactions électroniques (`t_payment_transaction`, P02/P04)
 
 - Lister les transactions `PENDING` incertaines (à vérifier via `POST /transactions/{transactionId}/verify`) :

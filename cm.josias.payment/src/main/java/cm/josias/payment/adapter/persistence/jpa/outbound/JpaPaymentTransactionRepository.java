@@ -63,6 +63,29 @@ class JpaPaymentTransactionRepository implements PaymentTransactionRepository {
   }
 
   @Override
+  public Optional<PaymentTransaction> findByProviderOrInternalReference(
+      ProviderCode providerCode,
+      @Nullable String providerTransactionId,
+      @Nullable String internalReference) {
+    if (providerTransactionId != null && !providerTransactionId.isBlank()) {
+      Optional<PaymentTransaction> byProviderId =
+          springRepository
+              .findByProviderCodeAndProviderTransactionId(
+                  providerCode.value(), providerTransactionId.trim())
+              .map(jpaMapper::toDomain);
+      if (byProviderId.isPresent()) {
+        return byProviderId;
+      }
+    }
+    if (internalReference != null && !internalReference.isBlank()) {
+      return springRepository
+          .findByProviderCodeAndInternalReference(providerCode.value(), internalReference.trim())
+          .map(jpaMapper::toDomain);
+    }
+    return Optional.empty();
+  }
+
+  @Override
   public boolean existsInFlightForRequest(PaymentRequestId paymentRequestId) {
     return springRepository.countByPaymentRequestIdAndStatusIn(
             paymentRequestId.value(), IN_FLIGHT_STATUSES)

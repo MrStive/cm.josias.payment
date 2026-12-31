@@ -13,12 +13,19 @@ import cm.josias.payment.application.outbound.provider.ProviderStatusQuery;
 import cm.josias.payment.application.outbound.provider.ProviderStatusResult;
 import cm.josias.payment.application.outbound.provider.RawProviderNotification;
 import cm.josias.payment.application.outbound.provider.VerifiedProviderNotification;
+import cm.josias.payment.domain.common.CurrencyCode;
 import cm.josias.payment.domain.common.Money;
 import cm.josias.payment.domain.common.PaymentMethod;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Deterministic test gateway behind {@link PaymentProviderGateway} for E2E tests (code {@code
@@ -27,9 +34,16 @@ import java.util.concurrent.ConcurrentHashMap;
 public class TestGatewayProvider implements PaymentProviderGateway {
 
   public static final String PROVIDER_CODE = "TEST_GATEWAY";
+  public static final String WEBHOOK_SECRET = "test-only-tg-hash";
 
+  private final ObjectMapper objectMapper;
   private final Map<String, Money> amountsByInternalRef = new ConcurrentHashMap<>();
   private final Map<String, String> modeByInternalRef = new ConcurrentHashMap<>();
+  private final Set<String> failedOnceRefs = ConcurrentHashMap.newKeySet();
+
+  public TestGatewayProvider(ObjectMapper objectMapper) {
+    this.objectMapper = objectMapper;
+  }
 
   @Override
   public String supportedProviderCode() {
@@ -78,6 +92,23 @@ public class TestGatewayProvider implements PaymentProviderGateway {
       ProviderConnectionConfig config, ProviderStatusQuery query) {
     Money amount = amountsByInternalRef.get(query.internalReference());
     String mode = modeByInternalRef.getOrDefault(query.internalReference(), "SUCCEED_ON_VERIFY");
+    if ("FAIL_VERIFY_ONCE".equals(mode) && failedOnceRefs.add(query.internalReference())) {
+      return new ProviderStatusResult(
+          NormalizedTransactionStatus.UNCERTAIN,
+          query.providerTransactionId(),
+          "TG-REF-" + query.internalReference(),
+          query.internalReference(),
+          null,
+          null,
+          null,
+          null,
+          Instant.now(),
+          new ProviderNormalizedError(
+              ProviderErrorCategory.TIMEOUT,
+              "TEST_VERIFY_TIMEOUT",
+              "transient verify error",
+              true));
+    }
     if ("STAY_PENDING".equals(mode)) {
       return new ProviderStatusResult(
           NormalizedTransactionStatus.PENDING,
@@ -88,6 +119,20 @@ public class TestGatewayProvider implements PaymentProviderGateway {
           amount,
           null,
           "PENDING",
+          Instant.now(),
+          null);
+    }
+    if ("MISMATCH_AMOUNT_ON_VERIFY".equals(mode) && amount != null) {
+      Money mismatched = Money.nonNegative(amount.amount().add(BigDecimal.ONE), amount.currency());
+      return new ProviderStatusResult(
+          NormalizedTransactionStatus.SUCCEEDED,
+          query.providerTransactionId(),
+          "TG-REF-" + query.internalReference(),
+          query.internalReference(),
+          mismatched,
+          mismatched,
+          null,
+          "approved",
           Instant.now(),
           null);
     }
@@ -117,6 +162,46 @@ public class TestGatewayProvider implements PaymentProviderGateway {
   @Override
   public VerifiedProviderNotification verifyAndParseNotification(
       ProviderConnectionConfig config, RawProviderNotification notification) {
-    return VerifiedProviderNotification.unauthenticated("not used in T4");
+    String provided = notification.headersLowercase().get("x-test-webhook-secret");
+    if (provided == null
+        || !MessageDigest.isEqual(
+            provided.getBytes(StandardCharsets.UTF_8),
+            WEBHOOK_SECRET.getBytes(StandardCharsets.UTF_8))) {
+      return VerifiedProviderNotification.unauthenticated("invalid x-test-webhook-secret");
+    }
+    try {
+      JsonNode root = objectMapper.readTree(notification.rawBody());
+      String eventType = root.hasNonNull("event") ? root.get("event").asString() : null;
+      JsonNode data = root.get("data");
+      if (data == null || data.isNull()) {
+        return new VerifiedProviderNotification(
+            true, eventType, null, null, null, null, null, null, "missing data");
+      }
+      String eventId = data.hasNonNull("eventId") ? data.get("eventId").asString() : null;
+      String txId = data.hasNonNull("id") ? data.get("id").asString() : null;
+      String txRef = data.hasNonNull("tx_ref") ? data.get("tx_ref").asString() : null;
+      String flwRef = data.hasNonNull("flw_ref") ? data.get("flw_ref").asString() : null;
+      NormalizedTransactionStatus reported = null;
+      if (data.hasNonNull("status")) {
+        reported =
+            switch (data.get("status").asString().toLowerCase()) {
+              case "successful", "succeeded" -> NormalizedTransactionStatus.SUCCEEDED;
+              case "failed" -> NormalizedTransactionStatus.FAILED;
+              default -> NormalizedTransactionStatus.PENDING;
+            };
+      }
+      Money amount = null;
+      if (data.hasNonNull("amount") && data.hasNonNull("currency")) {
+        amount =
+            Money.nonNegative(
+                data.get("amount").decimalValue(),
+                CurrencyCode.of(data.get("currency").asString()));
+      }
+      return new VerifiedProviderNotification(
+          true, eventType, eventId, txId, flwRef, txRef, reported, amount, null);
+    } catch (JacksonException ex) {
+      return new VerifiedProviderNotification(
+          true, null, null, null, null, null, null, null, "unreadable webhook payload");
+    }
   }
 }

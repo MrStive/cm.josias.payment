@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.2.xsd">
+    <changeSet id="PAYMENT-7:1" author="josias.payment">
+        <createTable tableName="t_payment_notification">
+            <column name="c_id" type="uuid">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_payment_notification"/>
+            </column>
+            <column name="c_provider_code" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_provider_environment" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_provider_event_id" type="varchar(150)"/>
+            <column name="c_event_type" type="varchar(100)"/>
+            <column name="c_provider_transaction_id" type="varchar(150)"/>
+            <column name="c_provider_reference" type="varchar(150)"/>
+            <column name="c_internal_reference" type="varchar(100)"/>
+            <column name="c_transaction_id" type="uuid"/>
+            <column name="c_application_id" type="varchar(100)"/>
+            <column name="c_reported_status" type="varchar(30)"/>
+            <column name="c_reported_amount" type="numeric(19, 4)"/>
+            <column name="c_reported_currency" type="varchar(3)"/>
+            <column name="c_authenticated" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_status" type="varchar(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_payload_hash" type="varchar(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_raw_payload" type="text">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_failure_reason" type="varchar(1000)"/>
+            <column name="c_attempts" type="integer" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_received_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_processed_at" type="timestamp with time zone"/>
+            <column name="c_updated_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_payment_notif_status_received" tableName="t_payment_notification">
+            <column name="c_status"/>
+            <column name="c_received_at"/>
+        </createIndex>
+        <createIndex indexName="idx_payment_notif_provider_tx" tableName="t_payment_notification">
+            <column name="c_provider_code"/>
+            <column name="c_provider_transaction_id"/>
+        </createIndex>
+        <createIndex indexName="idx_payment_notif_internal_ref" tableName="t_payment_notification">
+            <column name="c_internal_reference"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="PAYMENT-7:2" author="josias.payment">
+        <sql>
+            CREATE UNIQUE INDEX uk_payment_notif_provider_event
+                ON t_payment_notification (c_provider_code, c_provider_event_id)
+                WHERE c_provider_event_id IS NOT NULL
+                  AND c_authenticated = true
+                  AND c_status IN ('RECEIVED', 'PROCESSED', 'QUARANTINED');
+        </sql>
+    </changeSet>
+</databaseChangeLog>

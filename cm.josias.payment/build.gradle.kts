@@ -183,6 +183,8 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("mai
             !file(generatedSourceCodeDir.path + "/api/AuditApi.java").exists() ||
             !file(generatedSourceCodeDir.path + "/api/ProviderApi.java").exists() ||
             !file(generatedSourceCodeDir.path + "/api/PaymentMethodApi.java").exists() ||
+            !file(generatedSourceCodeDir.path + "/api/WebhookApi.java").exists() ||
+            !file(generatedSourceCodeDir.path + "/api/NotificationApi.java").exists() ||
             file(inputSpec.get()).lastModified() >
             file(generatedSourceCodeDir.path + "/api/PaymentRequestApi.java").lastModified() ||
             file(inputSpec.get()).lastModified() >
@@ -192,7 +194,11 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("mai
             file(inputSpec.get()).lastModified() >
             file(generatedSourceCodeDir.path + "/api/ProviderApi.java").lastModified() ||
             file(inputSpec.get()).lastModified() >
-            file(generatedSourceCodeDir.path + "/api/PaymentMethodApi.java").lastModified()
+            file(generatedSourceCodeDir.path + "/api/PaymentMethodApi.java").lastModified() ||
+            file(inputSpec.get()).lastModified() >
+            file(generatedSourceCodeDir.path + "/api/WebhookApi.java").lastModified() ||
+            file(inputSpec.get()).lastModified() >
+            file(generatedSourceCodeDir.path + "/api/NotificationApi.java").lastModified()
     }
 }
 

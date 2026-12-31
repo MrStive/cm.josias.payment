@@ -3,6 +3,7 @@ package cm.josias.payment.adapter.rest.inbound;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.AuditLogDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.AvailablePaymentMethodDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentAttemptSummaryDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentNotificationDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentProviderCreateDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentProviderDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentProviderUpdateDTO;
@@ -14,6 +15,7 @@ import cm.josias.generated.payment.adapter.rest.inbound.dto.StatusHistoryDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.TransactionCancelDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.TransactionInitiateDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.TransactionReceiptDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.WebhookAckDTO;
 import cm.josias.payment.application.usecase.CancelPaymentRequestUseCase;
 import cm.josias.payment.application.usecase.CancelTransactionUseCase;
 import cm.josias.payment.application.usecase.CreatePaymentRequestUseCase;
@@ -23,11 +25,13 @@ import cm.josias.payment.application.usecase.UpdatePaymentProviderUseCase;
 import cm.josias.payment.application.views.AuditLogView;
 import cm.josias.payment.application.views.AvailablePaymentMethodView;
 import cm.josias.payment.application.views.PaymentAttemptSummaryView;
+import cm.josias.payment.application.views.PaymentNotificationView;
 import cm.josias.payment.application.views.PaymentProviderView;
 import cm.josias.payment.application.views.PaymentRequestView;
 import cm.josias.payment.application.views.PaymentTransactionView;
 import cm.josias.payment.application.views.StatusHistoryView;
 import cm.josias.payment.application.views.TransactionReceiptView;
+import cm.josias.payment.application.views.WebhookAckView;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -267,4 +271,35 @@ public interface RestMapper {
   @Mapping(target = "initiatedAt", source = "initiatedAt")
   @Mapping(target = "confirmedAt", source = "confirmedAt")
   TransactionReceiptDTO toReceiptDto(TransactionReceiptView view);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "notificationId", source = "notificationId")
+  @Mapping(target = "providerCode", source = "providerCode")
+  @Mapping(target = "status", source = "status")
+  @Mapping(target = "transactionId", source = "transactionId")
+  @Mapping(target = "receivedAt", source = "receivedAt")
+  WebhookAckDTO toWebhookAckDto(WebhookAckView view);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "id", source = "id")
+  @Mapping(target = "providerCode", source = "providerCode")
+  @Mapping(target = "providerEnvironment", source = "providerEnvironment")
+  @Mapping(target = "providerEventId", source = "providerEventId")
+  @Mapping(target = "eventType", source = "eventType")
+  @Mapping(target = "providerTransactionId", source = "providerTransactionId")
+  @Mapping(target = "providerReference", source = "providerReference")
+  @Mapping(target = "internalReference", source = "internalReference")
+  @Mapping(target = "transactionId", source = "transactionId")
+  @Mapping(target = "applicationId", source = "applicationId")
+  @Mapping(target = "reportedStatus", source = "reportedStatus")
+  @Mapping(target = "reportedAmount", source = "reportedAmount")
+  @Mapping(target = "reportedCurrency", source = "reportedCurrency")
+  @Mapping(target = "authenticated", source = "authenticated")
+  @Mapping(target = "status", source = "status")
+  @Mapping(target = "failureReason", source = "failureReason")
+  @Mapping(target = "attempts", source = "attempts")
+  @Mapping(target = "receivedAt", source = "receivedAt")
+  @Mapping(target = "processedAt", source = "processedAt")
+  @Mapping(target = "updatedAt", source = "updatedAt")
+  PaymentNotificationDTO toNotificationDto(PaymentNotificationView view);
 }

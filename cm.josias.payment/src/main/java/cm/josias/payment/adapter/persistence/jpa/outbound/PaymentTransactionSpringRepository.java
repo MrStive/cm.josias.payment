@@ -14,6 +14,12 @@ interface PaymentTransactionSpringRepository extends JpaRepository<PaymentTransa
 
   Optional<PaymentTransactionJpa> findByIdAndApplicationId(UUID id, String applicationId);
 
+  Optional<PaymentTransactionJpa> findByProviderCodeAndProviderTransactionId(
+      String providerCode, String providerTransactionId);
+
+  Optional<PaymentTransactionJpa> findByProviderCodeAndInternalReference(
+      String providerCode, String internalReference);
+
   @Query(
       """
       SELECT COUNT(t) FROM PaymentTransactionJpa t
