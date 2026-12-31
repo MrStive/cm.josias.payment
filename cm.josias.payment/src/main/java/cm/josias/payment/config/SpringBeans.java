@@ -21,29 +21,39 @@ import cm.josias.payment.application.outbound.PaymentAuditQueryRepository;
 import cm.josias.payment.application.outbound.PaymentProviderRepository;
 import cm.josias.payment.application.outbound.PaymentRequestRepository;
 import cm.josias.payment.application.outbound.PaymentStatusHistoryRepository;
+import cm.josias.payment.application.outbound.PaymentTransactionRepository;
 import cm.josias.payment.application.outbound.ReferenceGenerator;
+import cm.josias.payment.application.outbound.TransactionRunner;
 import cm.josias.payment.application.outbound.provider.PaymentProviderGateway;
 import cm.josias.payment.application.outbound.provider.PaymentProviderGatewayRegistry;
 import cm.josias.payment.application.outbound.provider.ProviderSecretResolver;
 import cm.josias.payment.application.usecase.CancelPaymentRequestFromEventUseCase;
 import cm.josias.payment.application.usecase.CancelPaymentRequestUseCase;
+import cm.josias.payment.application.usecase.CancelTransactionUseCase;
 import cm.josias.payment.application.usecase.ChangePaymentProviderActivationUseCase;
 import cm.josias.payment.application.usecase.CreatePaymentRequestUseCase;
 import cm.josias.payment.application.usecase.ExpireOverduePaymentRequestsUseCase;
 import cm.josias.payment.application.usecase.GetApplicationAuditLogByIdUseCase;
 import cm.josias.payment.application.usecase.GetPaymentProviderByIdUseCase;
 import cm.josias.payment.application.usecase.GetPaymentRequestByIdUseCase;
+import cm.josias.payment.application.usecase.GetTransactionByIdUseCase;
+import cm.josias.payment.application.usecase.GetTransactionReceiptUseCase;
+import cm.josias.payment.application.usecase.InitiateElectronicPaymentUseCase;
 import cm.josias.payment.application.usecase.ListAdminAuditLogsUseCase;
 import cm.josias.payment.application.usecase.ListApplicationAuditLogsUseCase;
 import cm.josias.payment.application.usecase.ListAvailablePaymentMethodsUseCase;
 import cm.josias.payment.application.usecase.ListPaymentProvidersUseCase;
 import cm.josias.payment.application.usecase.ListPaymentRequestStatusHistoryUseCase;
 import cm.josias.payment.application.usecase.ListPaymentRequestsUseCase;
+import cm.josias.payment.application.usecase.ListTransactionStatusHistoryUseCase;
+import cm.josias.payment.application.usecase.ListTransactionsUseCase;
 import cm.josias.payment.application.usecase.RegisterPaymentProviderUseCase;
 import cm.josias.payment.application.usecase.UpdatePaymentProviderUseCase;
+import cm.josias.payment.application.usecase.VerifyTransactionStatusUseCase;
 import cm.josias.payment.application.usecase.support.IdempotentOperationExecutor;
 import cm.josias.payment.application.views.PaymentProviderView;
 import cm.josias.payment.application.views.PaymentRequestView;
+import cm.josias.payment.application.views.PaymentTransactionView;
 import cm.josias.payment.domain.common.SupportedCurrencies;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
@@ -56,6 +66,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientResponseException;
 import tools.jackson.databind.ObjectMapper;
@@ -196,8 +207,137 @@ public class SpringBeans {
   @Bean
   public GetPaymentRequestByIdUseCase getPaymentRequestByIdUseCase(
       ClientApplicationContext clientApplicationContext,
-      PaymentRequestRepository paymentRequestRepository) {
-    return new GetPaymentRequestByIdUseCase(clientApplicationContext, paymentRequestRepository);
+      PaymentRequestRepository paymentRequestRepository,
+      PaymentTransactionRepository paymentTransactionRepository) {
+    return new GetPaymentRequestByIdUseCase(
+        clientApplicationContext, paymentRequestRepository, paymentTransactionRepository);
+  }
+
+  @Bean
+  public TransactionRunner transactionRunner(PlatformTransactionManager transactionManager) {
+    return new SpringTransactionRunner(transactionManager);
+  }
+
+  @Bean
+  public InitiateElectronicPaymentUseCase initiateElectronicPaymentUseCase(
+      PaymentRequestRepository requestRepository,
+      PaymentTransactionRepository transactionRepository,
+      PaymentProviderRepository providerRepository,
+      PaymentProviderGatewayRegistry gatewayRegistry,
+      ProviderSecretResolver secretResolver,
+      PaymentStatusHistoryRepository statusHistoryRepository,
+      PaymentAuditLogger auditLogger,
+      DomainEventPublisher domainEventPublisher,
+      ClientApplicationContext clientApplicationContext,
+      IdempotencyStore idempotencyStore,
+      ReferenceGenerator referenceGenerator,
+      TransactionRunner transactionRunner,
+      PaymentProperties properties,
+      Clock clock,
+      ObjectMapper objectMapper) {
+    PaymentProperties.Transactions txCfg = properties.getTransactions();
+    return new InitiateElectronicPaymentUseCase(
+        requestRepository,
+        transactionRepository,
+        providerRepository,
+        gatewayRegistry,
+        secretResolver,
+        statusHistoryRepository,
+        auditLogger,
+        domainEventPublisher,
+        clientApplicationContext,
+        idempotencyStore,
+        referenceGenerator,
+        transactionRunner,
+        properties.getProviders().getActiveEnvironment(),
+        Duration.ofHours(properties.getIdempotency().getTtlHours()),
+        Duration.ofMinutes(txCfg.getMobileMoneyExpirationMinutes()),
+        Duration.ofMinutes(txCfg.getCardExpirationMinutes()),
+        Duration.ofMinutes(txCfg.getDefaultExpirationMinutes()),
+        clock,
+        objectMapper::writeValueAsString,
+        json -> objectMapper.readValue(json, PaymentTransactionView.class));
+  }
+
+  @Bean
+  public VerifyTransactionStatusUseCase verifyTransactionStatusUseCase(
+      ClientApplicationContext clientApplicationContext,
+      PaymentTransactionRepository transactionRepository,
+      PaymentRequestRepository requestRepository,
+      PaymentProviderRepository providerRepository,
+      PaymentProviderGatewayRegistry gatewayRegistry,
+      PaymentStatusHistoryRepository statusHistoryRepository,
+      PaymentAuditLogger auditLogger,
+      DomainEventPublisher domainEventPublisher,
+      TransactionRunner transactionRunner,
+      Clock clock) {
+    return new VerifyTransactionStatusUseCase(
+        clientApplicationContext,
+        transactionRepository,
+        requestRepository,
+        providerRepository,
+        gatewayRegistry,
+        statusHistoryRepository,
+        auditLogger,
+        domainEventPublisher,
+        transactionRunner,
+        clock);
+  }
+
+  @Bean
+  public CancelTransactionUseCase cancelTransactionUseCase(
+      ClientApplicationContext clientApplicationContext,
+      PaymentTransactionRepository transactionRepository,
+      PaymentRequestRepository requestRepository,
+      PaymentStatusHistoryRepository statusHistoryRepository,
+      PaymentAuditLogger auditLogger,
+      DomainEventPublisher domainEventPublisher,
+      IdempotentOperationExecutor idempotentExecutor,
+      Clock clock,
+      ObjectMapper objectMapper) {
+    return new CancelTransactionUseCase(
+        clientApplicationContext,
+        transactionRepository,
+        requestRepository,
+        statusHistoryRepository,
+        auditLogger,
+        domainEventPublisher,
+        idempotentExecutor,
+        clock,
+        objectMapper::writeValueAsString,
+        json -> objectMapper.readValue(json, PaymentTransactionView.class));
+  }
+
+  @Bean
+  public GetTransactionByIdUseCase getTransactionByIdUseCase(
+      ClientApplicationContext clientApplicationContext,
+      PaymentTransactionRepository transactionRepository) {
+    return new GetTransactionByIdUseCase(clientApplicationContext, transactionRepository);
+  }
+
+  @Bean
+  public ListTransactionsUseCase listTransactionsUseCase(
+      ClientApplicationContext clientApplicationContext,
+      PaymentTransactionRepository transactionRepository) {
+    return new ListTransactionsUseCase(clientApplicationContext, transactionRepository);
+  }
+
+  @Bean
+  public ListTransactionStatusHistoryUseCase listTransactionStatusHistoryUseCase(
+      ClientApplicationContext clientApplicationContext,
+      PaymentTransactionRepository transactionRepository,
+      PaymentStatusHistoryRepository statusHistoryRepository) {
+    return new ListTransactionStatusHistoryUseCase(
+        clientApplicationContext, transactionRepository, statusHistoryRepository);
+  }
+
+  @Bean
+  public GetTransactionReceiptUseCase getTransactionReceiptUseCase(
+      ClientApplicationContext clientApplicationContext,
+      PaymentTransactionRepository transactionRepository,
+      PaymentRequestRepository requestRepository) {
+    return new GetTransactionReceiptUseCase(
+        clientApplicationContext, transactionRepository, requestRepository);
   }
 
   @Bean

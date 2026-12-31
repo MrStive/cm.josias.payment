@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.2.xsd">
+    <changeSet id="PAYMENT-6:1" author="josias.payment">
+        <createTable tableName="t_payment_transaction">
+            <column name="c_id" type="uuid">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_payment_transaction"/>
+            </column>
+            <column name="c_payment_request_id" type="uuid">
+                <constraints nullable="false" foreignKeyName="fk_payment_tx_request" referencedTableName="t_payment_request" referencedColumnNames="c_id"/>
+            </column>
+            <column name="c_application_id" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_internal_reference" type="varchar(100)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_payment_tx_internal_ref"/>
+            </column>
+            <column name="c_provider_code" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_provider_environment" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_provider_transaction_id" type="varchar(150)"/>
+            <column name="c_provider_reference" type="varchar(150)"/>
+            <column name="c_payment_method" type="varchar(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_amount" type="numeric(19, 4)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_currency" type="varchar(3)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_provider_fee_amount" type="numeric(19, 4)"/>
+            <column name="c_redirect_url" type="varchar(1000)"/>
+            <column name="c_status" type="varchar(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_uncertain" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_failure_code" type="varchar(100)"/>
+            <column name="c_failure_reason" type="varchar(1000)"/>
+            <column name="c_initiated_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_confirmed_at" type="timestamp with time zone"/>
+            <column name="c_expires_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_updated_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_deleted" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="c_version" type="bigint" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_payment_tx_request" tableName="t_payment_transaction">
+            <column name="c_payment_request_id"/>
+            <column name="c_initiated_at"/>
+        </createIndex>
+        <createIndex indexName="idx_payment_tx_app_created" tableName="t_payment_transaction">
+            <column name="c_application_id"/>
+            <column name="c_initiated_at"/>
+            <column name="c_id"/>
+        </createIndex>
+        <createIndex indexName="idx_payment_tx_status_expires" tableName="t_payment_transaction">
+            <column name="c_status"/>
+            <column name="c_expires_at"/>
+        </createIndex>
+        <createIndex indexName="idx_payment_tx_provider_ref" tableName="t_payment_transaction">
+            <column name="c_provider_code"/>
+            <column name="c_provider_transaction_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="PAYMENT-6:2" author="josias.payment" context="e2e">
+        <insert tableName="t_payment_provider">
+            <column name="c_id" value="c4444444-4444-4444-8444-444444444444"/>
+            <column name="c_code" value="TEST_GATEWAY"/>
+            <column name="c_name" value="Deterministic E2E Test Gateway"/>
+            <column name="c_provider_type" value="SIMULATOR"/>
+            <column name="c_environment" value="SANDBOX"/>
+            <column name="c_active" valueBoolean="true"/>
+            <column name="c_base_url" value="http://localhost:19997"/>
+            <column name="c_configuration_reference" value="env:TEST_GATEWAY"/>
+            <column name="c_auth_mechanism" value="NONE"/>
+            <column name="c_supported_methods" value="ORANGE_MONEY,MTN_MOMO,CARD,BANK_TRANSFER"/>
+            <column name="c_supported_currencies" value="XAF"/>
+            <column name="c_supports_refund" valueBoolean="true"/>
+            <column name="c_supports_status_check" valueBoolean="true"/>
+            <column name="c_supports_subaccount_split" valueBoolean="true"/>
+            <column name="c_created_at" valueDate="2026-12-23T10:00:00"/>
+            <column name="c_updated_at" valueDate="2026-12-23T10:00:00"/>
+            <column name="c_deleted" valueBoolean="false"/>
+            <column name="c_version" valueNumeric="0"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

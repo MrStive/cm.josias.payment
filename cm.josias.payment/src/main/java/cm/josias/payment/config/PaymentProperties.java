@@ -18,6 +18,7 @@ public class PaymentProperties {
   private Security security = new Security();
   private Idempotency idempotency = new Idempotency();
   private Requests requests = new Requests();
+  private Transactions transactions = new Transactions();
   private Providers providers = new Providers();
   private Messaging messaging = new Messaging();
   private Outbox outbox = new Outbox();
@@ -42,6 +43,14 @@ public class PaymentProperties {
     private boolean expirationSweepEnabled = true;
     private long expirationSweepDelayMs = 60000L;
     private int expirationBatchSize = 100;
+  }
+
+  @Getter
+  @Setter
+  public static class Transactions {
+    private long mobileMoneyExpirationMinutes = 15L;
+    private long cardExpirationMinutes = 30L;
+    private long defaultExpirationMinutes = 30L;
   }
 
   @Getter

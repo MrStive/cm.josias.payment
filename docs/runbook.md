@@ -56,6 +56,18 @@
   LIMIT 50;
   ```
 
+## Opérations Transactions électroniques (`t_payment_transaction`, P02/P04)
+
+- Lister les transactions `PENDING` incertaines (à vérifier via `POST /transactions/{transactionId}/verify`) :
+  ```sql
+  SELECT c_id, c_application_id, c_internal_reference, c_provider_code, c_uncertain, c_expires_at
+  FROM t_payment_transaction
+  WHERE c_deleted = false
+    AND c_status = 'PENDING'
+  ORDER BY c_uncertain DESC, c_expires_at ASC
+  LIMIT 50;
+  ```
+
 ## Opérations Demandes de paiement (`t_payment_request`, P01)
 
 - Lister les demandes `OPEN` échues en attente d'expiration :

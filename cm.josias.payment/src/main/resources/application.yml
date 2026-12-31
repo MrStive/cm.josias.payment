@@ -55,6 +55,10 @@ payment:
     expiration-sweep-enabled: "${PAYMENT_REQUEST_EXPIRATION_SWEEP_ENABLED:true}"
     expiration-sweep-delay-ms: "${PAYMENT_REQUEST_EXPIRATION_SWEEP_DELAY_MS:60000}"
     expiration-batch-size: "${PAYMENT_REQUEST_EXPIRATION_BATCH_SIZE:100}"
+  transactions:
+    mobile-money-expiration-minutes: "${PAYMENT_TX_MOMO_EXPIRATION_MINUTES:15}"
+    card-expiration-minutes: "${PAYMENT_TX_CARD_EXPIRATION_MINUTES:30}"
+    default-expiration-minutes: "${PAYMENT_TX_DEFAULT_EXPIRATION_MINUTES:30}"
   providers:
     active-environment: "${PAYMENT_ACTIVE_ENVIRONMENT:SANDBOX}"
     connect-timeout-ms: "${PAYMENT_PROVIDER_CONNECT_TIMEOUT_MS:3000}"

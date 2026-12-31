@@ -13,4 +13,7 @@ public class Scopes {
   public static final String PAYMENT_REQUEST_READ = "SCOPE_payment:request:read";
   public static final String PAYMENT_REQUEST_WRITE = "SCOPE_payment:request:write";
   public static final String ADMIN_PAYMENT_REQUEST_WRITE = "SCOPE_payment:admin:request:write";
+  public static final String PAYMENT_TRANSACTION_READ = "SCOPE_payment:transaction:read";
+  public static final String PAYMENT_TRANSACTION_WRITE = "SCOPE_payment:transaction:write";
+  public static final String PAYMENT_TRANSACTION_VERIFY = "SCOPE_payment:transaction:verify";
 }

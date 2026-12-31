@@ -179,11 +179,14 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("mai
     doFirst { file(outputDir.get()).deleteRecursively() }
     onlyIf {
         !file(generatedSourceCodeDir.path + "/api/PaymentRequestApi.java").exists() ||
+            !file(generatedSourceCodeDir.path + "/api/TransactionApi.java").exists() ||
             !file(generatedSourceCodeDir.path + "/api/AuditApi.java").exists() ||
             !file(generatedSourceCodeDir.path + "/api/ProviderApi.java").exists() ||
             !file(generatedSourceCodeDir.path + "/api/PaymentMethodApi.java").exists() ||
             file(inputSpec.get()).lastModified() >
             file(generatedSourceCodeDir.path + "/api/PaymentRequestApi.java").lastModified() ||
+            file(inputSpec.get()).lastModified() >
+            file(generatedSourceCodeDir.path + "/api/TransactionApi.java").lastModified() ||
             file(inputSpec.get()).lastModified() >
             file(generatedSourceCodeDir.path + "/api/AuditApi.java").lastModified() ||
             file(inputSpec.get()).lastModified() >
@@ -218,6 +221,8 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>(
         )
     modelFilesConstrainedTo.set(
         listOf(
+            "PaymentSucceededEventDTO",
+            "PaymentFailedEventDTO",
             "PaymentCancelledEventDTO",
             "PaymentExpiredEventDTO",
             "DomainEventEnvelopePayload",

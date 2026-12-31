@@ -26,6 +26,11 @@ public class E2eKafkaConfiguration {
   }
 
   @Bean
+  TestGatewayProvider testGatewayProvider() {
+    return new TestGatewayProvider();
+  }
+
+  @Bean
   KafkaEventVerifier kafkaEventVerifier(ObjectMapper objectMapper) {
     return new KafkaEventVerifier(objectMapper);
   }

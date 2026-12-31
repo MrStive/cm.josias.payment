@@ -1,5 +1,6 @@
 package cm.josias.payment.application.usecase;
 
+import cm.josias.payment.application.views.PaymentAttemptSummaryView;
 import cm.josias.payment.application.views.PaymentRequestView;
 import cm.josias.payment.domain.common.FeeBearer;
 import cm.josias.payment.domain.common.InvalidDomainValueException;
@@ -15,6 +16,11 @@ final class PaymentRequestMapping {
   private PaymentRequestMapping() {}
 
   static PaymentRequestView toView(PaymentRequest request) {
+    return toView(request, List.of());
+  }
+
+  static PaymentRequestView toView(
+      PaymentRequest request, List<PaymentAttemptSummaryView> attempts) {
     return new PaymentRequestView(
         request.getId().value(),
         request.getApplicationId().value(),
@@ -35,7 +41,7 @@ final class PaymentRequestMapping {
         request.getCancellationReason(),
         request.getCreatedAt(),
         request.getUpdatedAt(),
-        List.of());
+        attempts);
   }
 
   @Nullable

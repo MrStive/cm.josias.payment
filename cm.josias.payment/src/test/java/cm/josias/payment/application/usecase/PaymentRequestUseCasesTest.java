@@ -15,6 +15,7 @@ import cm.josias.payment.application.outbound.IdempotencyStore;
 import cm.josias.payment.application.outbound.PaymentAuditLogger;
 import cm.josias.payment.application.outbound.PaymentRequestRepository;
 import cm.josias.payment.application.outbound.PaymentStatusHistoryRepository;
+import cm.josias.payment.application.outbound.PaymentTransactionRepository;
 import cm.josias.payment.application.usecase.support.IdempotentOperationExecutor;
 import cm.josias.payment.application.views.PaymentRequestView;
 import cm.josias.payment.domain.common.ApplicationId;
@@ -331,7 +332,12 @@ class PaymentRequestUseCasesTest {
                 eq(APP), eq(PaymentEntityType.PAYMENT_REQUEST), any(), any()))
         .willReturn(List.of());
 
-    assertThat(new GetPaymentRequestByIdUseCase(clientContext, repository).execute(requestId).id())
+    PaymentTransactionRepository txRepository = mock(PaymentTransactionRepository.class);
+    given(txRepository.findSummariesByPaymentRequestId(eq(APP), any())).willReturn(List.of());
+    assertThat(
+            new GetPaymentRequestByIdUseCase(clientContext, repository, txRepository)
+                .execute(requestId)
+                .id())
         .isEqualTo(requestId);
     assertThat(
             new ListPaymentRequestStatusHistoryUseCase(clientContext, repository, historyRepository)
