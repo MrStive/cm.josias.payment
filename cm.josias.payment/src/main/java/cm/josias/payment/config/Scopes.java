@@ -26,4 +26,5 @@ public class Scopes {
   public static final String ADMIN_RECONCILIATION_READ = "SCOPE_payment:admin:reconciliation:read";
   public static final String ADMIN_RECONCILIATION_WRITE =
       "SCOPE_payment:admin:reconciliation:write";
+  public static final String ADMIN_OBSERVABILITY_READ = "SCOPE_payment:admin:observability:read";
 }

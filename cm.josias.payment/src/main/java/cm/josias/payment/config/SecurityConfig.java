@@ -197,6 +197,8 @@ public class SecurityConfig {
                     .hasAuthority(Scopes.ADMIN_PROVIDER_WRITE)
                     .requestMatchers(HttpMethod.GET, PATH_PAYMENT_METHODS)
                     .hasAuthority(Scopes.PAYMENT_METHOD_READ)
+                    .requestMatchers(HttpMethod.GET, "/actuator/metrics", "/actuator/metrics/**")
+                    .hasAuthority(Scopes.ADMIN_OBSERVABILITY_READ)
                     .anyRequest()
                     .denyAll())
         .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))

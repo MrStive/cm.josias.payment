@@ -8,7 +8,8 @@ Microservice **Payment** générique, indépendant et multi-applications (**Spri
 
 - `platform-libs/` — portage Boot 4.1 (`0.2.0-SNAPSHOT`) des starters `com.domeni.kapita:kapita-*` (BOM, domain entity core, JWT security, EclipseLink 5 JPA, Kafka inbound + JDBC inbox).
 - `cm.josias.payment/` — application Spring Boot 4.1.0 (OpenAPI-first, Liquibase 5, outbox transactionnel, `CorrelationIdFilter`, gardes d'architecture, Cucumber CLI).
-- `docs/` — [architecture](docs/architecture.md), [catalogue d'événements](docs/event-catalog.md), [variables d'environnement](docs/environment-variables.md), [runbook](docs/runbook.md), ADRs (`docs/adr/0001` à `0004`).
+- `docs/` — [architecture](docs/architecture.md), [catalogue d'événements](docs/event-catalog.md), [variables d'environnement](docs/environment-variables.md), [runbook](docs/runbook.md), ADRs (`docs/adr/0001` à `0005`).
+- Périmètre fonctionnel implémenté : **P01 à P09** complets (demandes, transactions électroniques 2 phases, prestataires/Flutterwave v3, cycle de vie & historique, paiements manuels, webhooks & quarantaine, remboursements totaux/partiels, vérification & rapprochement global, sécurité/isolation/idempotence/audit/observabilité).
 - [AGENTS.md](AGENTS.md), [cm.josias.payment/AGENTS.md](cm.josias.payment/AGENTS.md), [.ai/guidelines.md](.ai/guidelines.md) et `.agents/skills/payment-{architecture,domain,liquibase,security-performance,testing,review}/SKILL.md` — gouvernance, conventions et playbooks.
 
 ## Prérequis
