@@ -21,7 +21,7 @@ public class E2eKafkaConfiguration {
 
   @Bean
   NewTopic inboundEventsTopic(
-      @Value("${payment.messaging.inbound-topic:payment.demo.inbound}") String topic) {
+      @Value("${payment.messaging.inbound-topic:payment.inbound.events}") String topic) {
     return TopicBuilder.name(topic).partitions(1).replicas(1).build();
   }
 

@@ -23,7 +23,7 @@ class CorrelationIdFilterTest {
   @Test
   void shouldPreserveValidUuidCorrelationIdAndClearMdcAfterRequest() throws Exception {
     UUID expected = UUID.randomUUID();
-    MockHttpServletRequest request = new MockHttpServletRequest("GET", "/demos");
+    MockHttpServletRequest request = new MockHttpServletRequest("GET", "/payment-requests");
     request.addHeader(CorrelationIdFilter.HEADER, expected.toString());
     MockHttpServletResponse response = new MockHttpServletResponse();
     AtomicReference<String> seenInChain = new AtomicReference<>();
@@ -39,7 +39,7 @@ class CorrelationIdFilterTest {
   @Test
   void shouldClearMdcEvenWhenFilterChainThrows() {
     UUID expected = UUID.randomUUID();
-    MockHttpServletRequest request = new MockHttpServletRequest("GET", "/demos");
+    MockHttpServletRequest request = new MockHttpServletRequest("GET", "/payment-requests");
     request.addHeader(CorrelationIdFilter.HEADER, expected.toString());
     MockHttpServletResponse response = new MockHttpServletResponse();
 
@@ -59,7 +59,8 @@ class CorrelationIdFilterTest {
 
   @Test
   void shouldGenerateValidUuidWhenHeaderMissingOrInvalid() throws Exception {
-    MockHttpServletRequest missingHeaderRequest = new MockHttpServletRequest("GET", "/demos");
+    MockHttpServletRequest missingHeaderRequest =
+        new MockHttpServletRequest("GET", "/payment-requests");
     MockHttpServletResponse missingHeaderResponse = new MockHttpServletResponse();
     AtomicReference<String> generatedForMissing = new AtomicReference<>();
 
@@ -73,7 +74,8 @@ class CorrelationIdFilterTest {
         .isEqualTo(generatedForMissing.get());
     assertThat(MDC.get(CorrelationIdFilter.MDC_KEY)).isNull();
 
-    MockHttpServletRequest invalidHeaderRequest = new MockHttpServletRequest("GET", "/demos");
+    MockHttpServletRequest invalidHeaderRequest =
+        new MockHttpServletRequest("GET", "/payment-requests");
     invalidHeaderRequest.addHeader(CorrelationIdFilter.HEADER, "not-a-uuid");
     MockHttpServletResponse invalidHeaderResponse = new MockHttpServletResponse();
     AtomicReference<String> generatedForInvalid = new AtomicReference<>();

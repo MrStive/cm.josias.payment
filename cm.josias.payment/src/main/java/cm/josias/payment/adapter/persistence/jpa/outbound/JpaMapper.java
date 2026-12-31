@@ -1,14 +1,17 @@
 package cm.josias.payment.adapter.persistence.jpa.outbound;
 
-import cm.josias.payment.domain.demo.Demo;
-import cm.josias.payment.domain.demo.DemoDescription;
-import cm.josias.payment.domain.demo.DemoId;
-import cm.josias.payment.domain.demo.DemoName;
-import cm.josias.payment.domain.demo.DemoReference;
-import org.mapstruct.BeanMapping;
+import cm.josias.payment.application.views.PaymentRequestView;
+import cm.josias.payment.domain.common.ApplicationId;
+import cm.josias.payment.domain.common.CurrencyCode;
+import cm.josias.payment.domain.common.FeeBearer;
+import cm.josias.payment.domain.common.Money;
+import cm.josias.payment.domain.common.PaymentMethod;
+import cm.josias.payment.domain.request.PaymentRequest;
+import cm.josias.payment.domain.request.PaymentRequestId;
+import cm.josias.payment.domain.request.PaymentRequestStatus;
+import java.util.List;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 
 @Mapper(
@@ -17,24 +20,80 @@ import org.mapstruct.ReportingPolicy;
     unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface JpaMapper {
 
-  @BeanMapping(ignoreByDefault = true)
-  @Mapping(target = "id", source = "id.value")
-  @Mapping(target = "name", source = "name.value")
-  @Mapping(target = "reference", source = "reference.value")
-  @Mapping(target = "description", source = "description.value")
-  DemoJpa fromDomain(Demo demo);
-
-  default void updateFromDomain(Demo source, DemoJpa target) {
-    target.setName(source.getName().value());
-    target.setReference(source.getReference().value());
-    target.setDescription(source.getDescription().value());
+  default PaymentRequestJpa fromDomain(PaymentRequest source) {
+    PaymentRequestJpa jpa = new PaymentRequestJpa();
+    jpa.setId(source.getId().value());
+    jpa.setApplicationId(source.getApplicationId().value());
+    jpa.setAmount(source.getAmount().amount());
+    jpa.setCurrency(source.getAmount().currency().value());
+    jpa.setPayerReference(source.getPayerReference().value());
+    jpa.setExternalReference(source.getExternalReference().value());
+    jpa.setSourceSystem(source.getSourceSystem() == null ? null : source.getSourceSystem().value());
+    jpa.setDescription(source.getDescription() == null ? null : source.getDescription().value());
+    jpa.setPreferredMethod(
+        source.getPreferredMethod() == null ? null : source.getPreferredMethod().name());
+    jpa.setReturnUrl(source.getReturnUrl());
+    jpa.setFeeBearer(source.getFeeBearer().name());
+    jpa.setSubaccountId(source.getSubaccountId() == null ? null : source.getSubaccountId().value());
+    jpa.setExpiresAt(source.getExpiresAt());
+    jpa.setCreatedAt(source.getCreatedAt());
+    updateFromDomain(source, jpa);
+    return jpa;
   }
 
-  default Demo toDomain(DemoJpa value) {
-    return Demo.reconstitute(
-        DemoId.from(value.getId()),
-        DemoName.from(value.getName()),
-        DemoReference.from(value.getReference()),
-        DemoDescription.from(value.getDescription()));
+  default void updateFromDomain(PaymentRequest source, PaymentRequestJpa target) {
+    target.setStatus(source.getStatus().name());
+    target.setCancelledAt(source.getCancelledAt());
+    target.setExpiredAt(source.getExpiredAt());
+    target.setCancellationReason(source.getCancellationReason());
+    target.setUpdatedAt(source.getUpdatedAt());
+  }
+
+  default PaymentRequest toDomain(PaymentRequestJpa value) {
+    return PaymentRequest.reconstitute(
+        PaymentRequestId.of(value.getId()),
+        ApplicationId.of(value.getApplicationId()),
+        Money.positive(value.getAmount(), CurrencyCode.of(value.getCurrency())),
+        value.getPayerReference(),
+        value.getExternalReference(),
+        value.getSourceSystem(),
+        value.getDescription(),
+        value.getPreferredMethod() == null
+            ? null
+            : PaymentMethod.valueOf(value.getPreferredMethod()),
+        value.getReturnUrl(),
+        FeeBearer.valueOf(value.getFeeBearer()),
+        value.getSubaccountId(),
+        PaymentRequestStatus.valueOf(value.getStatus()),
+        value.getExpiresAt(),
+        value.getCancelledAt(),
+        value.getExpiredAt(),
+        value.getCancellationReason(),
+        value.getCreatedAt(),
+        value.getUpdatedAt());
+  }
+
+  default PaymentRequestView toView(PaymentRequestJpa value) {
+    return new PaymentRequestView(
+        value.getId(),
+        value.getApplicationId(),
+        value.getAmount(),
+        value.getCurrency(),
+        value.getPayerReference(),
+        value.getExternalReference(),
+        value.getSourceSystem(),
+        value.getDescription(),
+        value.getPreferredMethod(),
+        value.getReturnUrl(),
+        value.getFeeBearer(),
+        value.getSubaccountId(),
+        value.getStatus(),
+        value.getExpiresAt(),
+        value.getCancelledAt(),
+        value.getExpiredAt(),
+        value.getCancellationReason(),
+        value.getCreatedAt(),
+        value.getUpdatedAt(),
+        List.of());
   }
 }

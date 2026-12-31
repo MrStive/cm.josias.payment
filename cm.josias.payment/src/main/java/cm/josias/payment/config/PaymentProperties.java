@@ -17,6 +17,7 @@ public class PaymentProperties {
   private List<String> supportedCurrencies = new ArrayList<>(List.of("XAF"));
   private Security security = new Security();
   private Idempotency idempotency = new Idempotency();
+  private Requests requests = new Requests();
   private Providers providers = new Providers();
   private Messaging messaging = new Messaging();
   private Outbox outbox = new Outbox();
@@ -32,6 +33,15 @@ public class PaymentProperties {
   @Setter
   public static class Idempotency {
     private long ttlHours = 24L;
+  }
+
+  @Getter
+  @Setter
+  public static class Requests {
+    private long defaultExpirationHours = 24L;
+    private boolean expirationSweepEnabled = true;
+    private long expirationSweepDelayMs = 60000L;
+    private int expirationBatchSize = 100;
   }
 
   @Getter
@@ -64,7 +74,7 @@ public class PaymentProperties {
   @Setter
   public static class Messaging {
     private String domainEventsTopic = "payment.domain.events";
-    private String inboundTopic = "payment.demo.inbound";
+    private String inboundTopic = "payment.inbound.events";
   }
 
   @Getter

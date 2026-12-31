@@ -37,7 +37,7 @@ class DomainEventOutboxDataTest extends AbstractPostgresDataTest {
     for (int i = 0; i < 4; i++) {
       outbox.enqueue(
           UUID.randomUUID(),
-          "DEMO_CREATED",
+          "PaymentCancelled",
           UUID.randomUUID(),
           "{\"idx\":" + i + "}",
           Instant.now().minusSeconds(10 - i));
@@ -85,7 +85,7 @@ class DomainEventOutboxDataTest extends AbstractPostgresDataTest {
     UUID eventId = UUID.randomUUID();
     UUID aggregateId = UUID.randomUUID();
     String payload = "{\"eventId\":\"" + eventId + "\"}";
-    outbox.enqueue(eventId, "DEMO_CREATED", aggregateId, payload, Instant.now());
+    outbox.enqueue(eventId, "PaymentCancelled", aggregateId, payload, Instant.now());
 
     KafkaTemplate<String, String> kafkaTemplate = mock(KafkaTemplate.class);
     SendResult<String, String> sendResult = mock(SendResult.class);
@@ -109,7 +109,7 @@ class DomainEventOutboxDataTest extends AbstractPostgresDataTest {
   void shouldScheduleBackoffRetryAndRecoverOnSubsequentSuccess() {
     UUID eventId = UUID.randomUUID();
     UUID aggregateId = UUID.randomUUID();
-    outbox.enqueue(eventId, "DEMO_UPDATED", aggregateId, "{\"ok\":true}", Instant.now());
+    outbox.enqueue(eventId, "PaymentExpired", aggregateId, "{\"ok\":true}", Instant.now());
 
     KafkaTemplate<String, String> kafkaTemplate = mock(KafkaTemplate.class);
     CompletableFuture<SendResult<String, String>> failedFuture = new CompletableFuture<>();
@@ -160,7 +160,7 @@ class DomainEventOutboxDataTest extends AbstractPostgresDataTest {
   void shouldMoveEventToDeadLetterAfterMaxAttempts() {
     UUID eventId = UUID.randomUUID();
     UUID aggregateId = UUID.randomUUID();
-    outbox.enqueue(eventId, "DEMO_DELETED", aggregateId, "{\"dlq\":true}", Instant.now());
+    outbox.enqueue(eventId, "PaymentCancelled", aggregateId, "{\"dlq\":true}", Instant.now());
 
     KafkaTemplate<String, String> kafkaTemplate = mock(KafkaTemplate.class);
     CompletableFuture<SendResult<String, String>> failure1 = new CompletableFuture<>();

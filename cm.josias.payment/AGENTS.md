@@ -9,7 +9,7 @@ Before changing this project, read the applicable skill(s) under [`../.agents/sk
 - `payment-testing` for any behavior change or test work.
 - `payment-security-performance` for authentication, authorization, multi-application isolation, webhooks, secrets, idempotency, audit, query/runtime performance, or resilience changes.
 
-Apply these project rules together with the existing implementation. If the source code and a skill disagree, identify the mismatch and prefer confirmed current behavior; update the skill only when a durable project convention has changed. Do not present the current `Demo` sample as implemented Payment behavior or extrapolate Payment policy from it.
+Apply these project rules together with the existing implementation. If the source code and a skill disagree, identify the mismatch and prefer confirmed current behavior; update the skill only when a durable project convention has changed. The temporary `Demo` smoke slice has been removed in T3 (P01) per `../docs/adr/0003-demo-smoke-slice.md`.
 
 ## Mandatory domain-agnostic & multi-application rule
 
@@ -24,7 +24,7 @@ Handlers and webhook controllers must not contain business rules, must not direc
 
 ## Mandatory JPA update and transaction hygiene
 
-For JPA updates, follow `JpaDemoRepository`: load the existing managed entity by identifier, mutate only the updateable fields on that managed instance, then save it. Do not implement updates as `save(toJpa(domain))`, which replaces the entity with a detached instance and can break optimistic-lock/version semantics.
+For JPA updates, follow `JpaPaymentRequestRepository` / `JpaPaymentProviderRepository`: load the existing managed entity by identifier, mutate only the updateable fields on that managed instance, then save it. Do not implement updates as `save(toJpa(domain))`, which replaces the entity with a detached instance and can break optimistic-lock/version semantics.
 
 Never hold a database transaction open across remote HTTP calls to external payment providers. Use the two-phase transaction pattern documented in `../.ai/guidelines.md` §4.
 

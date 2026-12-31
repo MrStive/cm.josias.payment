@@ -3,9 +3,8 @@ package cm.josias.payment.adapter.outbound.messaging;
 import cm.josias.generated.payment.adapter.outbound.messaging.DomainEventType;
 import cm.josias.payment.application.outbound.DomainEventOutbox;
 import cm.josias.payment.application.outbound.DomainEventPublisher;
-import cm.josias.payment.domain.demo.DemoCreatedEvent;
-import cm.josias.payment.domain.demo.DemoDeletedEvent;
-import cm.josias.payment.domain.demo.DemoUpdatedEvent;
+import cm.josias.payment.domain.request.PaymentCancelledEvent;
+import cm.josias.payment.domain.request.PaymentExpiredEvent;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
@@ -22,13 +21,12 @@ public class OutboxDomainEventPublisher implements DomainEventPublisher {
   public OutboxDomainEventPublisher(DomainEventOutbox outbox, ObjectMapper objectMapper) {
     this.outbox = outbox;
     this.objectMapper = objectMapper;
-    this.contractMapper = new DomainEventContractMapper(objectMapper);
+    this.contractMapper = new DomainEventContractMapper();
   }
 
-  private void enqueue(UUID aggregateId, String type, Object event) {
+  private void enqueue(UUID aggregateId, String type, Object event, Instant occurredAt) {
     try {
       UUID eventId = UUID.randomUUID();
-      Instant occurredAt = Instant.now();
       var envelope =
           new EventEnvelope(
               eventId,
@@ -51,20 +49,14 @@ public class OutboxDomainEventPublisher implements DomainEventPublisher {
       Object payload) {}
 
   @Override
-  public void publishDemoCreatedEvent(DemoCreatedEvent event) {
-    enqueue(event.id().value(), "DEMO_CREATED", event);
-    log.info("Demo created event queued: {}", event.id().value());
+  public void publishPaymentCancelled(PaymentCancelledEvent event) {
+    enqueue(event.paymentRequestId().value(), "PaymentCancelled", event, event.cancelledAt());
+    log.info("PaymentCancelled event queued for request {}", event.paymentRequestId().value());
   }
 
   @Override
-  public void publishDemoUpdatedEvent(DemoUpdatedEvent event) {
-    enqueue(event.id().value(), "DEMO_UPDATED", event);
-    log.info("Demo updated event queued: {}", event.id().value());
-  }
-
-  @Override
-  public void publishDemoDeletedEvent(DemoDeletedEvent event) {
-    enqueue(event.id().value(), "DEMO_DELETED", event);
-    log.info("Demo deleted event queued: {}", event.id().value());
+  public void publishPaymentExpired(PaymentExpiredEvent event) {
+    enqueue(event.paymentRequestId().value(), "PaymentExpired", event, event.expiredAt());
+    log.info("PaymentExpired event queued for request {}", event.paymentRequestId().value());
   }
 }

@@ -13,35 +13,37 @@ import cm.josias.payment.adapter.persistence.jdbc.outbound.JdbcPaymentAuditRepos
 import cm.josias.payment.adapter.persistence.jdbc.outbound.JdbcPaymentStatusHistoryRepository;
 import cm.josias.payment.adapter.security.JwtClientApplicationContext;
 import cm.josias.payment.application.outbound.ClientApplicationContext;
-import cm.josias.payment.application.outbound.DemoRepository;
 import cm.josias.payment.application.outbound.DomainEventOutbox;
 import cm.josias.payment.application.outbound.DomainEventPublisher;
 import cm.josias.payment.application.outbound.IdempotencyStore;
 import cm.josias.payment.application.outbound.PaymentAuditLogger;
 import cm.josias.payment.application.outbound.PaymentAuditQueryRepository;
 import cm.josias.payment.application.outbound.PaymentProviderRepository;
+import cm.josias.payment.application.outbound.PaymentRequestRepository;
 import cm.josias.payment.application.outbound.PaymentStatusHistoryRepository;
 import cm.josias.payment.application.outbound.ReferenceGenerator;
 import cm.josias.payment.application.outbound.provider.PaymentProviderGateway;
 import cm.josias.payment.application.outbound.provider.PaymentProviderGatewayRegistry;
 import cm.josias.payment.application.outbound.provider.ProviderSecretResolver;
+import cm.josias.payment.application.usecase.CancelPaymentRequestFromEventUseCase;
+import cm.josias.payment.application.usecase.CancelPaymentRequestUseCase;
 import cm.josias.payment.application.usecase.ChangePaymentProviderActivationUseCase;
-import cm.josias.payment.application.usecase.CreateDemoUseCase;
-import cm.josias.payment.application.usecase.DeleteDemoUseCase;
-import cm.josias.payment.application.usecase.GetAllDemoUseCase;
+import cm.josias.payment.application.usecase.CreatePaymentRequestUseCase;
+import cm.josias.payment.application.usecase.ExpireOverduePaymentRequestsUseCase;
 import cm.josias.payment.application.usecase.GetApplicationAuditLogByIdUseCase;
-import cm.josias.payment.application.usecase.GetDemoByIdUseCase;
 import cm.josias.payment.application.usecase.GetPaymentProviderByIdUseCase;
+import cm.josias.payment.application.usecase.GetPaymentRequestByIdUseCase;
 import cm.josias.payment.application.usecase.ListAdminAuditLogsUseCase;
 import cm.josias.payment.application.usecase.ListApplicationAuditLogsUseCase;
 import cm.josias.payment.application.usecase.ListAvailablePaymentMethodsUseCase;
 import cm.josias.payment.application.usecase.ListPaymentProvidersUseCase;
+import cm.josias.payment.application.usecase.ListPaymentRequestStatusHistoryUseCase;
+import cm.josias.payment.application.usecase.ListPaymentRequestsUseCase;
 import cm.josias.payment.application.usecase.RegisterPaymentProviderUseCase;
-import cm.josias.payment.application.usecase.SyncDemoUseCase;
-import cm.josias.payment.application.usecase.UpdateDemoUseCase;
 import cm.josias.payment.application.usecase.UpdatePaymentProviderUseCase;
 import cm.josias.payment.application.usecase.support.IdempotentOperationExecutor;
 import cm.josias.payment.application.views.PaymentProviderView;
+import cm.josias.payment.application.views.PaymentRequestView;
 import cm.josias.payment.domain.common.SupportedCurrencies;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
@@ -166,6 +168,109 @@ public class SpringBeans {
   }
 
   @Bean
+  public CreatePaymentRequestUseCase createPaymentRequestUseCase(
+      PaymentRequestRepository paymentRequestRepository,
+      PaymentStatusHistoryRepository statusHistoryRepository,
+      PaymentAuditLogger auditLogger,
+      DomainEventPublisher domainEventPublisher,
+      SupportedCurrencies supportedCurrencies,
+      ClientApplicationContext clientApplicationContext,
+      IdempotentOperationExecutor idempotentExecutor,
+      PaymentProperties properties,
+      Clock clock,
+      ObjectMapper objectMapper) {
+    return new CreatePaymentRequestUseCase(
+        paymentRequestRepository,
+        statusHistoryRepository,
+        auditLogger,
+        domainEventPublisher,
+        supportedCurrencies,
+        clientApplicationContext,
+        idempotentExecutor,
+        Duration.ofHours(properties.getRequests().getDefaultExpirationHours()),
+        clock,
+        objectMapper::writeValueAsString,
+        json -> objectMapper.readValue(json, PaymentRequestView.class));
+  }
+
+  @Bean
+  public GetPaymentRequestByIdUseCase getPaymentRequestByIdUseCase(
+      ClientApplicationContext clientApplicationContext,
+      PaymentRequestRepository paymentRequestRepository) {
+    return new GetPaymentRequestByIdUseCase(clientApplicationContext, paymentRequestRepository);
+  }
+
+  @Bean
+  public ListPaymentRequestsUseCase listPaymentRequestsUseCase(
+      ClientApplicationContext clientApplicationContext,
+      PaymentRequestRepository paymentRequestRepository) {
+    return new ListPaymentRequestsUseCase(clientApplicationContext, paymentRequestRepository);
+  }
+
+  @Bean
+  public ListPaymentRequestStatusHistoryUseCase listPaymentRequestStatusHistoryUseCase(
+      ClientApplicationContext clientApplicationContext,
+      PaymentRequestRepository paymentRequestRepository,
+      PaymentStatusHistoryRepository statusHistoryRepository) {
+    return new ListPaymentRequestStatusHistoryUseCase(
+        clientApplicationContext, paymentRequestRepository, statusHistoryRepository);
+  }
+
+  @Bean
+  public CancelPaymentRequestUseCase cancelPaymentRequestUseCase(
+      PaymentRequestRepository paymentRequestRepository,
+      PaymentStatusHistoryRepository statusHistoryRepository,
+      PaymentAuditLogger auditLogger,
+      DomainEventPublisher domainEventPublisher,
+      ClientApplicationContext clientApplicationContext,
+      IdempotentOperationExecutor idempotentExecutor,
+      Clock clock,
+      ObjectMapper objectMapper) {
+    return new CancelPaymentRequestUseCase(
+        paymentRequestRepository,
+        statusHistoryRepository,
+        auditLogger,
+        domainEventPublisher,
+        clientApplicationContext,
+        idempotentExecutor,
+        clock,
+        objectMapper::writeValueAsString,
+        json -> objectMapper.readValue(json, PaymentRequestView.class));
+  }
+
+  @Bean
+  public CancelPaymentRequestFromEventUseCase cancelPaymentRequestFromEventUseCase(
+      PaymentRequestRepository paymentRequestRepository,
+      PaymentStatusHistoryRepository statusHistoryRepository,
+      PaymentAuditLogger auditLogger,
+      DomainEventPublisher domainEventPublisher,
+      Clock clock) {
+    return new CancelPaymentRequestFromEventUseCase(
+        paymentRequestRepository,
+        statusHistoryRepository,
+        auditLogger,
+        domainEventPublisher,
+        clock);
+  }
+
+  @Bean
+  public ExpireOverduePaymentRequestsUseCase expireOverduePaymentRequestsUseCase(
+      PaymentRequestRepository paymentRequestRepository,
+      PaymentStatusHistoryRepository statusHistoryRepository,
+      PaymentAuditLogger auditLogger,
+      DomainEventPublisher domainEventPublisher,
+      PaymentProperties properties,
+      Clock clock) {
+    return new ExpireOverduePaymentRequestsUseCase(
+        paymentRequestRepository,
+        statusHistoryRepository,
+        auditLogger,
+        domainEventPublisher,
+        properties.getRequests().getExpirationBatchSize(),
+        clock);
+  }
+
+  @Bean
   public RegisterPaymentProviderUseCase registerPaymentProviderUseCase(
       PaymentProviderRepository providerRepository,
       PaymentProviderGatewayRegistry gatewayRegistry,
@@ -276,41 +381,5 @@ public class SpringBeans {
   @Bean
   public ReferenceGenerator referenceGenerator() {
     return new UuidReferenceGenerator();
-  }
-
-  @Bean
-  public CreateDemoUseCase createDemoUseCase(
-      DemoRepository demoRepository,
-      DomainEventPublisher domainEventPublisher,
-      ReferenceGenerator referenceGenerator) {
-    return new CreateDemoUseCase(referenceGenerator, demoRepository, domainEventPublisher);
-  }
-
-  @Bean
-  public GetAllDemoUseCase getAllDemoUseCase(DemoRepository demoRepository) {
-    return new GetAllDemoUseCase(demoRepository);
-  }
-
-  @Bean
-  public GetDemoByIdUseCase getDemoByIdUseCase(DemoRepository demoRepository) {
-    return new GetDemoByIdUseCase(demoRepository);
-  }
-
-  @Bean
-  public UpdateDemoUseCase updateDemoUseCase(
-      DemoRepository demoRepository, DomainEventPublisher domainEventPublisher) {
-    return new UpdateDemoUseCase(demoRepository, domainEventPublisher);
-  }
-
-  @Bean
-  public DeleteDemoUseCase deleteDemoUseCase(
-      DemoRepository demoRepository, DomainEventPublisher domainEventPublisher) {
-    return new DeleteDemoUseCase(demoRepository, domainEventPublisher);
-  }
-
-  @Bean
-  public SyncDemoUseCase syncDemoUseCase(
-      DemoRepository demoRepository, ReferenceGenerator referenceGenerator) {
-    return new SyncDemoUseCase(demoRepository, referenceGenerator);
   }
 }

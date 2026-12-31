@@ -105,8 +105,8 @@ class FlutterwaveProviderAdapterTest {
             secretResolver,
             circuitBreakerRegistry.circuitBreaker("FLUTTERWAVE"),
             retryRegistry.retry("FLUTTERWAVE-READ"),
-            1000,
-            400);
+            5000,
+            10000);
     config =
         new ProviderConnectionConfig(
             ProviderCode.of("FLUTTERWAVE"),
@@ -247,9 +247,41 @@ class FlutterwaveProviderAdapterTest {
             null,
             Map.of());
 
-    ProviderInitResult first = adapter.initiatePayment(config, command);
-    ProviderInitResult second = adapter.initiatePayment(config, command);
-    ProviderInitResult third = adapter.initiatePayment(config, command);
+    ProviderSecretResolver timeoutSecretResolver =
+        new ProviderSecretResolver() {
+          @Override
+          public String resolveApiSecretKey(
+              String configurationReference, ProviderEnvironment environment) {
+            return TEST_SECRET;
+          }
+
+          @Override
+          public String resolveWebhookSecretHash(
+              String configurationReference, ProviderEnvironment environment) {
+            return TEST_WEBHOOK_HASH;
+          }
+
+          @Override
+          public boolean hasRequiredSecrets(
+              String configurationReference,
+              ProviderEnvironment environment,
+              ProviderAuthMechanism authMechanism) {
+            return true;
+          }
+        };
+    FlutterwaveProviderAdapter timeoutAdapter =
+        new FlutterwaveProviderAdapter(
+            new ObjectMapper(),
+            timeoutSecretResolver,
+            circuitBreakerRegistry.circuitBreaker("FLUTTERWAVE"),
+            RetryRegistry.of(RetryConfig.custom().maxAttempts(1).build())
+                .retry("FLUTTERWAVE-TIMEOUT-READ"),
+            1000,
+            400);
+
+    ProviderInitResult first = timeoutAdapter.initiatePayment(config, command);
+    ProviderInitResult second = timeoutAdapter.initiatePayment(config, command);
+    ProviderInitResult third = timeoutAdapter.initiatePayment(config, command);
 
     assertThat(first.status()).isEqualTo(NormalizedTransactionStatus.UNCERTAIN);
     assertThat(first.error().category()).isEqualTo(ProviderErrorCategory.TIMEOUT);

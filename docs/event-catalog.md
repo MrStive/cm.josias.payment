@@ -1,6 +1,6 @@
 # Catalogue d'événements — `cm.josias.payment`
 
-> Les événements `DEMO_*` appartiennent à la tranche de fumée technique temporaire ([ADR 0003](adr/0003-demo-smoke-slice.md)).
+> La tranche temporaire `DEMO_*` a été supprimée en T3 (P01) conformément à [ADR 0003](adr/0003-demo-smoke-slice.md).
 
 ## Enveloppe canonique
 
@@ -9,7 +9,7 @@ Utilisée en entrée et en sortie :
 ```json
 {
   "eventId": "<uuid>",
-  "eventType": "DEMO_CREATED",
+  "eventType": "PaymentCancelled",
   "aggregateId": "<uuid>",
   "occurredAt": "<ISO-8601>",
   "payload": {}
@@ -25,13 +25,12 @@ Utilisée en entrée et en sortie :
 
 | `eventType` | Payload | Déclencheur |
 |---|---|---|
-| `DEMO_CREATED` | `{ demoId, name, reference, description }` | `POST /demos` |
-| `DEMO_UPDATED` | `{ demoId, name, reference, description }` | `PUT /demos/{demoId}` |
-| `DEMO_DELETED` | `{ demoId }` | `DELETE /demos/{demoId}` |
+| `PaymentCancelled` | `{ paymentRequestId, transactionId, applicationId, sourceSystem, externalReference, payerReference, amount, currency, reason, cancelledAt }` | `POST /payment-requests/{requestId}/cancel` ou événement entrant `PaymentRequestCancelRequested` |
+| `PaymentExpired` | `{ paymentRequestId, transactionId, applicationId, sourceSystem, externalReference, payerReference, amount, currency, reason, expiredAt }` | `POST /admin/payment-requests/expire`, scheduler d'expiration ou auto-expiration à la recréation |
 
 ## Événements entrants (Inbox JDBC atomique)
 
-- Topic : `${PAYMENT_INBOUND_TOPIC:payment.demo.inbound}`
+- Topic : `${PAYMENT_INBOUND_TOPIC:payment.inbound.events}`
 - Groupe consommateur : `${KAFKA_CONSUMER_GROUP_ID:payment}`
 - Source OpenAPI : `cm.josias.payment/specs/openapi/inbound/inbound-events.yaml`
 - Factory : `KafkaInboundBeanNames.LISTENER_CONTAINER_FACTORY`
@@ -41,4 +40,4 @@ Utilisée en entrée et en sortie :
 
 | `eventType` | Payload | Effet |
 |---|---|---|
-| `DEMO_SYNC_REQUESTED` | `{ demoId, name, description }` | `SyncDemoUseCase` (upsert dans `t_demo`) |
+| `PaymentRequestCancelRequested` | `{ applicationId, paymentRequestId, requestedBy, reason }` | `CancelPaymentRequestFromEventUseCase` (transition idempotente `OPEN -> CANCELLED` + `PaymentCancelled`) |

@@ -23,7 +23,6 @@ public class HttpClient {
   private String requestId;
   private LastRequestResponse lastResponse;
   public UUID lastUpdatedId;
-  public String lastDemoReference;
 
   public HttpClient(ObjectMapper objectMapper) {
     this.objectMapper = objectMapper;
@@ -38,7 +37,6 @@ public class HttpClient {
     this.requestId = null;
     this.lastResponse = null;
     this.lastUpdatedId = null;
-    this.lastDemoReference = null;
   }
 
   public void authenticateAs(String userId, String commaSeparatedScopes) {
@@ -72,12 +70,13 @@ public class HttpClient {
   public void authenticateWithSpecialToken(String tokenKind) {
     this.bearerToken =
         switch (tokenKind) {
-          case "expired" -> JwtTokenFactory.expiredToken("e2e-test-user", "demo:read");
-          case "wrong-issuer" -> JwtTokenFactory.tokenWithWrongIssuer("e2e-test-user", "demo:read");
+          case "expired" -> JwtTokenFactory.expiredToken("e2e-test-user", "payment:request:read");
+          case "wrong-issuer" ->
+              JwtTokenFactory.tokenWithWrongIssuer("e2e-test-user", "payment:request:read");
           case "wrong-audience" ->
-              JwtTokenFactory.tokenWithWrongAudience("e2e-test-user", "demo:read");
+              JwtTokenFactory.tokenWithWrongAudience("e2e-test-user", "payment:request:read");
           case "invalid-signature" ->
-              JwtTokenFactory.invalidSignatureToken("e2e-test-user", "demo:read");
+              JwtTokenFactory.invalidSignatureToken("e2e-test-user", "payment:request:read");
           default -> throw new IllegalArgumentException("Unsupported token kind: " + tokenKind);
         };
   }

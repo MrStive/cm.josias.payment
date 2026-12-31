@@ -178,12 +178,12 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("mai
         )
     doFirst { file(outputDir.get()).deleteRecursively() }
     onlyIf {
-        !file(generatedSourceCodeDir.path + "/api/DemoApi.java").exists() ||
+        !file(generatedSourceCodeDir.path + "/api/PaymentRequestApi.java").exists() ||
             !file(generatedSourceCodeDir.path + "/api/AuditApi.java").exists() ||
             !file(generatedSourceCodeDir.path + "/api/ProviderApi.java").exists() ||
             !file(generatedSourceCodeDir.path + "/api/PaymentMethodApi.java").exists() ||
             file(inputSpec.get()).lastModified() >
-            file(generatedSourceCodeDir.path + "/api/DemoApi.java").lastModified() ||
+            file(generatedSourceCodeDir.path + "/api/PaymentRequestApi.java").lastModified() ||
             file(inputSpec.get()).lastModified() >
             file(generatedSourceCodeDir.path + "/api/AuditApi.java").lastModified() ||
             file(inputSpec.get()).lastModified() >
@@ -218,9 +218,8 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>(
         )
     modelFilesConstrainedTo.set(
         listOf(
-            "DemoCreatedEventDTO",
-            "DemoUpdatedEventDTO",
-            "DemoDeletedEventDTO",
+            "PaymentCancelledEventDTO",
+            "PaymentExpiredEventDTO",
             "DomainEventEnvelopePayload",
             "DomainEventType",
         ),
@@ -244,9 +243,9 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>(
         )
     doFirst { file(outputDir.get()).deleteRecursively() }
     onlyIf {
-        !file(generatedSourceCodeDir.path + "/DemoCreatedEventDTO.java").exists() ||
+        !file(generatedSourceCodeDir.path + "/PaymentCancelledEventDTO.java").exists() ||
             file(inputSpec.get()).lastModified() >
-            file(generatedSourceCodeDir.path + "/DemoCreatedEventDTO.java").lastModified()
+            file(generatedSourceCodeDir.path + "/PaymentCancelledEventDTO.java").lastModified()
     }
 }
 
@@ -275,7 +274,7 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>(
         )
     modelFilesConstrainedTo.set(
         listOf(
-            "DemoSyncRequestedEventDTO",
+            "PaymentRequestCancelRequestedEventDTO",
             "DomainEventType",
         ),
     )
@@ -298,9 +297,9 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>(
         )
     doFirst { file(outputDir.get()).deleteRecursively() }
     onlyIf {
-        !file(generatedSourceCodeDir.path + "/DemoSyncRequestedEventDTO.java").exists() ||
+        !file(generatedSourceCodeDir.path + "/PaymentRequestCancelRequestedEventDTO.java").exists() ||
             file(inputSpec.get()).lastModified() >
-            file(generatedSourceCodeDir.path + "/DemoSyncRequestedEventDTO.java").lastModified()
+            file(generatedSourceCodeDir.path + "/PaymentRequestCancelRequestedEventDTO.java").lastModified()
     }
 }
 

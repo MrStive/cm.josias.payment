@@ -23,4 +23,4 @@ Avant toute modification (code, contrat OpenAPI, migration Liquibase, sécurité
 ./gradlew bootRun --args='--spring.profiles.active=local'
 ```
 
-> **Important** : l'agrégat `Demo` actuel est une **tranche de fumée technique temporaire**, pas du métier de paiement. Ne jamais en extrapoler de règles métier.
+> **Note** : la tranche de fumée temporaire `Demo` a été supprimée en T3 (P01) conformément à [ADR 0003](docs/adr/0003-demo-smoke-slice.md).

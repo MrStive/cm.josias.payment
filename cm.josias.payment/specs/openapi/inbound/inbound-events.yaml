@@ -7,25 +7,33 @@ info:
 servers:
 - url: "http://localhost:8080"
 tags:
-- name: "Demo"
-  description: "Inbound Demo events"
+- name: "PaymentRequest"
+  description: "Inbound PaymentRequest events"
 paths: {}
 components:
   schemas:
     DomainEventType:
       type: "string"
       enum:
-      - "DEMO_SYNC_REQUESTED"
-    DemoSyncRequestedEventDTO:
+      - "PaymentRequestCancelRequested"
+    PaymentRequestCancelRequestedEventDTO:
       type: "object"
       required:
-      - "demoId"
-      - "name"
+      - "applicationId"
+      - "paymentRequestId"
+      - "reason"
       properties:
-        demoId:
+        applicationId:
+          type: "string"
+          minLength: 1
+          maxLength: 100
+        paymentRequestId:
           type: "string"
           format: "uuid"
-        name:
+        requestedBy:
           type: "string"
-        description:
+          maxLength: 255
+        reason:
           type: "string"
+          minLength: 1
+          maxLength: 1000
