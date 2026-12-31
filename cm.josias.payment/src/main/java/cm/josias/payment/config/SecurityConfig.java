@@ -12,6 +12,13 @@ import static cm.josias.payment.domain.Constants.PATH_PAYMENT_REQUESTS;
 import static cm.josias.payment.domain.Constants.PATH_PAYMENT_REQUEST_CANCEL;
 import static cm.josias.payment.domain.Constants.PATH_PAYMENT_REQUEST_HISTORY;
 import static cm.josias.payment.domain.Constants.PATH_PAYMENT_REQUEST_ID;
+import static cm.josias.payment.domain.Constants.PATH_PAYMENT_REQUEST_TRANSACTIONS;
+import static cm.josias.payment.domain.Constants.PATH_TRANSACTIONS;
+import static cm.josias.payment.domain.Constants.PATH_TRANSACTION_CANCEL;
+import static cm.josias.payment.domain.Constants.PATH_TRANSACTION_HISTORY;
+import static cm.josias.payment.domain.Constants.PATH_TRANSACTION_ID;
+import static cm.josias.payment.domain.Constants.PATH_TRANSACTION_RECEIPT;
+import static cm.josias.payment.domain.Constants.PATH_TRANSACTION_VERIFY;
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
 
 import org.springframework.context.annotation.Bean;
@@ -54,8 +61,22 @@ public class SecurityConfig {
                     .hasAuthority(Scopes.PAYMENT_REQUEST_READ)
                     .requestMatchers(HttpMethod.POST, PATH_PAYMENT_REQUEST_CANCEL)
                     .hasAuthority(Scopes.PAYMENT_REQUEST_WRITE)
+                    .requestMatchers(HttpMethod.POST, PATH_PAYMENT_REQUEST_TRANSACTIONS)
+                    .hasAuthority(Scopes.PAYMENT_TRANSACTION_WRITE)
                     .requestMatchers(HttpMethod.POST, PATH_ADMIN_PAYMENT_REQUESTS_EXPIRE)
                     .hasAuthority(Scopes.ADMIN_PAYMENT_REQUEST_WRITE)
+                    .requestMatchers(HttpMethod.GET, PATH_TRANSACTIONS)
+                    .hasAuthority(Scopes.PAYMENT_TRANSACTION_READ)
+                    .requestMatchers(HttpMethod.GET, PATH_TRANSACTION_ID)
+                    .hasAuthority(Scopes.PAYMENT_TRANSACTION_READ)
+                    .requestMatchers(HttpMethod.GET, PATH_TRANSACTION_HISTORY)
+                    .hasAuthority(Scopes.PAYMENT_TRANSACTION_READ)
+                    .requestMatchers(HttpMethod.GET, PATH_TRANSACTION_RECEIPT)
+                    .hasAuthority(Scopes.PAYMENT_TRANSACTION_READ)
+                    .requestMatchers(HttpMethod.POST, PATH_TRANSACTION_CANCEL)
+                    .hasAuthority(Scopes.PAYMENT_TRANSACTION_WRITE)
+                    .requestMatchers(HttpMethod.POST, PATH_TRANSACTION_VERIFY)
+                    .hasAuthority(Scopes.PAYMENT_TRANSACTION_VERIFY)
                     .requestMatchers(HttpMethod.GET, PATH_AUDIT_LOGS)
                     .hasAuthority(Scopes.AUDIT_READ)
                     .requestMatchers(HttpMethod.GET, PATH_AUDIT_LOG_ID)

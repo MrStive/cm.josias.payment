@@ -16,5 +16,13 @@ public final class Constants {
   public static final String PATH_PAYMENT_REQUEST_ID = PATH_PAYMENT_REQUESTS + "/{requestId}";
   public static final String PATH_PAYMENT_REQUEST_HISTORY = PATH_PAYMENT_REQUEST_ID + "/history";
   public static final String PATH_PAYMENT_REQUEST_CANCEL = PATH_PAYMENT_REQUEST_ID + "/cancel";
+  public static final String PATH_PAYMENT_REQUEST_TRANSACTIONS =
+      PATH_PAYMENT_REQUEST_ID + "/transactions";
   public static final String PATH_ADMIN_PAYMENT_REQUESTS_EXPIRE = "/admin/payment-requests/expire";
+  public static final String PATH_TRANSACTIONS = "/transactions";
+  public static final String PATH_TRANSACTION_ID = PATH_TRANSACTIONS + "/{transactionId}";
+  public static final String PATH_TRANSACTION_HISTORY = PATH_TRANSACTION_ID + "/history";
+  public static final String PATH_TRANSACTION_RECEIPT = PATH_TRANSACTION_ID + "/receipt";
+  public static final String PATH_TRANSACTION_CANCEL = PATH_TRANSACTION_ID + "/cancel";
+  public static final String PATH_TRANSACTION_VERIFY = PATH_TRANSACTION_ID + "/verify";
 }

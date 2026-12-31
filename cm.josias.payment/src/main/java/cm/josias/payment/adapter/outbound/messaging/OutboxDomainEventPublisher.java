@@ -5,6 +5,8 @@ import cm.josias.payment.application.outbound.DomainEventOutbox;
 import cm.josias.payment.application.outbound.DomainEventPublisher;
 import cm.josias.payment.domain.request.PaymentCancelledEvent;
 import cm.josias.payment.domain.request.PaymentExpiredEvent;
+import cm.josias.payment.domain.transaction.PaymentFailedEvent;
+import cm.josias.payment.domain.transaction.PaymentSucceededEvent;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
@@ -49,14 +51,30 @@ public class OutboxDomainEventPublisher implements DomainEventPublisher {
       Object payload) {}
 
   @Override
+  public void publishPaymentSucceeded(PaymentSucceededEvent event) {
+    enqueue(event.transactionId().value(), "PaymentSucceeded", event, event.confirmedAt());
+    log.info("PaymentSucceeded event queued for transaction {}", event.transactionId().value());
+  }
+
+  @Override
+  public void publishPaymentFailed(PaymentFailedEvent event) {
+    enqueue(event.transactionId().value(), "PaymentFailed", event, event.failedAt());
+    log.info("PaymentFailed event queued for transaction {}", event.transactionId().value());
+  }
+
+  @Override
   public void publishPaymentCancelled(PaymentCancelledEvent event) {
-    enqueue(event.paymentRequestId().value(), "PaymentCancelled", event, event.cancelledAt());
-    log.info("PaymentCancelled event queued for request {}", event.paymentRequestId().value());
+    UUID aggregateId =
+        event.transactionId() != null ? event.transactionId() : event.paymentRequestId().value();
+    enqueue(aggregateId, "PaymentCancelled", event, event.cancelledAt());
+    log.info("PaymentCancelled event queued for aggregate {}", aggregateId);
   }
 
   @Override
   public void publishPaymentExpired(PaymentExpiredEvent event) {
-    enqueue(event.paymentRequestId().value(), "PaymentExpired", event, event.expiredAt());
-    log.info("PaymentExpired event queued for request {}", event.paymentRequestId().value());
+    UUID aggregateId =
+        event.transactionId() != null ? event.transactionId() : event.paymentRequestId().value();
+    enqueue(aggregateId, "PaymentExpired", event, event.expiredAt());
+    log.info("PaymentExpired event queued for aggregate {}", aggregateId);
   }
 }

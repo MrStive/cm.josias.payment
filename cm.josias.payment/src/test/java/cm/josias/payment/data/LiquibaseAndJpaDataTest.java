@@ -22,6 +22,7 @@ class LiquibaseAndJpaDataTest extends AbstractPostgresDataTest {
         .doesNotContain("t_demo")
         .contains(
             "t_payment_request",
+            "t_payment_transaction",
             "t_inbox_event",
             "t_domain_event_outbox",
             "t_idempotency_key",

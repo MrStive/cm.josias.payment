@@ -25,7 +25,9 @@ Utilisée en entrée et en sortie :
 
 | `eventType` | Payload | Déclencheur |
 |---|---|---|
-| `PaymentCancelled` | `{ paymentRequestId, transactionId, applicationId, sourceSystem, externalReference, payerReference, amount, currency, reason, cancelledAt }` | `POST /payment-requests/{requestId}/cancel` ou événement entrant `PaymentRequestCancelRequested` |
+| `PaymentSucceeded` | `{ paymentRequestId, transactionId, applicationId, sourceSystem, externalReference, payerReference, amount, currency, paymentMethod, provider, providerReference, providerFeeAmount, confirmedAt }` | `POST /transactions/{transactionId}/verify` confirmé chez le prestataire |
+| `PaymentFailed` | `{ paymentRequestId, transactionId, applicationId, sourceSystem, externalReference, payerReference, amount, currency, paymentMethod, provider, providerReference, failureCode, failureReason, failedAt }` | Échec synchrone à l'initialisation ou `POST /transactions/{transactionId}/verify` confirmé `FAILED` |
+| `PaymentCancelled` | `{ paymentRequestId, transactionId, applicationId, sourceSystem, externalReference, payerReference, amount, currency, reason, cancelledAt }` | `POST /payment-requests/{requestId}/cancel`, `POST /transactions/{transactionId}/cancel` ou événement entrant `PaymentRequestCancelRequested` |
 | `PaymentExpired` | `{ paymentRequestId, transactionId, applicationId, sourceSystem, externalReference, payerReference, amount, currency, reason, expiredAt }` | `POST /admin/payment-requests/expire`, scheduler d'expiration ou auto-expiration à la recréation |
 
 ## Événements entrants (Inbox JDBC atomique)

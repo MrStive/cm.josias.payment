@@ -9,9 +9,15 @@ import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentProviderUpdat
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentRequestCancelDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentRequestCreateDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentRequestDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentTransactionDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.StatusHistoryDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.TransactionCancelDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.TransactionInitiateDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.TransactionReceiptDTO;
 import cm.josias.payment.application.usecase.CancelPaymentRequestUseCase;
+import cm.josias.payment.application.usecase.CancelTransactionUseCase;
 import cm.josias.payment.application.usecase.CreatePaymentRequestUseCase;
+import cm.josias.payment.application.usecase.InitiateElectronicPaymentUseCase;
 import cm.josias.payment.application.usecase.RegisterPaymentProviderUseCase;
 import cm.josias.payment.application.usecase.UpdatePaymentProviderUseCase;
 import cm.josias.payment.application.views.AuditLogView;
@@ -19,7 +25,9 @@ import cm.josias.payment.application.views.AvailablePaymentMethodView;
 import cm.josias.payment.application.views.PaymentAttemptSummaryView;
 import cm.josias.payment.application.views.PaymentProviderView;
 import cm.josias.payment.application.views.PaymentRequestView;
+import cm.josias.payment.application.views.PaymentTransactionView;
 import cm.josias.payment.application.views.StatusHistoryView;
+import cm.josias.payment.application.views.TransactionReceiptView;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -196,4 +204,67 @@ public interface RestMapper {
   @Mapping(target = "minAmount", source = "minAmount")
   @Mapping(target = "maxAmount", source = "maxAmount")
   AvailablePaymentMethodDTO toAvailablePaymentMethodDto(AvailablePaymentMethodView view);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "idempotencyKey", source = "idempotencyKey")
+  @Mapping(target = "requestId", source = "requestId")
+  @Mapping(target = "paymentMethod", source = "dto.paymentMethod")
+  @Mapping(target = "providerCode", source = "dto.providerCode")
+  @Mapping(target = "payerEmail", source = "dto.payerEmail")
+  @Mapping(target = "payerPhoneNumber", source = "dto.payerPhoneNumber")
+  @Mapping(target = "payerName", source = "dto.payerName")
+  @Mapping(target = "countryCode", source = "dto.countryCode")
+  @Mapping(target = "redirectUrl", source = "dto.redirectUrl")
+  InitiateElectronicPaymentUseCase.Command toCommand(
+      UUID requestId, String idempotencyKey, TransactionInitiateDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "idempotencyKey", source = "idempotencyKey")
+  @Mapping(target = "transactionId", source = "transactionId")
+  @Mapping(target = "reason", source = "dto.reason")
+  @Mapping(target = "requestedBy", source = "dto.requestedBy")
+  CancelTransactionUseCase.Command toCommand(
+      String idempotencyKey, UUID transactionId, TransactionCancelDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "id", source = "id")
+  @Mapping(target = "paymentRequestId", source = "paymentRequestId")
+  @Mapping(target = "applicationId", source = "applicationId")
+  @Mapping(target = "internalReference", source = "internalReference")
+  @Mapping(target = "providerCode", source = "providerCode")
+  @Mapping(target = "providerEnvironment", source = "providerEnvironment")
+  @Mapping(target = "providerTransactionId", source = "providerTransactionId")
+  @Mapping(target = "providerReference", source = "providerReference")
+  @Mapping(target = "paymentMethod", source = "paymentMethod")
+  @Mapping(target = "amount", source = "amount")
+  @Mapping(target = "currency", source = "currency")
+  @Mapping(target = "providerFeeAmount", source = "providerFeeAmount")
+  @Mapping(target = "redirectUrl", source = "redirectUrl")
+  @Mapping(target = "status", source = "status")
+  @Mapping(target = "uncertain", source = "uncertain")
+  @Mapping(target = "failureCode", source = "failureCode")
+  @Mapping(target = "failureReason", source = "failureReason")
+  @Mapping(target = "initiatedAt", source = "initiatedAt")
+  @Mapping(target = "confirmedAt", source = "confirmedAt")
+  @Mapping(target = "expiresAt", source = "expiresAt")
+  @Mapping(target = "updatedAt", source = "updatedAt")
+  PaymentTransactionDTO toTransactionDto(PaymentTransactionView view);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "transactionId", source = "transactionId")
+  @Mapping(target = "paymentRequestId", source = "paymentRequestId")
+  @Mapping(target = "applicationId", source = "applicationId")
+  @Mapping(target = "internalReference", source = "internalReference")
+  @Mapping(target = "externalReference", source = "externalReference")
+  @Mapping(target = "payerReference", source = "payerReference")
+  @Mapping(target = "paymentMethod", source = "paymentMethod")
+  @Mapping(target = "providerCode", source = "providerCode")
+  @Mapping(target = "providerReference", source = "providerReference")
+  @Mapping(target = "amount", source = "amount")
+  @Mapping(target = "currency", source = "currency")
+  @Mapping(target = "providerFeeAmount", source = "providerFeeAmount")
+  @Mapping(target = "status", source = "status")
+  @Mapping(target = "initiatedAt", source = "initiatedAt")
+  @Mapping(target = "confirmedAt", source = "confirmedAt")
+  TransactionReceiptDTO toReceiptDto(TransactionReceiptView view);
 }

@@ -30,6 +30,9 @@
 | `PAYMENT_REQUEST_EXPIRATION_SWEEP_ENABLED` | `true` | Active le scheduler d'expiration des demandes `OPEN` échues |
 | `PAYMENT_REQUEST_EXPIRATION_SWEEP_DELAY_MS` | `60000` | Délai entre deux passages du scheduler d'expiration (ms) |
 | `PAYMENT_REQUEST_EXPIRATION_BATCH_SIZE` | `100` | Taille maximale de lot traitée par le scheduler d'expiration |
+| `PAYMENT_TX_MOMO_EXPIRATION_MINUTES` | `15` | Durée de validité d'une transaction Mobile Money (minutes) |
+| `PAYMENT_TX_CARD_EXPIRATION_MINUTES` | `30` | Durée de validité d'une transaction carte hébergée (minutes) |
+| `PAYMENT_TX_DEFAULT_EXPIRATION_MINUTES` | `30` | Durée de validité par défaut d'une transaction électronique (minutes) |
 | `PAYMENT_ACTIVE_ENVIRONMENT` | `SANDBOX` | Environnement prestataire actif (`SANDBOX` ou `PRODUCTION`) |
 | `PAYMENT_PROVIDER_CONNECT_TIMEOUT_MS` | `3000` | Timeout de connexion HTTP vers les prestataires (ms) |
 | `PAYMENT_PROVIDER_READ_TIMEOUT_MS` | `8000` | Timeout de lecture HTTP vers les prestataires (ms) |

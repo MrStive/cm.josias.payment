@@ -34,17 +34,111 @@ components:
           format: "date-time"
         payload:
           oneOf:
+          - $ref: "#/components/schemas/PaymentSucceededEventDTO"
+          - $ref: "#/components/schemas/PaymentFailedEventDTO"
           - $ref: "#/components/schemas/PaymentCancelledEventDTO"
           - $ref: "#/components/schemas/PaymentExpiredEventDTO"
     DomainEventEnvelopePayload:
       oneOf:
+      - $ref: "#/components/schemas/PaymentSucceededEventDTO"
+      - $ref: "#/components/schemas/PaymentFailedEventDTO"
       - $ref: "#/components/schemas/PaymentCancelledEventDTO"
       - $ref: "#/components/schemas/PaymentExpiredEventDTO"
     DomainEventType:
       type: "string"
       enum:
+      - "PaymentSucceeded"
+      - "PaymentFailed"
       - "PaymentCancelled"
       - "PaymentExpired"
+    PaymentSucceededEventDTO:
+      type: "object"
+      required:
+      - "paymentRequestId"
+      - "transactionId"
+      - "applicationId"
+      - "externalReference"
+      - "payerReference"
+      - "amount"
+      - "currency"
+      - "paymentMethod"
+      - "provider"
+      - "confirmedAt"
+      properties:
+        paymentRequestId:
+          type: "string"
+          format: "uuid"
+        transactionId:
+          type: "string"
+          format: "uuid"
+        applicationId:
+          type: "string"
+        sourceSystem:
+          type: "string"
+        externalReference:
+          type: "string"
+        payerReference:
+          type: "string"
+        amount:
+          type: "number"
+        currency:
+          type: "string"
+        paymentMethod:
+          type: "string"
+        provider:
+          type: "string"
+        providerReference:
+          type: "string"
+        providerFeeAmount:
+          type: "number"
+        confirmedAt:
+          type: "string"
+          format: "date-time"
+    PaymentFailedEventDTO:
+      type: "object"
+      required:
+      - "paymentRequestId"
+      - "transactionId"
+      - "applicationId"
+      - "externalReference"
+      - "payerReference"
+      - "amount"
+      - "currency"
+      - "paymentMethod"
+      - "provider"
+      - "failedAt"
+      properties:
+        paymentRequestId:
+          type: "string"
+          format: "uuid"
+        transactionId:
+          type: "string"
+          format: "uuid"
+        applicationId:
+          type: "string"
+        sourceSystem:
+          type: "string"
+        externalReference:
+          type: "string"
+        payerReference:
+          type: "string"
+        amount:
+          type: "number"
+        currency:
+          type: "string"
+        paymentMethod:
+          type: "string"
+        provider:
+          type: "string"
+        providerReference:
+          type: "string"
+        failureCode:
+          type: "string"
+        failureReason:
+          type: "string"
+        failedAt:
+          type: "string"
+          format: "date-time"
     PaymentCancelledEventDTO:
       type: "object"
       required:
