@@ -1,5 +1,6 @@
 package cm.josias.payment.adapter.persistence.jpa.outbound;
 
+import cm.josias.payment.application.outbound.ManualPaymentRepository;
 import cm.josias.payment.application.outbound.PaymentProviderRepository;
 import cm.josias.payment.application.outbound.PaymentRequestRepository;
 import cm.josias.payment.application.outbound.PaymentTransactionRepository;
@@ -29,5 +30,11 @@ public class PaymentJpaConfiguration {
   PaymentTransactionRepository paymentTransactionRepository(
       PaymentTransactionSpringRepository springRepository, JpaMapper jpaMapper) {
     return new JpaPaymentTransactionRepository(springRepository, jpaMapper);
+  }
+
+  @Bean
+  ManualPaymentRepository manualPaymentRepository(
+      ManualPaymentSpringRepository springRepository, JpaMapper jpaMapper) {
+    return new JpaManualPaymentRepository(springRepository, jpaMapper);
   }
 }

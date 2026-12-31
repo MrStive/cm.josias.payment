@@ -56,6 +56,25 @@
   LIMIT 50;
   ```
 
+## Opérations Paiements manuels (`t_manual_payment`, P05)
+
+- Inspecter les paiements manuels signalés comme doublons potentiels ou en attente de validation :
+  ```sql
+  SELECT c_id, c_application_id, c_external_reference, c_payment_method, c_amount, c_currency, c_status, c_potential_duplicate, c_duplicate_warning, c_recorded_at
+  FROM t_manual_payment
+  WHERE c_deleted = false
+    AND (c_potential_duplicate = true OR c_status = 'PENDING_VALIDATION')
+  ORDER BY c_recorded_at DESC
+  LIMIT 50;
+  ```
+- Consulter l'historique immuable des corrections (`t_manual_payment_correction`) :
+  ```sql
+  SELECT c_id, c_manual_payment_id, c_corrected_by, c_reason, c_previous_values, c_new_values, c_corrected_at
+  FROM t_manual_payment_correction
+  ORDER BY c_corrected_at DESC
+  LIMIT 50;
+  ```
+
 ## Opérations Notifications / Webhooks (`t_payment_notification`, P06)
 
 - **Chaîne de sécurité dédiée** : `POST /webhooks/{providerCode}` (ex. `/webhooks/flutterwave`) n'accepte pas de JWT client ; l'authenticité repose exclusivement sur la signature / secret hash du prestataire (`verif-hash` en temps constant pour Flutterwave). Les en-têtes secrets ne sont **jamais** stockés en base ni journalisés.

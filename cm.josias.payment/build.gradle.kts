@@ -185,6 +185,7 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("mai
             !file(generatedSourceCodeDir.path + "/api/PaymentMethodApi.java").exists() ||
             !file(generatedSourceCodeDir.path + "/api/WebhookApi.java").exists() ||
             !file(generatedSourceCodeDir.path + "/api/NotificationApi.java").exists() ||
+            !file(generatedSourceCodeDir.path + "/api/ManualPaymentApi.java").exists() ||
             file(inputSpec.get()).lastModified() >
             file(generatedSourceCodeDir.path + "/api/PaymentRequestApi.java").lastModified() ||
             file(inputSpec.get()).lastModified() >
@@ -198,7 +199,9 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("mai
             file(inputSpec.get()).lastModified() >
             file(generatedSourceCodeDir.path + "/api/WebhookApi.java").lastModified() ||
             file(inputSpec.get()).lastModified() >
-            file(generatedSourceCodeDir.path + "/api/NotificationApi.java").lastModified()
+            file(generatedSourceCodeDir.path + "/api/NotificationApi.java").lastModified() ||
+            file(inputSpec.get()).lastModified() >
+            file(generatedSourceCodeDir.path + "/api/ManualPaymentApi.java").lastModified()
     }
 }
 
@@ -231,6 +234,11 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>(
             "PaymentFailedEventDTO",
             "PaymentCancelledEventDTO",
             "PaymentExpiredEventDTO",
+            "PaymentRecordedEventDTO",
+            "PaymentValidatedEventDTO",
+            "PaymentRejectedEventDTO",
+            "PaymentRecordCorrectedEventDTO",
+            "PaymentRecordCancelledEventDTO",
             "DomainEventEnvelopePayload",
             "DomainEventType",
         ),

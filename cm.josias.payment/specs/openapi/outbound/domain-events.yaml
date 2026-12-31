@@ -38,12 +38,22 @@ components:
           - $ref: "#/components/schemas/PaymentFailedEventDTO"
           - $ref: "#/components/schemas/PaymentCancelledEventDTO"
           - $ref: "#/components/schemas/PaymentExpiredEventDTO"
+          - $ref: "#/components/schemas/PaymentRecordedEventDTO"
+          - $ref: "#/components/schemas/PaymentValidatedEventDTO"
+          - $ref: "#/components/schemas/PaymentRejectedEventDTO"
+          - $ref: "#/components/schemas/PaymentRecordCorrectedEventDTO"
+          - $ref: "#/components/schemas/PaymentRecordCancelledEventDTO"
     DomainEventEnvelopePayload:
       oneOf:
       - $ref: "#/components/schemas/PaymentSucceededEventDTO"
       - $ref: "#/components/schemas/PaymentFailedEventDTO"
       - $ref: "#/components/schemas/PaymentCancelledEventDTO"
       - $ref: "#/components/schemas/PaymentExpiredEventDTO"
+      - $ref: "#/components/schemas/PaymentRecordedEventDTO"
+      - $ref: "#/components/schemas/PaymentValidatedEventDTO"
+      - $ref: "#/components/schemas/PaymentRejectedEventDTO"
+      - $ref: "#/components/schemas/PaymentRecordCorrectedEventDTO"
+      - $ref: "#/components/schemas/PaymentRecordCancelledEventDTO"
     DomainEventType:
       type: "string"
       enum:
@@ -51,6 +61,11 @@ components:
       - "PaymentFailed"
       - "PaymentCancelled"
       - "PaymentExpired"
+      - "PaymentRecorded"
+      - "PaymentValidated"
+      - "PaymentRejected"
+      - "PaymentRecordCorrected"
+      - "PaymentRecordCancelled"
     PaymentSucceededEventDTO:
       type: "object"
       required:
@@ -205,5 +220,192 @@ components:
         reason:
           type: "string"
         expiredAt:
+          type: "string"
+          format: "date-time"
+    PaymentRecordedEventDTO:
+      type: "object"
+      required:
+      - "manualPaymentId"
+      - "applicationId"
+      - "externalReference"
+      - "payerReference"
+      - "amount"
+      - "currency"
+      - "paymentMethod"
+      - "recordedBy"
+      - "status"
+      - "potentialDuplicate"
+      - "receivedAt"
+      - "recordedAt"
+      properties:
+        manualPaymentId:
+          type: "string"
+          format: "uuid"
+        applicationId:
+          type: "string"
+        sourceSystem:
+          type: "string"
+        externalReference:
+          type: "string"
+        externalTransferReference:
+          type: "string"
+        payerReference:
+          type: "string"
+        amount:
+          type: "number"
+        currency:
+          type: "string"
+        paymentMethod:
+          type: "string"
+        recordedBy:
+          type: "string"
+        status:
+          type: "string"
+        potentialDuplicate:
+          type: "boolean"
+        receivedAt:
+          type: "string"
+          format: "date-time"
+        recordedAt:
+          type: "string"
+          format: "date-time"
+    PaymentValidatedEventDTO:
+      type: "object"
+      required:
+      - "manualPaymentId"
+      - "applicationId"
+      - "externalReference"
+      - "payerReference"
+      - "amount"
+      - "currency"
+      - "validatedBy"
+      - "validatedAt"
+      properties:
+        manualPaymentId:
+          type: "string"
+          format: "uuid"
+        applicationId:
+          type: "string"
+        sourceSystem:
+          type: "string"
+        externalReference:
+          type: "string"
+        payerReference:
+          type: "string"
+        amount:
+          type: "number"
+        currency:
+          type: "string"
+        validatedBy:
+          type: "string"
+        reason:
+          type: "string"
+        validatedAt:
+          type: "string"
+          format: "date-time"
+    PaymentRejectedEventDTO:
+      type: "object"
+      required:
+      - "manualPaymentId"
+      - "applicationId"
+      - "externalReference"
+      - "payerReference"
+      - "amount"
+      - "currency"
+      - "rejectedBy"
+      - "reason"
+      - "rejectedAt"
+      properties:
+        manualPaymentId:
+          type: "string"
+          format: "uuid"
+        applicationId:
+          type: "string"
+        sourceSystem:
+          type: "string"
+        externalReference:
+          type: "string"
+        payerReference:
+          type: "string"
+        amount:
+          type: "number"
+        currency:
+          type: "string"
+        rejectedBy:
+          type: "string"
+        reason:
+          type: "string"
+        rejectedAt:
+          type: "string"
+          format: "date-time"
+    PaymentRecordCorrectedEventDTO:
+      type: "object"
+      required:
+      - "manualPaymentId"
+      - "correctionId"
+      - "applicationId"
+      - "externalReference"
+      - "correctedBy"
+      - "reason"
+      - "previousValues"
+      - "newValues"
+      - "correctedAt"
+      properties:
+        manualPaymentId:
+          type: "string"
+          format: "uuid"
+        correctionId:
+          type: "string"
+          format: "uuid"
+        applicationId:
+          type: "string"
+        sourceSystem:
+          type: "string"
+        externalReference:
+          type: "string"
+        correctedBy:
+          type: "string"
+        reason:
+          type: "string"
+        previousValues:
+          type: "string"
+        newValues:
+          type: "string"
+        correctedAt:
+          type: "string"
+          format: "date-time"
+    PaymentRecordCancelledEventDTO:
+      type: "object"
+      required:
+      - "manualPaymentId"
+      - "applicationId"
+      - "externalReference"
+      - "payerReference"
+      - "amount"
+      - "currency"
+      - "cancelledBy"
+      - "reason"
+      - "cancelledAt"
+      properties:
+        manualPaymentId:
+          type: "string"
+          format: "uuid"
+        applicationId:
+          type: "string"
+        sourceSystem:
+          type: "string"
+        externalReference:
+          type: "string"
+        payerReference:
+          type: "string"
+        amount:
+          type: "number"
+        currency:
+          type: "string"
+        cancelledBy:
+          type: "string"
+        reason:
+          type: "string"
+        cancelledAt:
           type: "string"
           format: "date-time"

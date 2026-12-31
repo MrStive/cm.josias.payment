@@ -10,6 +10,13 @@ import cm.josias.payment.domain.common.ApplicationId;
 import cm.josias.payment.domain.common.CurrencyCode;
 import cm.josias.payment.domain.common.Money;
 import cm.josias.payment.domain.common.PaymentMethod;
+import cm.josias.payment.domain.manual.ManualPaymentId;
+import cm.josias.payment.domain.manual.ManualPaymentStatus;
+import cm.josias.payment.domain.manual.PaymentRecordCancelledEvent;
+import cm.josias.payment.domain.manual.PaymentRecordCorrectedEvent;
+import cm.josias.payment.domain.manual.PaymentRecordedEvent;
+import cm.josias.payment.domain.manual.PaymentRejectedEvent;
+import cm.josias.payment.domain.manual.PaymentValidatedEvent;
 import cm.josias.payment.domain.provider.ProviderCode;
 import cm.josias.payment.domain.request.PaymentCancelledEvent;
 import cm.josias.payment.domain.request.PaymentExpiredEvent;
@@ -156,5 +163,113 @@ class OutboxDomainEventPublisherTest {
     JsonNode failed = objectMapper.readTree(payloadCaptor.getAllValues().get(1));
     assertThat(failed.get("eventType").asString()).isEqualTo("PaymentFailed");
     assertThat(failed.get("payload").get("failureCode").asString()).isEqualTo("DECLINED");
+  }
+
+  @Test
+  void shouldSerializeManualPaymentDomainEvents() {
+    UUID mpId = UUID.randomUUID();
+    UUID corrId = UUID.randomUUID();
+    Instant now = Instant.parse("2026-12-31T14:00:00Z");
+    Money amount = Money.positive(new BigDecimal("100000"), CurrencyCode.of("XAF"));
+
+    publisher.publishPaymentRecorded(
+        new PaymentRecordedEvent(
+            ManualPaymentId.of(mpId),
+            ApplicationId.of("APP-ALPHA"),
+            "SRC-A",
+            "EXT-M",
+            "OM-123",
+            "USER-1",
+            amount,
+            PaymentMethod.ORANGE_MONEY,
+            "ADMIN-1",
+            ManualPaymentStatus.PENDING_VALIDATION,
+            false,
+            now,
+            now));
+    publisher.publishPaymentValidated(
+        new PaymentValidatedEvent(
+            ManualPaymentId.of(mpId),
+            ApplicationId.of("APP-ALPHA"),
+            "SRC-A",
+            "EXT-M",
+            "USER-1",
+            amount,
+            "CHECKER-1",
+            "ok",
+            now));
+    publisher.publishPaymentRejected(
+        new PaymentRejectedEvent(
+            ManualPaymentId.of(mpId),
+            ApplicationId.of("APP-ALPHA"),
+            "SRC-A",
+            "EXT-M",
+            "USER-1",
+            amount,
+            "CHECKER-1",
+            "bad proof",
+            now));
+    publisher.publishPaymentRecordCorrected(
+        new PaymentRecordCorrectedEvent(
+            ManualPaymentId.of(mpId),
+            corrId,
+            ApplicationId.of("APP-ALPHA"),
+            "SRC-A",
+            "EXT-M",
+            "ADMIN-2",
+            "typo",
+            "{\"amount\":100000}",
+            "{\"amount\":95000}",
+            now));
+    publisher.publishPaymentRecordCancelled(
+        new PaymentRecordCancelledEvent(
+            ManualPaymentId.of(mpId),
+            ApplicationId.of("APP-ALPHA"),
+            "SRC-A",
+            "EXT-M",
+            "USER-1",
+            amount,
+            "ADMIN-3",
+            "error",
+            now));
+
+    ArgumentCaptor<String> payloadCaptor = ArgumentCaptor.forClass(String.class);
+    verify(outbox)
+        .enqueue(
+            ArgumentCaptor.forClass(UUID.class).capture(),
+            eq("PaymentRecorded"),
+            eq(mpId),
+            payloadCaptor.capture(),
+            eq(now));
+    verify(outbox)
+        .enqueue(
+            ArgumentCaptor.forClass(UUID.class).capture(),
+            eq("PaymentValidated"),
+            eq(mpId),
+            payloadCaptor.capture(),
+            eq(now));
+    verify(outbox)
+        .enqueue(
+            ArgumentCaptor.forClass(UUID.class).capture(),
+            eq("PaymentRejected"),
+            eq(mpId),
+            payloadCaptor.capture(),
+            eq(now));
+    verify(outbox)
+        .enqueue(
+            ArgumentCaptor.forClass(UUID.class).capture(),
+            eq("PaymentRecordCorrected"),
+            eq(mpId),
+            payloadCaptor.capture(),
+            eq(now));
+    verify(outbox)
+        .enqueue(
+            ArgumentCaptor.forClass(UUID.class).capture(),
+            eq("PaymentRecordCancelled"),
+            eq(mpId),
+            payloadCaptor.capture(),
+            eq(now));
+
+    assertThat(payloadCaptor.getAllValues()).hasSize(5);
   }
 }

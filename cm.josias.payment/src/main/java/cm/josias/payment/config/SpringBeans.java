@@ -9,7 +9,9 @@ import cm.josias.payment.adapter.outbound.provider.EnvironmentProviderSecretReso
 import cm.josias.payment.adapter.outbound.provider.flutterwave.FlutterwaveProviderAdapter;
 import cm.josias.payment.adapter.outbound.provider.simulated.SimulatedProviderGateway;
 import cm.josias.payment.adapter.persistence.jdbc.outbound.JdbcIdempotencyStore;
+import cm.josias.payment.adapter.persistence.jdbc.outbound.JdbcManualPaymentCorrectionRepository;
 import cm.josias.payment.adapter.persistence.jdbc.outbound.JdbcPaymentAuditRepository;
+import cm.josias.payment.adapter.persistence.jdbc.outbound.JdbcPaymentEvidenceRepository;
 import cm.josias.payment.adapter.persistence.jdbc.outbound.JdbcPaymentNotificationRepository;
 import cm.josias.payment.adapter.persistence.jdbc.outbound.JdbcPaymentStatusHistoryRepository;
 import cm.josias.payment.adapter.security.JwtClientApplicationContext;
@@ -17,8 +19,11 @@ import cm.josias.payment.application.outbound.ClientApplicationContext;
 import cm.josias.payment.application.outbound.DomainEventOutbox;
 import cm.josias.payment.application.outbound.DomainEventPublisher;
 import cm.josias.payment.application.outbound.IdempotencyStore;
+import cm.josias.payment.application.outbound.ManualPaymentCorrectionRepository;
+import cm.josias.payment.application.outbound.ManualPaymentRepository;
 import cm.josias.payment.application.outbound.PaymentAuditLogger;
 import cm.josias.payment.application.outbound.PaymentAuditQueryRepository;
+import cm.josias.payment.application.outbound.PaymentEvidenceRepository;
 import cm.josias.payment.application.outbound.PaymentNotificationRepository;
 import cm.josias.payment.application.outbound.PaymentProviderRepository;
 import cm.josias.payment.application.outbound.PaymentRequestRepository;
@@ -29,13 +34,18 @@ import cm.josias.payment.application.outbound.TransactionRunner;
 import cm.josias.payment.application.outbound.provider.PaymentProviderGateway;
 import cm.josias.payment.application.outbound.provider.PaymentProviderGatewayRegistry;
 import cm.josias.payment.application.outbound.provider.ProviderSecretResolver;
+import cm.josias.payment.application.usecase.AttachManualPaymentEvidenceUseCase;
+import cm.josias.payment.application.usecase.CancelManualPaymentUseCase;
 import cm.josias.payment.application.usecase.CancelPaymentRequestFromEventUseCase;
 import cm.josias.payment.application.usecase.CancelPaymentRequestUseCase;
 import cm.josias.payment.application.usecase.CancelTransactionUseCase;
 import cm.josias.payment.application.usecase.ChangePaymentProviderActivationUseCase;
+import cm.josias.payment.application.usecase.CorrectManualPaymentUseCase;
 import cm.josias.payment.application.usecase.CreatePaymentRequestUseCase;
 import cm.josias.payment.application.usecase.ExpireOverduePaymentRequestsUseCase;
 import cm.josias.payment.application.usecase.GetApplicationAuditLogByIdUseCase;
+import cm.josias.payment.application.usecase.GetManualPaymentByIdUseCase;
+import cm.josias.payment.application.usecase.GetManualPaymentReceiptUseCase;
 import cm.josias.payment.application.usecase.GetPaymentNotificationByIdUseCase;
 import cm.josias.payment.application.usecase.GetPaymentProviderByIdUseCase;
 import cm.josias.payment.application.usecase.GetPaymentRequestByIdUseCase;
@@ -45,6 +55,10 @@ import cm.josias.payment.application.usecase.InitiateElectronicPaymentUseCase;
 import cm.josias.payment.application.usecase.ListAdminAuditLogsUseCase;
 import cm.josias.payment.application.usecase.ListApplicationAuditLogsUseCase;
 import cm.josias.payment.application.usecase.ListAvailablePaymentMethodsUseCase;
+import cm.josias.payment.application.usecase.ListManualPaymentCorrectionsUseCase;
+import cm.josias.payment.application.usecase.ListManualPaymentEvidencesUseCase;
+import cm.josias.payment.application.usecase.ListManualPaymentStatusHistoryUseCase;
+import cm.josias.payment.application.usecase.ListManualPaymentsUseCase;
 import cm.josias.payment.application.usecase.ListPaymentNotificationsUseCase;
 import cm.josias.payment.application.usecase.ListPaymentProvidersUseCase;
 import cm.josias.payment.application.usecase.ListPaymentRequestStatusHistoryUseCase;
@@ -52,11 +66,15 @@ import cm.josias.payment.application.usecase.ListPaymentRequestsUseCase;
 import cm.josias.payment.application.usecase.ListTransactionStatusHistoryUseCase;
 import cm.josias.payment.application.usecase.ListTransactionsUseCase;
 import cm.josias.payment.application.usecase.ReceiveProviderWebhookUseCase;
+import cm.josias.payment.application.usecase.RecordManualPaymentUseCase;
 import cm.josias.payment.application.usecase.RegisterPaymentProviderUseCase;
+import cm.josias.payment.application.usecase.RejectManualPaymentUseCase;
 import cm.josias.payment.application.usecase.ReplayPaymentNotificationUseCase;
 import cm.josias.payment.application.usecase.UpdatePaymentProviderUseCase;
+import cm.josias.payment.application.usecase.ValidateManualPaymentUseCase;
 import cm.josias.payment.application.usecase.VerifyTransactionStatusUseCase;
 import cm.josias.payment.application.usecase.support.IdempotentOperationExecutor;
+import cm.josias.payment.application.views.ManualPaymentView;
 import cm.josias.payment.application.views.PaymentProviderView;
 import cm.josias.payment.application.views.PaymentRequestView;
 import cm.josias.payment.application.views.PaymentTransactionView;
@@ -185,6 +203,192 @@ public class SpringBeans {
   public ListPaymentNotificationsUseCase listPaymentNotificationsUseCase(
       PaymentNotificationRepository notificationRepository) {
     return new ListPaymentNotificationsUseCase(notificationRepository);
+  }
+
+  @Bean
+  public ManualPaymentCorrectionRepository manualPaymentCorrectionRepository(
+      JdbcTemplate jdbcTemplate) {
+    return new JdbcManualPaymentCorrectionRepository(jdbcTemplate);
+  }
+
+  @Bean
+  public PaymentEvidenceRepository paymentEvidenceRepository(JdbcTemplate jdbcTemplate) {
+    return new JdbcPaymentEvidenceRepository(jdbcTemplate);
+  }
+
+  @Bean
+  public RecordManualPaymentUseCase recordManualPaymentUseCase(
+      ClientApplicationContext clientApplicationContext,
+      ManualPaymentRepository manualPaymentRepository,
+      PaymentEvidenceRepository evidenceRepository,
+      PaymentStatusHistoryRepository statusHistoryRepository,
+      PaymentAuditLogger auditLogger,
+      DomainEventPublisher domainEventPublisher,
+      SupportedCurrencies supportedCurrencies,
+      IdempotentOperationExecutor idempotentExecutor,
+      Clock clock,
+      ObjectMapper objectMapper) {
+    return new RecordManualPaymentUseCase(
+        clientApplicationContext,
+        manualPaymentRepository,
+        evidenceRepository,
+        statusHistoryRepository,
+        auditLogger,
+        domainEventPublisher,
+        supportedCurrencies,
+        idempotentExecutor,
+        clock,
+        objectMapper::writeValueAsString,
+        json -> objectMapper.readValue(json, ManualPaymentView.class));
+  }
+
+  @Bean
+  public ValidateManualPaymentUseCase validateManualPaymentUseCase(
+      ClientApplicationContext clientApplicationContext,
+      ManualPaymentRepository manualPaymentRepository,
+      PaymentStatusHistoryRepository statusHistoryRepository,
+      PaymentAuditLogger auditLogger,
+      DomainEventPublisher domainEventPublisher,
+      IdempotentOperationExecutor idempotentExecutor,
+      Clock clock,
+      ObjectMapper objectMapper) {
+    return new ValidateManualPaymentUseCase(
+        clientApplicationContext,
+        manualPaymentRepository,
+        statusHistoryRepository,
+        auditLogger,
+        domainEventPublisher,
+        idempotentExecutor,
+        clock,
+        objectMapper::writeValueAsString,
+        json -> objectMapper.readValue(json, ManualPaymentView.class));
+  }
+
+  @Bean
+  public RejectManualPaymentUseCase rejectManualPaymentUseCase(
+      ClientApplicationContext clientApplicationContext,
+      ManualPaymentRepository manualPaymentRepository,
+      PaymentStatusHistoryRepository statusHistoryRepository,
+      PaymentAuditLogger auditLogger,
+      DomainEventPublisher domainEventPublisher,
+      IdempotentOperationExecutor idempotentExecutor,
+      Clock clock,
+      ObjectMapper objectMapper) {
+    return new RejectManualPaymentUseCase(
+        clientApplicationContext,
+        manualPaymentRepository,
+        statusHistoryRepository,
+        auditLogger,
+        domainEventPublisher,
+        idempotentExecutor,
+        clock,
+        objectMapper::writeValueAsString,
+        json -> objectMapper.readValue(json, ManualPaymentView.class));
+  }
+
+  @Bean
+  public CorrectManualPaymentUseCase correctManualPaymentUseCase(
+      ClientApplicationContext clientApplicationContext,
+      ManualPaymentRepository manualPaymentRepository,
+      ManualPaymentCorrectionRepository correctionRepository,
+      PaymentAuditLogger auditLogger,
+      DomainEventPublisher domainEventPublisher,
+      SupportedCurrencies supportedCurrencies,
+      IdempotentOperationExecutor idempotentExecutor,
+      Clock clock,
+      ObjectMapper objectMapper) {
+    return new CorrectManualPaymentUseCase(
+        clientApplicationContext,
+        manualPaymentRepository,
+        correctionRepository,
+        auditLogger,
+        domainEventPublisher,
+        supportedCurrencies,
+        idempotentExecutor,
+        clock,
+        objectMapper::writeValueAsString,
+        json -> objectMapper.readValue(json, ManualPaymentView.class));
+  }
+
+  @Bean
+  public CancelManualPaymentUseCase cancelManualPaymentUseCase(
+      ClientApplicationContext clientApplicationContext,
+      ManualPaymentRepository manualPaymentRepository,
+      PaymentStatusHistoryRepository statusHistoryRepository,
+      PaymentAuditLogger auditLogger,
+      DomainEventPublisher domainEventPublisher,
+      IdempotentOperationExecutor idempotentExecutor,
+      Clock clock,
+      ObjectMapper objectMapper) {
+    return new CancelManualPaymentUseCase(
+        clientApplicationContext,
+        manualPaymentRepository,
+        statusHistoryRepository,
+        auditLogger,
+        domainEventPublisher,
+        idempotentExecutor,
+        clock,
+        objectMapper::writeValueAsString,
+        json -> objectMapper.readValue(json, ManualPaymentView.class));
+  }
+
+  @Bean
+  public AttachManualPaymentEvidenceUseCase attachManualPaymentEvidenceUseCase(
+      ClientApplicationContext clientApplicationContext,
+      ManualPaymentRepository manualPaymentRepository,
+      PaymentEvidenceRepository evidenceRepository,
+      PaymentAuditLogger auditLogger,
+      Clock clock) {
+    return new AttachManualPaymentEvidenceUseCase(
+        clientApplicationContext, manualPaymentRepository, evidenceRepository, auditLogger, clock);
+  }
+
+  @Bean
+  public GetManualPaymentByIdUseCase getManualPaymentByIdUseCase(
+      ClientApplicationContext clientApplicationContext,
+      ManualPaymentRepository manualPaymentRepository) {
+    return new GetManualPaymentByIdUseCase(clientApplicationContext, manualPaymentRepository);
+  }
+
+  @Bean
+  public ListManualPaymentsUseCase listManualPaymentsUseCase(
+      ClientApplicationContext clientApplicationContext,
+      ManualPaymentRepository manualPaymentRepository) {
+    return new ListManualPaymentsUseCase(clientApplicationContext, manualPaymentRepository);
+  }
+
+  @Bean
+  public ListManualPaymentEvidencesUseCase listManualPaymentEvidencesUseCase(
+      ClientApplicationContext clientApplicationContext,
+      ManualPaymentRepository manualPaymentRepository,
+      PaymentEvidenceRepository evidenceRepository) {
+    return new ListManualPaymentEvidencesUseCase(
+        clientApplicationContext, manualPaymentRepository, evidenceRepository);
+  }
+
+  @Bean
+  public ListManualPaymentCorrectionsUseCase listManualPaymentCorrectionsUseCase(
+      ClientApplicationContext clientApplicationContext,
+      ManualPaymentRepository manualPaymentRepository,
+      ManualPaymentCorrectionRepository correctionRepository) {
+    return new ListManualPaymentCorrectionsUseCase(
+        clientApplicationContext, manualPaymentRepository, correctionRepository);
+  }
+
+  @Bean
+  public ListManualPaymentStatusHistoryUseCase listManualPaymentStatusHistoryUseCase(
+      ClientApplicationContext clientApplicationContext,
+      ManualPaymentRepository manualPaymentRepository,
+      PaymentStatusHistoryRepository statusHistoryRepository) {
+    return new ListManualPaymentStatusHistoryUseCase(
+        clientApplicationContext, manualPaymentRepository, statusHistoryRepository);
+  }
+
+  @Bean
+  public GetManualPaymentReceiptUseCase getManualPaymentReceiptUseCase(
+      ClientApplicationContext clientApplicationContext,
+      ManualPaymentRepository manualPaymentRepository) {
+    return new GetManualPaymentReceiptUseCase(clientApplicationContext, manualPaymentRepository);
   }
 
   @Bean

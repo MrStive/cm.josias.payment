@@ -2,7 +2,17 @@ package cm.josias.payment.adapter.rest.inbound;
 
 import cm.josias.generated.payment.adapter.rest.inbound.dto.AuditLogDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.AvailablePaymentMethodDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.ManualPaymentCancelDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.ManualPaymentCorrectionDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.ManualPaymentCorrectionRequestDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.ManualPaymentCreateDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.ManualPaymentDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.ManualPaymentReceiptDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.ManualPaymentRejectionDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.ManualPaymentValidationDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentAttemptSummaryDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentEvidenceCreateDTO;
+import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentEvidenceDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentNotificationDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentProviderCreateDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.PaymentProviderDTO;
@@ -16,15 +26,25 @@ import cm.josias.generated.payment.adapter.rest.inbound.dto.TransactionCancelDTO
 import cm.josias.generated.payment.adapter.rest.inbound.dto.TransactionInitiateDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.TransactionReceiptDTO;
 import cm.josias.generated.payment.adapter.rest.inbound.dto.WebhookAckDTO;
+import cm.josias.payment.application.usecase.AttachManualPaymentEvidenceUseCase;
+import cm.josias.payment.application.usecase.CancelManualPaymentUseCase;
 import cm.josias.payment.application.usecase.CancelPaymentRequestUseCase;
 import cm.josias.payment.application.usecase.CancelTransactionUseCase;
+import cm.josias.payment.application.usecase.CorrectManualPaymentUseCase;
 import cm.josias.payment.application.usecase.CreatePaymentRequestUseCase;
 import cm.josias.payment.application.usecase.InitiateElectronicPaymentUseCase;
+import cm.josias.payment.application.usecase.RecordManualPaymentUseCase;
 import cm.josias.payment.application.usecase.RegisterPaymentProviderUseCase;
+import cm.josias.payment.application.usecase.RejectManualPaymentUseCase;
 import cm.josias.payment.application.usecase.UpdatePaymentProviderUseCase;
+import cm.josias.payment.application.usecase.ValidateManualPaymentUseCase;
 import cm.josias.payment.application.views.AuditLogView;
 import cm.josias.payment.application.views.AvailablePaymentMethodView;
+import cm.josias.payment.application.views.ManualPaymentCorrectionView;
+import cm.josias.payment.application.views.ManualPaymentReceiptView;
+import cm.josias.payment.application.views.ManualPaymentView;
 import cm.josias.payment.application.views.PaymentAttemptSummaryView;
+import cm.josias.payment.application.views.PaymentEvidenceView;
 import cm.josias.payment.application.views.PaymentNotificationView;
 import cm.josias.payment.application.views.PaymentProviderView;
 import cm.josias.payment.application.views.PaymentRequestView;
@@ -302,4 +322,140 @@ public interface RestMapper {
   @Mapping(target = "processedAt", source = "processedAt")
   @Mapping(target = "updatedAt", source = "updatedAt")
   PaymentNotificationDTO toNotificationDto(PaymentNotificationView view);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "fileReference", source = "fileReference")
+  @Mapping(target = "fileType", source = "fileType")
+  @Mapping(target = "uploadedBy", source = "uploadedBy")
+  RecordManualPaymentUseCase.EvidenceInput toEvidenceInput(PaymentEvidenceCreateDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "idempotencyKey", source = "idempotencyKey")
+  @Mapping(target = "amount", source = "dto.amount")
+  @Mapping(target = "currency", source = "dto.currency")
+  @Mapping(target = "paymentMethod", source = "dto.paymentMethod")
+  @Mapping(target = "payerReference", source = "dto.payerReference")
+  @Mapping(target = "externalReference", source = "dto.externalReference")
+  @Mapping(target = "sourceSystem", source = "dto.sourceSystem")
+  @Mapping(target = "externalTransferReference", source = "dto.externalTransferReference")
+  @Mapping(target = "recordedBy", source = "dto.recordedBy")
+  @Mapping(target = "receivedAt", source = "dto.receivedAt")
+  @Mapping(target = "description", source = "dto.description")
+  @Mapping(target = "requiresValidation", source = "dto.requiresValidation")
+  @Mapping(target = "evidences", source = "dto.evidences")
+  RecordManualPaymentUseCase.Command toCommand(String idempotencyKey, ManualPaymentCreateDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "idempotencyKey", source = "idempotencyKey")
+  @Mapping(target = "manualPaymentId", source = "manualPaymentId")
+  @Mapping(target = "validatedBy", source = "dto.validatedBy")
+  @Mapping(target = "reason", source = "dto.reason")
+  ValidateManualPaymentUseCase.Command toCommand(
+      String idempotencyKey, UUID manualPaymentId, ManualPaymentValidationDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "idempotencyKey", source = "idempotencyKey")
+  @Mapping(target = "manualPaymentId", source = "manualPaymentId")
+  @Mapping(target = "rejectedBy", source = "dto.rejectedBy")
+  @Mapping(target = "reason", source = "dto.reason")
+  RejectManualPaymentUseCase.Command toCommand(
+      String idempotencyKey, UUID manualPaymentId, ManualPaymentRejectionDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "idempotencyKey", source = "idempotencyKey")
+  @Mapping(target = "manualPaymentId", source = "manualPaymentId")
+  @Mapping(target = "correctedBy", source = "dto.correctedBy")
+  @Mapping(target = "reason", source = "dto.reason")
+  @Mapping(target = "amount", source = "dto.amount")
+  @Mapping(target = "currency", source = "dto.currency")
+  @Mapping(target = "paymentMethod", source = "dto.paymentMethod")
+  @Mapping(target = "payerReference", source = "dto.payerReference")
+  @Mapping(target = "externalReference", source = "dto.externalReference")
+  @Mapping(target = "externalTransferReference", source = "dto.externalTransferReference")
+  @Mapping(target = "receivedAt", source = "dto.receivedAt")
+  @Mapping(target = "description", source = "dto.description")
+  CorrectManualPaymentUseCase.Command toCommand(
+      String idempotencyKey, UUID manualPaymentId, ManualPaymentCorrectionRequestDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "idempotencyKey", source = "idempotencyKey")
+  @Mapping(target = "manualPaymentId", source = "manualPaymentId")
+  @Mapping(target = "cancelledBy", source = "dto.cancelledBy")
+  @Mapping(target = "reason", source = "dto.reason")
+  CancelManualPaymentUseCase.Command toCommand(
+      String idempotencyKey, UUID manualPaymentId, ManualPaymentCancelDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "manualPaymentId", source = "manualPaymentId")
+  @Mapping(target = "fileReference", source = "dto.fileReference")
+  @Mapping(target = "fileType", source = "dto.fileType")
+  @Mapping(target = "uploadedBy", source = "dto.uploadedBy")
+  AttachManualPaymentEvidenceUseCase.Command toCommand(
+      UUID manualPaymentId, PaymentEvidenceCreateDTO dto);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "id", source = "id")
+  @Mapping(target = "applicationId", source = "applicationId")
+  @Mapping(target = "amount", source = "amount")
+  @Mapping(target = "currency", source = "currency")
+  @Mapping(target = "paymentMethod", source = "paymentMethod")
+  @Mapping(target = "payerReference", source = "payerReference")
+  @Mapping(target = "externalReference", source = "externalReference")
+  @Mapping(target = "sourceSystem", source = "sourceSystem")
+  @Mapping(target = "externalTransferReference", source = "externalTransferReference")
+  @Mapping(target = "recordedBy", source = "recordedBy")
+  @Mapping(target = "receivedAt", source = "receivedAt")
+  @Mapping(target = "recordedAt", source = "recordedAt")
+  @Mapping(target = "description", source = "description")
+  @Mapping(target = "status", source = "status")
+  @Mapping(target = "potentialDuplicate", source = "potentialDuplicate")
+  @Mapping(target = "duplicateWarning", source = "duplicateWarning")
+  @Mapping(target = "validatedBy", source = "validatedBy")
+  @Mapping(target = "validatedAt", source = "validatedAt")
+  @Mapping(target = "rejectedBy", source = "rejectedBy")
+  @Mapping(target = "rejectedAt", source = "rejectedAt")
+  @Mapping(target = "rejectionReason", source = "rejectionReason")
+  @Mapping(target = "cancelledBy", source = "cancelledBy")
+  @Mapping(target = "cancelledAt", source = "cancelledAt")
+  @Mapping(target = "cancellationReason", source = "cancellationReason")
+  @Mapping(target = "updatedAt", source = "updatedAt")
+  ManualPaymentDTO toManualPaymentDto(ManualPaymentView view);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "id", source = "id")
+  @Mapping(target = "applicationId", source = "applicationId")
+  @Mapping(target = "entityType", source = "entityType")
+  @Mapping(target = "entityId", source = "entityId")
+  @Mapping(target = "fileReference", source = "fileReference")
+  @Mapping(target = "fileType", source = "fileType")
+  @Mapping(target = "uploadedBy", source = "uploadedBy")
+  @Mapping(target = "uploadedAt", source = "uploadedAt")
+  PaymentEvidenceDTO toEvidenceDto(PaymentEvidenceView view);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "id", source = "id")
+  @Mapping(target = "manualPaymentId", source = "manualPaymentId")
+  @Mapping(target = "applicationId", source = "applicationId")
+  @Mapping(target = "reason", source = "reason")
+  @Mapping(target = "correctedBy", source = "correctedBy")
+  @Mapping(target = "previousValues", source = "previousValues")
+  @Mapping(target = "newValues", source = "newValues")
+  @Mapping(target = "correctedAt", source = "correctedAt")
+  ManualPaymentCorrectionDTO toCorrectionDto(ManualPaymentCorrectionView view);
+
+  @BeanMapping(ignoreByDefault = true)
+  @Mapping(target = "manualPaymentId", source = "manualPaymentId")
+  @Mapping(target = "applicationId", source = "applicationId")
+  @Mapping(target = "externalReference", source = "externalReference")
+  @Mapping(target = "externalTransferReference", source = "externalTransferReference")
+  @Mapping(target = "payerReference", source = "payerReference")
+  @Mapping(target = "paymentMethod", source = "paymentMethod")
+  @Mapping(target = "amount", source = "amount")
+  @Mapping(target = "currency", source = "currency")
+  @Mapping(target = "status", source = "status")
+  @Mapping(target = "recordedBy", source = "recordedBy")
+  @Mapping(target = "receivedAt", source = "receivedAt")
+  @Mapping(target = "recordedAt", source = "recordedAt")
+  @Mapping(target = "validatedAt", source = "validatedAt")
+  ManualPaymentReceiptDTO toManualPaymentReceiptDto(ManualPaymentReceiptView view);
 }

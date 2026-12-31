@@ -3,7 +3,17 @@ package cm.josias.payment.adapter.outbound.messaging;
 import cm.josias.generated.payment.adapter.outbound.messaging.PaymentCancelledEventDTO;
 import cm.josias.generated.payment.adapter.outbound.messaging.PaymentExpiredEventDTO;
 import cm.josias.generated.payment.adapter.outbound.messaging.PaymentFailedEventDTO;
+import cm.josias.generated.payment.adapter.outbound.messaging.PaymentRecordCancelledEventDTO;
+import cm.josias.generated.payment.adapter.outbound.messaging.PaymentRecordCorrectedEventDTO;
+import cm.josias.generated.payment.adapter.outbound.messaging.PaymentRecordedEventDTO;
+import cm.josias.generated.payment.adapter.outbound.messaging.PaymentRejectedEventDTO;
 import cm.josias.generated.payment.adapter.outbound.messaging.PaymentSucceededEventDTO;
+import cm.josias.generated.payment.adapter.outbound.messaging.PaymentValidatedEventDTO;
+import cm.josias.payment.domain.manual.PaymentRecordCancelledEvent;
+import cm.josias.payment.domain.manual.PaymentRecordCorrectedEvent;
+import cm.josias.payment.domain.manual.PaymentRecordedEvent;
+import cm.josias.payment.domain.manual.PaymentRejectedEvent;
+import cm.josias.payment.domain.manual.PaymentValidatedEvent;
 import cm.josias.payment.domain.request.PaymentCancelledEvent;
 import cm.josias.payment.domain.request.PaymentExpiredEvent;
 import cm.josias.payment.domain.transaction.PaymentFailedEvent;
@@ -74,6 +84,75 @@ public class DomainEventContractMapper {
           .currency(e.amount().currency().value())
           .reason(e.reason())
           .expiredAt(toUtcLocalDateTime(e.expiredAt()));
+    }
+    if (event instanceof PaymentRecordedEvent e) {
+      return new PaymentRecordedEventDTO()
+          .manualPaymentId(e.manualPaymentId().value())
+          .applicationId(e.applicationId().value())
+          .sourceSystem(e.sourceSystem())
+          .externalReference(e.externalReference())
+          .externalTransferReference(e.externalTransferReference())
+          .payerReference(e.payerReference())
+          .amount(e.amount().amount())
+          .currency(e.amount().currency().value())
+          .paymentMethod(e.paymentMethod().name())
+          .recordedBy(e.recordedBy())
+          .status(e.status().name())
+          .potentialDuplicate(e.potentialDuplicate())
+          .receivedAt(toUtcLocalDateTime(e.receivedAt()))
+          .recordedAt(toUtcLocalDateTime(e.recordedAt()));
+    }
+    if (event instanceof PaymentValidatedEvent e) {
+      return new PaymentValidatedEventDTO()
+          .manualPaymentId(e.manualPaymentId().value())
+          .applicationId(e.applicationId().value())
+          .sourceSystem(e.sourceSystem())
+          .externalReference(e.externalReference())
+          .payerReference(e.payerReference())
+          .amount(e.amount().amount())
+          .currency(e.amount().currency().value())
+          .validatedBy(e.validatedBy())
+          .reason(e.reason())
+          .validatedAt(toUtcLocalDateTime(e.validatedAt()));
+    }
+    if (event instanceof PaymentRejectedEvent e) {
+      return new PaymentRejectedEventDTO()
+          .manualPaymentId(e.manualPaymentId().value())
+          .applicationId(e.applicationId().value())
+          .sourceSystem(e.sourceSystem())
+          .externalReference(e.externalReference())
+          .payerReference(e.payerReference())
+          .amount(e.amount().amount())
+          .currency(e.amount().currency().value())
+          .rejectedBy(e.rejectedBy())
+          .reason(e.reason())
+          .rejectedAt(toUtcLocalDateTime(e.rejectedAt()));
+    }
+    if (event instanceof PaymentRecordCorrectedEvent e) {
+      return new PaymentRecordCorrectedEventDTO()
+          .manualPaymentId(e.manualPaymentId().value())
+          .correctionId(e.correctionId())
+          .applicationId(e.applicationId().value())
+          .sourceSystem(e.sourceSystem())
+          .externalReference(e.externalReference())
+          .correctedBy(e.correctedBy())
+          .reason(e.reason())
+          .previousValues(e.previousValues())
+          .newValues(e.newValues())
+          .correctedAt(toUtcLocalDateTime(e.correctedAt()));
+    }
+    if (event instanceof PaymentRecordCancelledEvent e) {
+      return new PaymentRecordCancelledEventDTO()
+          .manualPaymentId(e.manualPaymentId().value())
+          .applicationId(e.applicationId().value())
+          .sourceSystem(e.sourceSystem())
+          .externalReference(e.externalReference())
+          .payerReference(e.payerReference())
+          .amount(e.amount().amount())
+          .currency(e.amount().currency().value())
+          .cancelledBy(e.cancelledBy())
+          .reason(e.reason())
+          .cancelledAt(toUtcLocalDateTime(e.cancelledAt()));
     }
     throw new IllegalArgumentException("Unsupported domain event type: " + type);
   }

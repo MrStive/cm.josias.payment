@@ -21,7 +21,451 @@ tags:
   description: "Provider webhook ingestion (P06)"
 - name: "Notification"
   description: "Provider notification administration and replay (P06)"
+- name: "ManualPayment"
+  description: "Manual/external payments, evidences, validation, traced correction\
+    \ and cancellation (P05)"
 paths:
+  /manual-payments:
+    post:
+      tags:
+      - "ManualPayment"
+      summary: "Record a manual/external payment received outside Payment"
+      operationId: "recordManualPayment"
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: "#/components/parameters/IdempotencyKeyHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ManualPaymentCreateDTO"
+      responses:
+        "201":
+          description: "Manual payment recorded"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ManualPaymentDTO"
+        "400":
+          description: "Invalid manual payment input"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "409":
+          description: "Idempotency conflict"
+    get:
+      tags:
+      - "ManualPayment"
+      summary: "List manual payments for the authenticated client application"
+      operationId: "listManualPayments"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "status"
+        in: "query"
+        required: false
+        schema:
+          type: "string"
+      - name: "paymentMethod"
+        in: "query"
+        required: false
+        schema:
+          type: "string"
+      - name: "externalReference"
+        in: "query"
+        required: false
+        schema:
+          type: "string"
+      - name: "payerReference"
+        in: "query"
+        required: false
+        schema:
+          type: "string"
+      - name: "page"
+        in: "query"
+        required: false
+        schema:
+          type: "integer"
+          minimum: 0
+          default: 0
+      - name: "size"
+        in: "query"
+        required: false
+        schema:
+          type: "integer"
+          minimum: 1
+          maximum: 100
+          default: 50
+      responses:
+        "200":
+          description: "Manual payments retrieved"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/ManualPaymentDTO"
+        "400":
+          description: "Invalid query parameters"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+  /manual-payments/{manualPaymentId}:
+    get:
+      tags:
+      - "ManualPayment"
+      summary: "Get a manual payment by id for the authenticated client application"
+      operationId: "getManualPaymentById"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "manualPaymentId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      responses:
+        "200":
+          description: "Manual payment retrieved"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ManualPaymentDTO"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Manual payment not found"
+  /manual-payments/{manualPaymentId}/validate:
+    post:
+      tags:
+      - "ManualPayment"
+      summary: "Validate a manual payment in PENDING_VALIDATION state"
+      operationId: "validateManualPayment"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "manualPaymentId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      - $ref: "#/components/parameters/IdempotencyKeyHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ManualPaymentValidationDTO"
+      responses:
+        "200":
+          description: "Manual payment validated"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ManualPaymentDTO"
+        "400":
+          description: "Invalid input"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Manual payment not found"
+        "409":
+          description: "Invalid state transition or idempotency conflict"
+  /manual-payments/{manualPaymentId}/reject:
+    post:
+      tags:
+      - "ManualPayment"
+      summary: "Reject a manual payment in PENDING_VALIDATION state"
+      operationId: "rejectManualPayment"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "manualPaymentId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      - $ref: "#/components/parameters/IdempotencyKeyHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ManualPaymentRejectionDTO"
+      responses:
+        "200":
+          description: "Manual payment rejected"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ManualPaymentDTO"
+        "400":
+          description: "Invalid input"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Manual payment not found"
+        "409":
+          description: "Invalid state transition or idempotency conflict"
+  /manual-payments/{manualPaymentId}/correct:
+    post:
+      tags:
+      - "ManualPayment"
+      summary: "Apply a traced correction to a manual payment without deleting history"
+      operationId: "correctManualPayment"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "manualPaymentId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      - $ref: "#/components/parameters/IdempotencyKeyHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ManualPaymentCorrectionRequestDTO"
+      responses:
+        "200":
+          description: "Manual payment corrected"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ManualPaymentDTO"
+        "400":
+          description: "Invalid correction payload"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Manual payment not found"
+        "409":
+          description: "Invalid state transition or idempotency conflict"
+  /manual-payments/{manualPaymentId}/cancel:
+    post:
+      tags:
+      - "ManualPayment"
+      summary: "Cancel a manual payment under controlled traced procedure"
+      operationId: "cancelManualPayment"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "manualPaymentId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      - $ref: "#/components/parameters/IdempotencyKeyHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ManualPaymentCancelDTO"
+      responses:
+        "200":
+          description: "Manual payment cancelled"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ManualPaymentDTO"
+        "400":
+          description: "Invalid input"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Manual payment not found"
+        "409":
+          description: "Invalid state transition or idempotency conflict"
+  /manual-payments/{manualPaymentId}/evidences:
+    post:
+      tags:
+      - "ManualPayment"
+      summary: "Attach an evidence reference to a manual payment"
+      operationId: "attachManualPaymentEvidence"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "manualPaymentId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentEvidenceCreateDTO"
+      responses:
+        "201":
+          description: "Evidence attached"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentEvidenceDTO"
+        "400":
+          description: "Invalid evidence input"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Manual payment not found"
+    get:
+      tags:
+      - "ManualPayment"
+      summary: "List evidence references attached to a manual payment"
+      operationId: "listManualPaymentEvidences"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "manualPaymentId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      responses:
+        "200":
+          description: "Evidences retrieved"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/PaymentEvidenceDTO"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Manual payment not found"
+  /manual-payments/{manualPaymentId}/corrections:
+    get:
+      tags:
+      - "ManualPayment"
+      summary: "List traced corrections recorded for a manual payment"
+      operationId: "listManualPaymentCorrections"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "manualPaymentId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      responses:
+        "200":
+          description: "Corrections retrieved"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/ManualPaymentCorrectionDTO"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Manual payment not found"
+  /manual-payments/{manualPaymentId}/history:
+    get:
+      tags:
+      - "ManualPayment"
+      summary: "List status history entries for a manual payment"
+      operationId: "listManualPaymentStatusHistory"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "manualPaymentId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      - name: "page"
+        in: "query"
+        required: false
+        schema:
+          type: "integer"
+          minimum: 0
+          default: 0
+      - name: "size"
+        in: "query"
+        required: false
+        schema:
+          type: "integer"
+          minimum: 1
+          maximum: 100
+          default: 50
+      responses:
+        "200":
+          description: "Status history retrieved"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/StatusHistoryDTO"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Manual payment not found"
+  /manual-payments/{manualPaymentId}/receipt:
+    get:
+      tags:
+      - "ManualPayment"
+      summary: "Get a technical JSON receipt for a manual payment"
+      operationId: "getManualPaymentReceipt"
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: "manualPaymentId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+          format: "uuid"
+      responses:
+        "200":
+          description: "Technical receipt retrieved"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ManualPaymentReceiptDTO"
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden"
+        "404":
+          description: "Manual payment not found"
   /webhooks/{providerCode}:
     post:
       tags:
@@ -1679,5 +2123,336 @@ components:
           type: "string"
           format: "date-time"
         updatedAt:
+          type: "string"
+          format: "date-time"
+    PaymentEvidenceCreateDTO:
+      type: "object"
+      required:
+      - "fileReference"
+      - "fileType"
+      - "uploadedBy"
+      properties:
+        fileReference:
+          type: "string"
+          minLength: 1
+          maxLength: 500
+        fileType:
+          type: "string"
+          minLength: 1
+          maxLength: 100
+        uploadedBy:
+          type: "string"
+          minLength: 1
+          maxLength: 255
+    PaymentEvidenceDTO:
+      type: "object"
+      required:
+      - "id"
+      - "applicationId"
+      - "entityType"
+      - "entityId"
+      - "fileReference"
+      - "fileType"
+      - "uploadedBy"
+      - "uploadedAt"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        applicationId:
+          type: "string"
+        entityType:
+          type: "string"
+        entityId:
+          type: "string"
+        fileReference:
+          type: "string"
+        fileType:
+          type: "string"
+        uploadedBy:
+          type: "string"
+        uploadedAt:
+          type: "string"
+          format: "date-time"
+    ManualPaymentCreateDTO:
+      type: "object"
+      required:
+      - "amount"
+      - "currency"
+      - "paymentMethod"
+      - "payerReference"
+      - "externalReference"
+      - "recordedBy"
+      - "receivedAt"
+      properties:
+        amount:
+          type: "number"
+        currency:
+          type: "string"
+          minLength: 3
+          maxLength: 3
+        paymentMethod:
+          type: "string"
+        payerReference:
+          type: "string"
+          minLength: 1
+          maxLength: 255
+        externalReference:
+          type: "string"
+          minLength: 1
+          maxLength: 255
+        sourceSystem:
+          type: "string"
+          maxLength: 100
+        externalTransferReference:
+          type: "string"
+          maxLength: 255
+        recordedBy:
+          type: "string"
+          minLength: 1
+          maxLength: 255
+        receivedAt:
+          type: "string"
+        description:
+          type: "string"
+          maxLength: 1000
+        requiresValidation:
+          type: "boolean"
+        evidences:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/PaymentEvidenceCreateDTO"
+    ManualPaymentValidationDTO:
+      type: "object"
+      required:
+      - "validatedBy"
+      properties:
+        validatedBy:
+          type: "string"
+          minLength: 1
+          maxLength: 255
+        reason:
+          type: "string"
+          maxLength: 1000
+    ManualPaymentRejectionDTO:
+      type: "object"
+      required:
+      - "rejectedBy"
+      - "reason"
+      properties:
+        rejectedBy:
+          type: "string"
+          minLength: 1
+          maxLength: 255
+        reason:
+          type: "string"
+          minLength: 1
+          maxLength: 1000
+    ManualPaymentCorrectionRequestDTO:
+      type: "object"
+      required:
+      - "correctedBy"
+      - "reason"
+      - "amount"
+      - "currency"
+      - "paymentMethod"
+      - "payerReference"
+      - "externalReference"
+      - "receivedAt"
+      properties:
+        correctedBy:
+          type: "string"
+          minLength: 1
+          maxLength: 255
+        reason:
+          type: "string"
+          minLength: 1
+          maxLength: 1000
+        amount:
+          type: "number"
+        currency:
+          type: "string"
+          minLength: 3
+          maxLength: 3
+        paymentMethod:
+          type: "string"
+        payerReference:
+          type: "string"
+          minLength: 1
+          maxLength: 255
+        externalReference:
+          type: "string"
+          minLength: 1
+          maxLength: 255
+        externalTransferReference:
+          type: "string"
+          maxLength: 255
+        receivedAt:
+          type: "string"
+        description:
+          type: "string"
+          maxLength: 1000
+    ManualPaymentCancelDTO:
+      type: "object"
+      required:
+      - "cancelledBy"
+      - "reason"
+      properties:
+        cancelledBy:
+          type: "string"
+          minLength: 1
+          maxLength: 255
+        reason:
+          type: "string"
+          minLength: 1
+          maxLength: 1000
+    ManualPaymentCorrectionDTO:
+      type: "object"
+      required:
+      - "id"
+      - "manualPaymentId"
+      - "applicationId"
+      - "reason"
+      - "correctedBy"
+      - "previousValues"
+      - "newValues"
+      - "correctedAt"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        manualPaymentId:
+          type: "string"
+          format: "uuid"
+        applicationId:
+          type: "string"
+        reason:
+          type: "string"
+        correctedBy:
+          type: "string"
+        previousValues:
+          type: "string"
+        newValues:
+          type: "string"
+        correctedAt:
+          type: "string"
+          format: "date-time"
+    ManualPaymentDTO:
+      type: "object"
+      required:
+      - "id"
+      - "applicationId"
+      - "amount"
+      - "currency"
+      - "paymentMethod"
+      - "payerReference"
+      - "externalReference"
+      - "recordedBy"
+      - "receivedAt"
+      - "recordedAt"
+      - "status"
+      - "potentialDuplicate"
+      - "updatedAt"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        applicationId:
+          type: "string"
+        amount:
+          type: "number"
+        currency:
+          type: "string"
+        paymentMethod:
+          type: "string"
+        payerReference:
+          type: "string"
+        externalReference:
+          type: "string"
+        sourceSystem:
+          type: "string"
+        externalTransferReference:
+          type: "string"
+        recordedBy:
+          type: "string"
+        receivedAt:
+          type: "string"
+          format: "date-time"
+        recordedAt:
+          type: "string"
+          format: "date-time"
+        description:
+          type: "string"
+        status:
+          type: "string"
+        potentialDuplicate:
+          type: "boolean"
+        duplicateWarning:
+          type: "string"
+        validatedBy:
+          type: "string"
+        validatedAt:
+          type: "string"
+          format: "date-time"
+        rejectedBy:
+          type: "string"
+        rejectedAt:
+          type: "string"
+          format: "date-time"
+        rejectionReason:
+          type: "string"
+        cancelledBy:
+          type: "string"
+        cancelledAt:
+          type: "string"
+          format: "date-time"
+        cancellationReason:
+          type: "string"
+        updatedAt:
+          type: "string"
+          format: "date-time"
+    ManualPaymentReceiptDTO:
+      type: "object"
+      required:
+      - "manualPaymentId"
+      - "applicationId"
+      - "externalReference"
+      - "payerReference"
+      - "paymentMethod"
+      - "amount"
+      - "currency"
+      - "status"
+      - "recordedBy"
+      - "receivedAt"
+      - "recordedAt"
+      properties:
+        manualPaymentId:
+          type: "string"
+          format: "uuid"
+        applicationId:
+          type: "string"
+        externalReference:
+          type: "string"
+        externalTransferReference:
+          type: "string"
+        payerReference:
+          type: "string"
+        paymentMethod:
+          type: "string"
+        amount:
+          type: "number"
+        currency:
+          type: "string"
+        status:
+          type: "string"
+        recordedBy:
+          type: "string"
+        receivedAt:
+          type: "string"
+          format: "date-time"
+        recordedAt:
+          type: "string"
+          format: "date-time"
+        validatedAt:
           type: "string"
           format: "date-time"
