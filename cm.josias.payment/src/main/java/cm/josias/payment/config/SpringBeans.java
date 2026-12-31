@@ -10,6 +10,7 @@ import cm.josias.payment.adapter.outbound.provider.flutterwave.FlutterwaveProvid
 import cm.josias.payment.adapter.outbound.provider.simulated.SimulatedProviderGateway;
 import cm.josias.payment.adapter.persistence.jdbc.outbound.JdbcIdempotencyStore;
 import cm.josias.payment.adapter.persistence.jdbc.outbound.JdbcPaymentAuditRepository;
+import cm.josias.payment.adapter.persistence.jdbc.outbound.JdbcPaymentNotificationRepository;
 import cm.josias.payment.adapter.persistence.jdbc.outbound.JdbcPaymentStatusHistoryRepository;
 import cm.josias.payment.adapter.security.JwtClientApplicationContext;
 import cm.josias.payment.application.outbound.ClientApplicationContext;
@@ -18,6 +19,7 @@ import cm.josias.payment.application.outbound.DomainEventPublisher;
 import cm.josias.payment.application.outbound.IdempotencyStore;
 import cm.josias.payment.application.outbound.PaymentAuditLogger;
 import cm.josias.payment.application.outbound.PaymentAuditQueryRepository;
+import cm.josias.payment.application.outbound.PaymentNotificationRepository;
 import cm.josias.payment.application.outbound.PaymentProviderRepository;
 import cm.josias.payment.application.outbound.PaymentRequestRepository;
 import cm.josias.payment.application.outbound.PaymentStatusHistoryRepository;
@@ -34,6 +36,7 @@ import cm.josias.payment.application.usecase.ChangePaymentProviderActivationUseC
 import cm.josias.payment.application.usecase.CreatePaymentRequestUseCase;
 import cm.josias.payment.application.usecase.ExpireOverduePaymentRequestsUseCase;
 import cm.josias.payment.application.usecase.GetApplicationAuditLogByIdUseCase;
+import cm.josias.payment.application.usecase.GetPaymentNotificationByIdUseCase;
 import cm.josias.payment.application.usecase.GetPaymentProviderByIdUseCase;
 import cm.josias.payment.application.usecase.GetPaymentRequestByIdUseCase;
 import cm.josias.payment.application.usecase.GetTransactionByIdUseCase;
@@ -42,12 +45,15 @@ import cm.josias.payment.application.usecase.InitiateElectronicPaymentUseCase;
 import cm.josias.payment.application.usecase.ListAdminAuditLogsUseCase;
 import cm.josias.payment.application.usecase.ListApplicationAuditLogsUseCase;
 import cm.josias.payment.application.usecase.ListAvailablePaymentMethodsUseCase;
+import cm.josias.payment.application.usecase.ListPaymentNotificationsUseCase;
 import cm.josias.payment.application.usecase.ListPaymentProvidersUseCase;
 import cm.josias.payment.application.usecase.ListPaymentRequestStatusHistoryUseCase;
 import cm.josias.payment.application.usecase.ListPaymentRequestsUseCase;
 import cm.josias.payment.application.usecase.ListTransactionStatusHistoryUseCase;
 import cm.josias.payment.application.usecase.ListTransactionsUseCase;
+import cm.josias.payment.application.usecase.ReceiveProviderWebhookUseCase;
 import cm.josias.payment.application.usecase.RegisterPaymentProviderUseCase;
+import cm.josias.payment.application.usecase.ReplayPaymentNotificationUseCase;
 import cm.josias.payment.application.usecase.UpdatePaymentProviderUseCase;
 import cm.josias.payment.application.usecase.VerifyTransactionStatusUseCase;
 import cm.josias.payment.application.usecase.support.IdempotentOperationExecutor;
@@ -110,6 +116,75 @@ public class SpringBeans {
   @Bean
   public PaymentStatusHistoryRepository paymentStatusHistoryRepository(JdbcTemplate jdbcTemplate) {
     return new JdbcPaymentStatusHistoryRepository(jdbcTemplate);
+  }
+
+  @Bean
+  public PaymentNotificationRepository paymentNotificationRepository(JdbcTemplate jdbcTemplate) {
+    return new JdbcPaymentNotificationRepository(jdbcTemplate);
+  }
+
+  @Bean
+  public ReceiveProviderWebhookUseCase receiveProviderWebhookUseCase(
+      PaymentNotificationRepository notificationRepository,
+      PaymentTransactionRepository transactionRepository,
+      PaymentRequestRepository requestRepository,
+      PaymentProviderRepository providerRepository,
+      PaymentProviderGatewayRegistry gatewayRegistry,
+      PaymentStatusHistoryRepository statusHistoryRepository,
+      PaymentAuditLogger auditLogger,
+      DomainEventPublisher domainEventPublisher,
+      TransactionRunner transactionRunner,
+      PaymentProperties properties,
+      Clock clock) {
+    return new ReceiveProviderWebhookUseCase(
+        notificationRepository,
+        transactionRepository,
+        requestRepository,
+        providerRepository,
+        gatewayRegistry,
+        statusHistoryRepository,
+        auditLogger,
+        domainEventPublisher,
+        transactionRunner,
+        properties.getProviders().getActiveEnvironment(),
+        clock);
+  }
+
+  @Bean
+  public ReplayPaymentNotificationUseCase replayPaymentNotificationUseCase(
+      PaymentNotificationRepository notificationRepository,
+      PaymentTransactionRepository transactionRepository,
+      PaymentRequestRepository requestRepository,
+      PaymentProviderRepository providerRepository,
+      PaymentProviderGatewayRegistry gatewayRegistry,
+      PaymentStatusHistoryRepository statusHistoryRepository,
+      PaymentAuditLogger auditLogger,
+      DomainEventPublisher domainEventPublisher,
+      TransactionRunner transactionRunner,
+      Clock clock) {
+    return new ReplayPaymentNotificationUseCase(
+        notificationRepository,
+        transactionRepository,
+        requestRepository,
+        providerRepository,
+        gatewayRegistry,
+        statusHistoryRepository,
+        auditLogger,
+        domainEventPublisher,
+        transactionRunner,
+        clock);
+  }
+
+  @Bean
+  public GetPaymentNotificationByIdUseCase getPaymentNotificationByIdUseCase(
+      PaymentNotificationRepository notificationRepository) {
+    return new GetPaymentNotificationByIdUseCase(notificationRepository);
+  }
+
+  @Bean
+  public ListPaymentNotificationsUseCase listPaymentNotificationsUseCase(
+      PaymentNotificationRepository notificationRepository) {
+    return new ListPaymentNotificationsUseCase(notificationRepository);
   }
 
   @Bean

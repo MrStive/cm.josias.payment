@@ -25,6 +25,11 @@ public interface PaymentTransactionRepository {
   Optional<PaymentTransaction> findForApplication(
       PaymentTransactionId id, ApplicationId applicationId);
 
+  Optional<PaymentTransaction> findByProviderOrInternalReference(
+      ProviderCode providerCode,
+      @Nullable String providerTransactionId,
+      @Nullable String internalReference);
+
   boolean existsInFlightForRequest(PaymentRequestId paymentRequestId);
 
   List<PaymentAttemptSummaryView> findSummariesByPaymentRequestId(

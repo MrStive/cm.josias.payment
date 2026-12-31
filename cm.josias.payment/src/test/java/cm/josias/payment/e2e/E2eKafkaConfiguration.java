@@ -26,8 +26,8 @@ public class E2eKafkaConfiguration {
   }
 
   @Bean
-  TestGatewayProvider testGatewayProvider() {
-    return new TestGatewayProvider();
+  TestGatewayProvider testGatewayProvider(ObjectMapper objectMapper) {
+    return new TestGatewayProvider(objectMapper);
   }
 
   @Bean

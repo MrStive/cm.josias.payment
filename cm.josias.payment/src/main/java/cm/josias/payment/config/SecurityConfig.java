@@ -1,6 +1,9 @@
 package cm.josias.payment.config;
 
 import static cm.josias.payment.domain.Constants.PATH_ADMIN_AUDIT_LOGS;
+import static cm.josias.payment.domain.Constants.PATH_ADMIN_NOTIFICATIONS;
+import static cm.josias.payment.domain.Constants.PATH_ADMIN_NOTIFICATION_ID;
+import static cm.josias.payment.domain.Constants.PATH_ADMIN_NOTIFICATION_REPLAY;
 import static cm.josias.payment.domain.Constants.PATH_ADMIN_PAYMENT_REQUESTS_EXPIRE;
 import static cm.josias.payment.domain.Constants.PATH_ADMIN_PROVIDERS;
 import static cm.josias.payment.domain.Constants.PATH_ADMIN_PROVIDER_ACTIVATION;
@@ -19,6 +22,7 @@ import static cm.josias.payment.domain.Constants.PATH_TRANSACTION_HISTORY;
 import static cm.josias.payment.domain.Constants.PATH_TRANSACTION_ID;
 import static cm.josias.payment.domain.Constants.PATH_TRANSACTION_RECEIPT;
 import static cm.josias.payment.domain.Constants.PATH_TRANSACTION_VERIFY;
+import static cm.josias.payment.domain.Constants.PATH_WEBHOOK_PROVIDER;
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
 
 import org.springframework.context.annotation.Bean;
@@ -45,6 +49,22 @@ public class SecurityConfig {
 
   @SuppressWarnings("java:S4502")
   @Order(1)
+  @Bean
+  public SecurityFilterChain webhookEndpoints(HttpSecurity http) throws Exception {
+    return http.securityMatcher(PATH_WEBHOOK_PROVIDER)
+        .csrf(AbstractHttpConfigurer::disable)
+        .authorizeHttpRequests(
+            auth ->
+                auth.requestMatchers(HttpMethod.POST, PATH_WEBHOOK_PROVIDER)
+                    .permitAll()
+                    .anyRequest()
+                    .denyAll())
+        .sessionManagement(session -> session.sessionCreationPolicy(STATELESS))
+        .build();
+  }
+
+  @SuppressWarnings("java:S4502")
+  @Order(2)
   @Bean
   public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     http.csrf(AbstractHttpConfigurer::disable)
@@ -83,6 +103,12 @@ public class SecurityConfig {
                     .hasAuthority(Scopes.AUDIT_READ)
                     .requestMatchers(HttpMethod.GET, PATH_ADMIN_AUDIT_LOGS)
                     .hasAuthority(Scopes.ADMIN_AUDIT_READ)
+                    .requestMatchers(HttpMethod.GET, PATH_ADMIN_NOTIFICATIONS)
+                    .hasAuthority(Scopes.ADMIN_NOTIFICATION_READ)
+                    .requestMatchers(HttpMethod.GET, PATH_ADMIN_NOTIFICATION_ID)
+                    .hasAuthority(Scopes.ADMIN_NOTIFICATION_READ)
+                    .requestMatchers(HttpMethod.POST, PATH_ADMIN_NOTIFICATION_REPLAY)
+                    .hasAuthority(Scopes.ADMIN_NOTIFICATION_WRITE)
                     .requestMatchers(HttpMethod.POST, PATH_ADMIN_PROVIDERS)
                     .hasAuthority(Scopes.ADMIN_PROVIDER_WRITE)
                     .requestMatchers(HttpMethod.GET, PATH_ADMIN_PROVIDERS)

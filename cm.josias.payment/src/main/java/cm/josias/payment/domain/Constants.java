@@ -25,4 +25,10 @@ public final class Constants {
   public static final String PATH_TRANSACTION_RECEIPT = PATH_TRANSACTION_ID + "/receipt";
   public static final String PATH_TRANSACTION_CANCEL = PATH_TRANSACTION_ID + "/cancel";
   public static final String PATH_TRANSACTION_VERIFY = PATH_TRANSACTION_ID + "/verify";
+  public static final String PATH_WEBHOOK_PROVIDER = "/webhooks/{providerCode}";
+  public static final String PATH_ADMIN_NOTIFICATIONS = "/admin/notifications";
+  public static final String PATH_ADMIN_NOTIFICATION_ID =
+      PATH_ADMIN_NOTIFICATIONS + "/{notificationId}";
+  public static final String PATH_ADMIN_NOTIFICATION_REPLAY =
+      PATH_ADMIN_NOTIFICATION_ID + "/replay";
 }
