@@ -1,5 +1,6 @@
 package cm.josias.payment.adapter.persistence.jpa.outbound;
 
+import cm.josias.payment.application.views.ManualPaymentView;
 import cm.josias.payment.application.views.PaymentAttemptSummaryView;
 import cm.josias.payment.application.views.PaymentRequestView;
 import cm.josias.payment.application.views.PaymentTransactionView;
@@ -8,6 +9,9 @@ import cm.josias.payment.domain.common.CurrencyCode;
 import cm.josias.payment.domain.common.FeeBearer;
 import cm.josias.payment.domain.common.Money;
 import cm.josias.payment.domain.common.PaymentMethod;
+import cm.josias.payment.domain.manual.ManualPayment;
+import cm.josias.payment.domain.manual.ManualPaymentId;
+import cm.josias.payment.domain.manual.ManualPaymentStatus;
 import cm.josias.payment.domain.provider.ProviderCode;
 import cm.josias.payment.domain.provider.ProviderEnvironment;
 import cm.josias.payment.domain.request.PaymentRequest;
@@ -194,5 +198,101 @@ public interface JpaMapper {
         value.getStatus(),
         value.getInitiatedAt(),
         value.getConfirmedAt());
+  }
+
+  default ManualPaymentJpa fromDomain(ManualPayment source) {
+    ManualPaymentJpa jpa = new ManualPaymentJpa();
+    jpa.setId(source.getId().value());
+    jpa.setApplicationId(source.getApplicationId().value());
+    jpa.setSourceSystem(source.getSourceSystem() == null ? null : source.getSourceSystem().value());
+    jpa.setRecordedBy(source.getRecordedBy().value());
+    jpa.setRecordedAt(source.getRecordedAt());
+    jpa.setPotentialDuplicate(source.isPotentialDuplicate());
+    jpa.setDuplicateWarning(source.getDuplicateWarning());
+    updateFromDomain(source, jpa);
+    return jpa;
+  }
+
+  default void updateFromDomain(ManualPayment source, ManualPaymentJpa target) {
+    target.setAmount(source.getAmount().amount());
+    target.setCurrency(source.getAmount().currency().value());
+    target.setPaymentMethod(source.getPaymentMethod().name());
+    target.setPayerReference(source.getPayerReference().value());
+    target.setExternalReference(source.getExternalReference().value());
+    target.setExternalTransferReference(
+        source.getExternalTransferReference() == null
+            ? null
+            : source.getExternalTransferReference().value());
+    target.setReceivedAt(source.getReceivedAt());
+    target.setDescription(source.getDescription() == null ? null : source.getDescription().value());
+    target.setStatus(source.getStatus().name());
+    target.setValidatedBy(source.getValidatedBy() == null ? null : source.getValidatedBy().value());
+    target.setValidatedAt(source.getValidatedAt());
+    target.setRejectedBy(source.getRejectedBy() == null ? null : source.getRejectedBy().value());
+    target.setRejectedAt(source.getRejectedAt());
+    target.setRejectionReason(
+        source.getRejectionReason() == null ? null : source.getRejectionReason().value());
+    target.setCancelledBy(source.getCancelledBy() == null ? null : source.getCancelledBy().value());
+    target.setCancelledAt(source.getCancelledAt());
+    target.setCancellationReason(
+        source.getCancellationReason() == null ? null : source.getCancellationReason().value());
+    target.setUpdatedAt(source.getUpdatedAt());
+  }
+
+  default ManualPayment toDomain(ManualPaymentJpa value) {
+    return ManualPayment.reconstitute(
+        ManualPaymentId.of(value.getId()),
+        ApplicationId.of(value.getApplicationId()),
+        Money.positive(value.getAmount(), CurrencyCode.of(value.getCurrency())),
+        PaymentMethod.valueOf(value.getPaymentMethod()),
+        value.getPayerReference(),
+        value.getExternalReference(),
+        value.getSourceSystem(),
+        value.getExternalTransferReference(),
+        value.getRecordedBy(),
+        value.getReceivedAt(),
+        value.getRecordedAt(),
+        value.getDescription(),
+        ManualPaymentStatus.valueOf(value.getStatus()),
+        value.isPotentialDuplicate(),
+        value.getDuplicateWarning(),
+        value.getValidatedBy(),
+        value.getValidatedAt(),
+        value.getRejectedBy(),
+        value.getRejectedAt(),
+        value.getRejectionReason(),
+        value.getCancelledBy(),
+        value.getCancelledAt(),
+        value.getCancellationReason(),
+        value.getUpdatedAt());
+  }
+
+  default ManualPaymentView toView(ManualPaymentJpa value) {
+    return new ManualPaymentView(
+        value.getId(),
+        value.getApplicationId(),
+        value.getAmount(),
+        value.getCurrency(),
+        value.getPaymentMethod(),
+        value.getPayerReference(),
+        value.getExternalReference(),
+        value.getSourceSystem(),
+        value.getExternalTransferReference(),
+        value.getRecordedBy(),
+        value.getReceivedAt(),
+        value.getRecordedAt(),
+        value.getDescription(),
+        value.getStatus(),
+        value.isPotentialDuplicate(),
+        value.getDuplicateWarning(),
+        value.getValidatedBy(),
+        value.getValidatedAt(),
+        value.getRejectedBy(),
+        value.getRejectedAt(),
+        value.getRejectionReason(),
+        value.getCancelledBy(),
+        value.getCancelledAt(),
+        value.getCancellationReason(),
+        value.getUpdatedAt());
   }
 }

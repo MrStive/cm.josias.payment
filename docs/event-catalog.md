@@ -29,6 +29,11 @@ Utilisée en entrée et en sortie :
 | `PaymentFailed` | `{ paymentRequestId, transactionId, applicationId, sourceSystem, externalReference, payerReference, amount, currency, paymentMethod, provider, providerReference, failureCode, failureReason, failedAt }` | Échec synchrone à l'initialisation ou `POST /transactions/{transactionId}/verify` confirmé `FAILED` |
 | `PaymentCancelled` | `{ paymentRequestId, transactionId, applicationId, sourceSystem, externalReference, payerReference, amount, currency, reason, cancelledAt }` | `POST /payment-requests/{requestId}/cancel`, `POST /transactions/{transactionId}/cancel` ou événement entrant `PaymentRequestCancelRequested` |
 | `PaymentExpired` | `{ paymentRequestId, transactionId, applicationId, sourceSystem, externalReference, payerReference, amount, currency, reason, expiredAt }` | `POST /admin/payment-requests/expire`, scheduler d'expiration ou auto-expiration à la recréation |
+| `PaymentRecorded` | `{ manualPaymentId, applicationId, sourceSystem, externalReference, externalTransferReference, payerReference, amount, currency, paymentMethod, recordedBy, status, potentialDuplicate, receivedAt, recordedAt }` | `POST /manual-payments` |
+| `PaymentValidated` | `{ manualPaymentId, applicationId, sourceSystem, externalReference, payerReference, amount, currency, validatedBy, reason, validatedAt }` | `POST /manual-payments/{manualPaymentId}/validate` |
+| `PaymentRejected` | `{ manualPaymentId, applicationId, sourceSystem, externalReference, payerReference, amount, currency, rejectedBy, reason, rejectedAt }` | `POST /manual-payments/{manualPaymentId}/reject` |
+| `PaymentRecordCorrected` | `{ manualPaymentId, correctionId, applicationId, sourceSystem, externalReference, correctedBy, reason, previousValues, newValues, correctedAt }` | `POST /manual-payments/{manualPaymentId}/correct` |
+| `PaymentRecordCancelled` | `{ manualPaymentId, applicationId, sourceSystem, externalReference, payerReference, amount, currency, cancelledBy, reason, cancelledAt }` | `POST /manual-payments/{manualPaymentId}/cancel` |
 
 ## Événements entrants (Inbox JDBC atomique)
 

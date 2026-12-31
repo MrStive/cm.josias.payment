@@ -31,4 +31,15 @@ public final class Constants {
       PATH_ADMIN_NOTIFICATIONS + "/{notificationId}";
   public static final String PATH_ADMIN_NOTIFICATION_REPLAY =
       PATH_ADMIN_NOTIFICATION_ID + "/replay";
+  public static final String PATH_MANUAL_PAYMENTS = "/manual-payments";
+  public static final String PATH_MANUAL_PAYMENT_ID = PATH_MANUAL_PAYMENTS + "/{manualPaymentId}";
+  public static final String PATH_MANUAL_PAYMENT_VALIDATE = PATH_MANUAL_PAYMENT_ID + "/validate";
+  public static final String PATH_MANUAL_PAYMENT_REJECT = PATH_MANUAL_PAYMENT_ID + "/reject";
+  public static final String PATH_MANUAL_PAYMENT_CORRECT = PATH_MANUAL_PAYMENT_ID + "/correct";
+  public static final String PATH_MANUAL_PAYMENT_CANCEL = PATH_MANUAL_PAYMENT_ID + "/cancel";
+  public static final String PATH_MANUAL_PAYMENT_EVIDENCES = PATH_MANUAL_PAYMENT_ID + "/evidences";
+  public static final String PATH_MANUAL_PAYMENT_CORRECTIONS =
+      PATH_MANUAL_PAYMENT_ID + "/corrections";
+  public static final String PATH_MANUAL_PAYMENT_HISTORY = PATH_MANUAL_PAYMENT_ID + "/history";
+  public static final String PATH_MANUAL_PAYMENT_RECEIPT = PATH_MANUAL_PAYMENT_ID + "/receipt";
 }

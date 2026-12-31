@@ -18,4 +18,7 @@ public class Scopes {
   public static final String PAYMENT_TRANSACTION_VERIFY = "SCOPE_payment:transaction:verify";
   public static final String ADMIN_NOTIFICATION_READ = "SCOPE_payment:admin:notification:read";
   public static final String ADMIN_NOTIFICATION_WRITE = "SCOPE_payment:admin:notification:write";
+  public static final String MANUAL_PAYMENT_READ = "SCOPE_payment:manual:read";
+  public static final String MANUAL_PAYMENT_WRITE = "SCOPE_payment:manual:write";
+  public static final String MANUAL_PAYMENT_VALIDATE = "SCOPE_payment:manual:validate";
 }

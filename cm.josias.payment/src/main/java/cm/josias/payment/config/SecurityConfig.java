@@ -10,6 +10,16 @@ import static cm.josias.payment.domain.Constants.PATH_ADMIN_PROVIDER_ACTIVATION;
 import static cm.josias.payment.domain.Constants.PATH_ADMIN_PROVIDER_ID;
 import static cm.josias.payment.domain.Constants.PATH_AUDIT_LOGS;
 import static cm.josias.payment.domain.Constants.PATH_AUDIT_LOG_ID;
+import static cm.josias.payment.domain.Constants.PATH_MANUAL_PAYMENTS;
+import static cm.josias.payment.domain.Constants.PATH_MANUAL_PAYMENT_CANCEL;
+import static cm.josias.payment.domain.Constants.PATH_MANUAL_PAYMENT_CORRECT;
+import static cm.josias.payment.domain.Constants.PATH_MANUAL_PAYMENT_CORRECTIONS;
+import static cm.josias.payment.domain.Constants.PATH_MANUAL_PAYMENT_EVIDENCES;
+import static cm.josias.payment.domain.Constants.PATH_MANUAL_PAYMENT_HISTORY;
+import static cm.josias.payment.domain.Constants.PATH_MANUAL_PAYMENT_ID;
+import static cm.josias.payment.domain.Constants.PATH_MANUAL_PAYMENT_RECEIPT;
+import static cm.josias.payment.domain.Constants.PATH_MANUAL_PAYMENT_REJECT;
+import static cm.josias.payment.domain.Constants.PATH_MANUAL_PAYMENT_VALIDATE;
 import static cm.josias.payment.domain.Constants.PATH_PAYMENT_METHODS;
 import static cm.josias.payment.domain.Constants.PATH_PAYMENT_REQUESTS;
 import static cm.josias.payment.domain.Constants.PATH_PAYMENT_REQUEST_CANCEL;
@@ -109,6 +119,30 @@ public class SecurityConfig {
                     .hasAuthority(Scopes.ADMIN_NOTIFICATION_READ)
                     .requestMatchers(HttpMethod.POST, PATH_ADMIN_NOTIFICATION_REPLAY)
                     .hasAuthority(Scopes.ADMIN_NOTIFICATION_WRITE)
+                    .requestMatchers(HttpMethod.POST, PATH_MANUAL_PAYMENTS)
+                    .hasAuthority(Scopes.MANUAL_PAYMENT_WRITE)
+                    .requestMatchers(HttpMethod.GET, PATH_MANUAL_PAYMENTS)
+                    .hasAuthority(Scopes.MANUAL_PAYMENT_READ)
+                    .requestMatchers(HttpMethod.GET, PATH_MANUAL_PAYMENT_ID)
+                    .hasAuthority(Scopes.MANUAL_PAYMENT_READ)
+                    .requestMatchers(HttpMethod.POST, PATH_MANUAL_PAYMENT_VALIDATE)
+                    .hasAuthority(Scopes.MANUAL_PAYMENT_VALIDATE)
+                    .requestMatchers(HttpMethod.POST, PATH_MANUAL_PAYMENT_REJECT)
+                    .hasAuthority(Scopes.MANUAL_PAYMENT_VALIDATE)
+                    .requestMatchers(HttpMethod.POST, PATH_MANUAL_PAYMENT_CORRECT)
+                    .hasAuthority(Scopes.MANUAL_PAYMENT_WRITE)
+                    .requestMatchers(HttpMethod.POST, PATH_MANUAL_PAYMENT_CANCEL)
+                    .hasAuthority(Scopes.MANUAL_PAYMENT_WRITE)
+                    .requestMatchers(HttpMethod.POST, PATH_MANUAL_PAYMENT_EVIDENCES)
+                    .hasAuthority(Scopes.MANUAL_PAYMENT_WRITE)
+                    .requestMatchers(HttpMethod.GET, PATH_MANUAL_PAYMENT_EVIDENCES)
+                    .hasAuthority(Scopes.MANUAL_PAYMENT_READ)
+                    .requestMatchers(HttpMethod.GET, PATH_MANUAL_PAYMENT_CORRECTIONS)
+                    .hasAuthority(Scopes.MANUAL_PAYMENT_READ)
+                    .requestMatchers(HttpMethod.GET, PATH_MANUAL_PAYMENT_HISTORY)
+                    .hasAuthority(Scopes.MANUAL_PAYMENT_READ)
+                    .requestMatchers(HttpMethod.GET, PATH_MANUAL_PAYMENT_RECEIPT)
+                    .hasAuthority(Scopes.MANUAL_PAYMENT_READ)
                     .requestMatchers(HttpMethod.POST, PATH_ADMIN_PROVIDERS)
                     .hasAuthority(Scopes.ADMIN_PROVIDER_WRITE)
                     .requestMatchers(HttpMethod.GET, PATH_ADMIN_PROVIDERS)

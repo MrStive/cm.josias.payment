@@ -41,6 +41,9 @@ public abstract class AbstractPostgresDataTest {
 
   @BeforeEach
   void cleanTables() {
+    jdbcTemplate.update("DELETE FROM t_payment_evidence");
+    jdbcTemplate.update("DELETE FROM t_manual_payment_correction");
+    jdbcTemplate.update("DELETE FROM t_manual_payment");
     jdbcTemplate.update("DELETE FROM t_payment_notification");
     jdbcTemplate.update("DELETE FROM t_payment_transaction");
     jdbcTemplate.update("DELETE FROM t_payment_request");

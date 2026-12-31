@@ -11,4 +11,5 @@
     <include file="internal/v-5.xml" relativeToChangelogFile="true"/>
     <include file="internal/v-6.xml" relativeToChangelogFile="true"/>
     <include file="internal/v-7.xml" relativeToChangelogFile="true"/>
+    <include file="internal/v-8.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>

@@ -3,6 +3,11 @@ package cm.josias.payment.adapter.outbound.messaging;
 import cm.josias.generated.payment.adapter.outbound.messaging.DomainEventType;
 import cm.josias.payment.application.outbound.DomainEventOutbox;
 import cm.josias.payment.application.outbound.DomainEventPublisher;
+import cm.josias.payment.domain.manual.PaymentRecordCancelledEvent;
+import cm.josias.payment.domain.manual.PaymentRecordCorrectedEvent;
+import cm.josias.payment.domain.manual.PaymentRecordedEvent;
+import cm.josias.payment.domain.manual.PaymentRejectedEvent;
+import cm.josias.payment.domain.manual.PaymentValidatedEvent;
 import cm.josias.payment.domain.request.PaymentCancelledEvent;
 import cm.josias.payment.domain.request.PaymentExpiredEvent;
 import cm.josias.payment.domain.transaction.PaymentFailedEvent;
@@ -76,5 +81,40 @@ public class OutboxDomainEventPublisher implements DomainEventPublisher {
         event.transactionId() != null ? event.transactionId() : event.paymentRequestId().value();
     enqueue(aggregateId, "PaymentExpired", event, event.expiredAt());
     log.info("PaymentExpired event queued for aggregate {}", aggregateId);
+  }
+
+  @Override
+  public void publishPaymentRecorded(PaymentRecordedEvent event) {
+    enqueue(event.manualPaymentId().value(), "PaymentRecorded", event, event.recordedAt());
+    log.info("PaymentRecorded event queued for manual payment {}", event.manualPaymentId().value());
+  }
+
+  @Override
+  public void publishPaymentValidated(PaymentValidatedEvent event) {
+    enqueue(event.manualPaymentId().value(), "PaymentValidated", event, event.validatedAt());
+    log.info(
+        "PaymentValidated event queued for manual payment {}", event.manualPaymentId().value());
+  }
+
+  @Override
+  public void publishPaymentRejected(PaymentRejectedEvent event) {
+    enqueue(event.manualPaymentId().value(), "PaymentRejected", event, event.rejectedAt());
+    log.info("PaymentRejected event queued for manual payment {}", event.manualPaymentId().value());
+  }
+
+  @Override
+  public void publishPaymentRecordCorrected(PaymentRecordCorrectedEvent event) {
+    enqueue(event.manualPaymentId().value(), "PaymentRecordCorrected", event, event.correctedAt());
+    log.info(
+        "PaymentRecordCorrected event queued for manual payment {}",
+        event.manualPaymentId().value());
+  }
+
+  @Override
+  public void publishPaymentRecordCancelled(PaymentRecordCancelledEvent event) {
+    enqueue(event.manualPaymentId().value(), "PaymentRecordCancelled", event, event.cancelledAt());
+    log.info(
+        "PaymentRecordCancelled event queued for manual payment {}",
+        event.manualPaymentId().value());
   }
 }
