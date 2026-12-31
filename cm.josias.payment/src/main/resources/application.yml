@@ -59,6 +59,8 @@ payment:
     mobile-money-expiration-minutes: "${PAYMENT_TX_MOMO_EXPIRATION_MINUTES:15}"
     card-expiration-minutes: "${PAYMENT_TX_CARD_EXPIRATION_MINUTES:30}"
     default-expiration-minutes: "${PAYMENT_TX_DEFAULT_EXPIRATION_MINUTES:30}"
+  refunds:
+    manual-evidence-required: "${PAYMENT_REFUNDS_MANUAL_EVIDENCE_REQUIRED:false}"
   providers:
     active-environment: "${PAYMENT_ACTIVE_ENVIRONMENT:SANDBOX}"
     connect-timeout-ms: "${PAYMENT_PROVIDER_CONNECT_TIMEOUT_MS:3000}"

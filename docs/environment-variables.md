@@ -33,6 +33,7 @@
 | `PAYMENT_TX_MOMO_EXPIRATION_MINUTES` | `15` | Durée de validité d'une transaction Mobile Money (minutes) |
 | `PAYMENT_TX_CARD_EXPIRATION_MINUTES` | `30` | Durée de validité d'une transaction carte hébergée (minutes) |
 | `PAYMENT_TX_DEFAULT_EXPIRATION_MINUTES` | `30` | Durée de validité par défaut d'une transaction électronique (minutes) |
+| `PAYMENT_REFUNDS_MANUAL_EVIDENCE_REQUIRED` | `false` | Rend obligatoire le justificatif sur `POST /refunds/manual` ([ADR 0004](adr/0004-payment-business-decisions.md)) |
 | `PAYMENT_ACTIVE_ENVIRONMENT` | `SANDBOX` | Environnement prestataire actif (`SANDBOX` ou `PRODUCTION`) |
 | `PAYMENT_PROVIDER_CONNECT_TIMEOUT_MS` | `3000` | Timeout de connexion HTTP vers les prestataires (ms) |
 | `PAYMENT_PROVIDER_READ_TIMEOUT_MS` | `8000` | Timeout de lecture HTTP vers les prestataires (ms) |

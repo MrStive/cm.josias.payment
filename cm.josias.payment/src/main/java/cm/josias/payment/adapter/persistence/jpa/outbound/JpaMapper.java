@@ -4,16 +4,22 @@ import cm.josias.payment.application.views.ManualPaymentView;
 import cm.josias.payment.application.views.PaymentAttemptSummaryView;
 import cm.josias.payment.application.views.PaymentRequestView;
 import cm.josias.payment.application.views.PaymentTransactionView;
+import cm.josias.payment.application.views.RefundView;
 import cm.josias.payment.domain.common.ApplicationId;
 import cm.josias.payment.domain.common.CurrencyCode;
 import cm.josias.payment.domain.common.FeeBearer;
 import cm.josias.payment.domain.common.Money;
+import cm.josias.payment.domain.common.PaymentEntityType;
 import cm.josias.payment.domain.common.PaymentMethod;
 import cm.josias.payment.domain.manual.ManualPayment;
 import cm.josias.payment.domain.manual.ManualPaymentId;
 import cm.josias.payment.domain.manual.ManualPaymentStatus;
 import cm.josias.payment.domain.provider.ProviderCode;
 import cm.josias.payment.domain.provider.ProviderEnvironment;
+import cm.josias.payment.domain.refund.Refund;
+import cm.josias.payment.domain.refund.RefundExecutionMode;
+import cm.josias.payment.domain.refund.RefundId;
+import cm.josias.payment.domain.refund.RefundStatus;
 import cm.josias.payment.domain.request.PaymentRequest;
 import cm.josias.payment.domain.request.PaymentRequestId;
 import cm.josias.payment.domain.request.PaymentRequestStatus;
@@ -293,6 +299,88 @@ public interface JpaMapper {
         value.getCancelledBy(),
         value.getCancelledAt(),
         value.getCancellationReason(),
+        value.getUpdatedAt());
+  }
+
+  default RefundJpa fromDomain(Refund source) {
+    RefundJpa jpa = new RefundJpa();
+    jpa.setId(source.getId().value());
+    jpa.setApplicationId(source.getApplicationId().value());
+    jpa.setOriginalPaymentType(source.getOriginalPaymentType().name());
+    jpa.setOriginalPaymentId(source.getOriginalPaymentId());
+    jpa.setInternalReference(source.getInternalReference());
+    jpa.setExecutionMode(source.getExecutionMode().name());
+    jpa.setRefundMethod(source.getRefundMethod().name());
+    jpa.setProviderCode(source.getProviderCode() == null ? null : source.getProviderCode().value());
+    jpa.setProviderEnvironment(
+        source.getProviderEnvironment() == null ? null : source.getProviderEnvironment().name());
+    jpa.setAmount(source.getAmount().amount());
+    jpa.setCurrency(source.getAmount().currency().value());
+    jpa.setReason(source.getReason().value());
+    jpa.setRequestedBy(source.getRequestedBy().value());
+    jpa.setRequestedAt(source.getRequestedAt());
+    updateFromDomain(source, jpa);
+    return jpa;
+  }
+
+  default void updateFromDomain(Refund source, RefundJpa target) {
+    target.setProviderRefundId(source.getProviderRefundId());
+    target.setStatus(source.getStatus().name());
+    target.setUncertain(source.isUncertain());
+    target.setFailureCode(source.getFailureCode());
+    target.setFailureReason(source.getFailureReason());
+    target.setConfirmedAt(source.getConfirmedAt());
+    target.setUpdatedAt(source.getUpdatedAt());
+  }
+
+  default Refund toDomain(RefundJpa value) {
+    return Refund.reconstitute(
+        RefundId.of(value.getId()),
+        ApplicationId.of(value.getApplicationId()),
+        PaymentEntityType.valueOf(value.getOriginalPaymentType()),
+        value.getOriginalPaymentId(),
+        value.getInternalReference(),
+        RefundExecutionMode.valueOf(value.getExecutionMode()),
+        PaymentMethod.valueOf(value.getRefundMethod()),
+        value.getProviderCode() == null ? null : ProviderCode.of(value.getProviderCode()),
+        value.getProviderEnvironment() == null
+            ? null
+            : ProviderEnvironment.valueOf(value.getProviderEnvironment()),
+        value.getProviderRefundId(),
+        Money.positive(value.getAmount(), CurrencyCode.of(value.getCurrency())),
+        value.getReason(),
+        value.getRequestedBy(),
+        RefundStatus.valueOf(value.getStatus()),
+        value.isUncertain(),
+        value.getFailureCode(),
+        value.getFailureReason(),
+        value.getRequestedAt(),
+        value.getConfirmedAt(),
+        value.getUpdatedAt());
+  }
+
+  default RefundView toView(RefundJpa value) {
+    return new RefundView(
+        value.getId(),
+        value.getApplicationId(),
+        value.getOriginalPaymentType(),
+        value.getOriginalPaymentId(),
+        value.getInternalReference(),
+        value.getExecutionMode(),
+        value.getRefundMethod(),
+        value.getProviderCode(),
+        value.getProviderEnvironment(),
+        value.getProviderRefundId(),
+        value.getAmount(),
+        value.getCurrency(),
+        value.getReason(),
+        value.getRequestedBy(),
+        value.getStatus(),
+        value.isUncertain(),
+        value.getFailureCode(),
+        value.getFailureReason(),
+        value.getRequestedAt(),
+        value.getConfirmedAt(),
         value.getUpdatedAt());
   }
 }

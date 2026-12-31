@@ -14,6 +14,7 @@ import cm.josias.payment.application.outbound.ManualPaymentRepository;
 import cm.josias.payment.application.outbound.PaymentAuditLogger;
 import cm.josias.payment.application.outbound.PaymentEvidenceRepository;
 import cm.josias.payment.application.outbound.PaymentStatusHistoryRepository;
+import cm.josias.payment.application.outbound.RefundRepository;
 import cm.josias.payment.application.usecase.support.IdempotentOperationExecutor;
 import cm.josias.payment.application.views.ManualPaymentView;
 import cm.josias.payment.domain.common.ApplicationId;
@@ -211,6 +212,7 @@ class ManualPaymentUseCasesTest {
         new CancelManualPaymentUseCase(
             clientContext,
             repository,
+            mock(RefundRepository.class),
             historyRepository,
             auditLogger,
             eventPublisher,

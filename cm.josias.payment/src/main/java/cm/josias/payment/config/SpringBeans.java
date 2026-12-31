@@ -30,6 +30,7 @@ import cm.josias.payment.application.outbound.PaymentRequestRepository;
 import cm.josias.payment.application.outbound.PaymentStatusHistoryRepository;
 import cm.josias.payment.application.outbound.PaymentTransactionRepository;
 import cm.josias.payment.application.outbound.ReferenceGenerator;
+import cm.josias.payment.application.outbound.RefundRepository;
 import cm.josias.payment.application.outbound.TransactionRunner;
 import cm.josias.payment.application.outbound.provider.PaymentProviderGateway;
 import cm.josias.payment.application.outbound.provider.PaymentProviderGatewayRegistry;
@@ -40,18 +41,22 @@ import cm.josias.payment.application.usecase.CancelPaymentRequestFromEventUseCas
 import cm.josias.payment.application.usecase.CancelPaymentRequestUseCase;
 import cm.josias.payment.application.usecase.CancelTransactionUseCase;
 import cm.josias.payment.application.usecase.ChangePaymentProviderActivationUseCase;
+import cm.josias.payment.application.usecase.ConfirmRefundUseCase;
 import cm.josias.payment.application.usecase.CorrectManualPaymentUseCase;
 import cm.josias.payment.application.usecase.CreatePaymentRequestUseCase;
 import cm.josias.payment.application.usecase.ExpireOverduePaymentRequestsUseCase;
+import cm.josias.payment.application.usecase.FailRefundUseCase;
 import cm.josias.payment.application.usecase.GetApplicationAuditLogByIdUseCase;
 import cm.josias.payment.application.usecase.GetManualPaymentByIdUseCase;
 import cm.josias.payment.application.usecase.GetManualPaymentReceiptUseCase;
 import cm.josias.payment.application.usecase.GetPaymentNotificationByIdUseCase;
 import cm.josias.payment.application.usecase.GetPaymentProviderByIdUseCase;
 import cm.josias.payment.application.usecase.GetPaymentRequestByIdUseCase;
+import cm.josias.payment.application.usecase.GetRefundByIdUseCase;
 import cm.josias.payment.application.usecase.GetTransactionByIdUseCase;
 import cm.josias.payment.application.usecase.GetTransactionReceiptUseCase;
 import cm.josias.payment.application.usecase.InitiateElectronicPaymentUseCase;
+import cm.josias.payment.application.usecase.InitiateElectronicRefundUseCase;
 import cm.josias.payment.application.usecase.ListAdminAuditLogsUseCase;
 import cm.josias.payment.application.usecase.ListApplicationAuditLogsUseCase;
 import cm.josias.payment.application.usecase.ListAvailablePaymentMethodsUseCase;
@@ -63,10 +68,14 @@ import cm.josias.payment.application.usecase.ListPaymentNotificationsUseCase;
 import cm.josias.payment.application.usecase.ListPaymentProvidersUseCase;
 import cm.josias.payment.application.usecase.ListPaymentRequestStatusHistoryUseCase;
 import cm.josias.payment.application.usecase.ListPaymentRequestsUseCase;
+import cm.josias.payment.application.usecase.ListRefundEvidencesUseCase;
+import cm.josias.payment.application.usecase.ListRefundStatusHistoryUseCase;
+import cm.josias.payment.application.usecase.ListRefundsUseCase;
 import cm.josias.payment.application.usecase.ListTransactionStatusHistoryUseCase;
 import cm.josias.payment.application.usecase.ListTransactionsUseCase;
 import cm.josias.payment.application.usecase.ReceiveProviderWebhookUseCase;
 import cm.josias.payment.application.usecase.RecordManualPaymentUseCase;
+import cm.josias.payment.application.usecase.RecordManualRefundUseCase;
 import cm.josias.payment.application.usecase.RegisterPaymentProviderUseCase;
 import cm.josias.payment.application.usecase.RejectManualPaymentUseCase;
 import cm.josias.payment.application.usecase.ReplayPaymentNotificationUseCase;
@@ -78,6 +87,7 @@ import cm.josias.payment.application.views.ManualPaymentView;
 import cm.josias.payment.application.views.PaymentProviderView;
 import cm.josias.payment.application.views.PaymentRequestView;
 import cm.josias.payment.application.views.PaymentTransactionView;
+import cm.josias.payment.application.views.RefundView;
 import cm.josias.payment.domain.common.SupportedCurrencies;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
@@ -314,6 +324,7 @@ public class SpringBeans {
   public CancelManualPaymentUseCase cancelManualPaymentUseCase(
       ClientApplicationContext clientApplicationContext,
       ManualPaymentRepository manualPaymentRepository,
+      RefundRepository refundRepository,
       PaymentStatusHistoryRepository statusHistoryRepository,
       PaymentAuditLogger auditLogger,
       DomainEventPublisher domainEventPublisher,
@@ -323,6 +334,7 @@ public class SpringBeans {
     return new CancelManualPaymentUseCase(
         clientApplicationContext,
         manualPaymentRepository,
+        refundRepository,
         statusHistoryRepository,
         auditLogger,
         domainEventPublisher,
@@ -389,6 +401,146 @@ public class SpringBeans {
       ClientApplicationContext clientApplicationContext,
       ManualPaymentRepository manualPaymentRepository) {
     return new GetManualPaymentReceiptUseCase(clientApplicationContext, manualPaymentRepository);
+  }
+
+  @Bean
+  public InitiateElectronicRefundUseCase initiateElectronicRefundUseCase(
+      ClientApplicationContext clientApplicationContext,
+      PaymentTransactionRepository transactionRepository,
+      PaymentProviderRepository providerRepository,
+      RefundRepository refundRepository,
+      PaymentProviderGatewayRegistry gatewayRegistry,
+      PaymentStatusHistoryRepository statusHistoryRepository,
+      PaymentAuditLogger auditLogger,
+      DomainEventPublisher domainEventPublisher,
+      IdempotencyStore idempotencyStore,
+      ReferenceGenerator referenceGenerator,
+      TransactionRunner transactionRunner,
+      PaymentProperties properties,
+      Clock clock,
+      ObjectMapper objectMapper) {
+    return new InitiateElectronicRefundUseCase(
+        clientApplicationContext,
+        transactionRepository,
+        providerRepository,
+        refundRepository,
+        gatewayRegistry,
+        statusHistoryRepository,
+        auditLogger,
+        domainEventPublisher,
+        idempotencyStore,
+        referenceGenerator,
+        transactionRunner,
+        Duration.ofHours(properties.getIdempotency().getTtlHours()),
+        clock,
+        objectMapper::writeValueAsString,
+        json -> objectMapper.readValue(json, RefundView.class));
+  }
+
+  @Bean
+  public RecordManualRefundUseCase recordManualRefundUseCase(
+      ClientApplicationContext clientApplicationContext,
+      PaymentTransactionRepository transactionRepository,
+      ManualPaymentRepository manualPaymentRepository,
+      RefundRepository refundRepository,
+      PaymentEvidenceRepository evidenceRepository,
+      PaymentStatusHistoryRepository statusHistoryRepository,
+      PaymentAuditLogger auditLogger,
+      DomainEventPublisher domainEventPublisher,
+      IdempotentOperationExecutor idempotentExecutor,
+      ReferenceGenerator referenceGenerator,
+      PaymentProperties properties,
+      Clock clock,
+      ObjectMapper objectMapper) {
+    return new RecordManualRefundUseCase(
+        clientApplicationContext,
+        transactionRepository,
+        manualPaymentRepository,
+        refundRepository,
+        evidenceRepository,
+        statusHistoryRepository,
+        auditLogger,
+        domainEventPublisher,
+        idempotentExecutor,
+        referenceGenerator,
+        properties.getRefunds().isManualEvidenceRequired(),
+        clock,
+        objectMapper::writeValueAsString,
+        json -> objectMapper.readValue(json, RefundView.class));
+  }
+
+  @Bean
+  public ConfirmRefundUseCase confirmRefundUseCase(
+      ClientApplicationContext clientApplicationContext,
+      RefundRepository refundRepository,
+      PaymentStatusHistoryRepository statusHistoryRepository,
+      PaymentAuditLogger auditLogger,
+      DomainEventPublisher domainEventPublisher,
+      IdempotentOperationExecutor idempotentExecutor,
+      Clock clock,
+      ObjectMapper objectMapper) {
+    return new ConfirmRefundUseCase(
+        clientApplicationContext,
+        refundRepository,
+        statusHistoryRepository,
+        auditLogger,
+        domainEventPublisher,
+        idempotentExecutor,
+        clock,
+        objectMapper::writeValueAsString,
+        json -> objectMapper.readValue(json, RefundView.class));
+  }
+
+  @Bean
+  public FailRefundUseCase failRefundUseCase(
+      ClientApplicationContext clientApplicationContext,
+      RefundRepository refundRepository,
+      PaymentStatusHistoryRepository statusHistoryRepository,
+      PaymentAuditLogger auditLogger,
+      DomainEventPublisher domainEventPublisher,
+      IdempotentOperationExecutor idempotentExecutor,
+      Clock clock,
+      ObjectMapper objectMapper) {
+    return new FailRefundUseCase(
+        clientApplicationContext,
+        refundRepository,
+        statusHistoryRepository,
+        auditLogger,
+        domainEventPublisher,
+        idempotentExecutor,
+        clock,
+        objectMapper::writeValueAsString,
+        json -> objectMapper.readValue(json, RefundView.class));
+  }
+
+  @Bean
+  public GetRefundByIdUseCase getRefundByIdUseCase(
+      ClientApplicationContext clientApplicationContext, RefundRepository refundRepository) {
+    return new GetRefundByIdUseCase(clientApplicationContext, refundRepository);
+  }
+
+  @Bean
+  public ListRefundsUseCase listRefundsUseCase(
+      ClientApplicationContext clientApplicationContext, RefundRepository refundRepository) {
+    return new ListRefundsUseCase(clientApplicationContext, refundRepository);
+  }
+
+  @Bean
+  public ListRefundStatusHistoryUseCase listRefundStatusHistoryUseCase(
+      ClientApplicationContext clientApplicationContext,
+      RefundRepository refundRepository,
+      PaymentStatusHistoryRepository statusHistoryRepository) {
+    return new ListRefundStatusHistoryUseCase(
+        clientApplicationContext, refundRepository, statusHistoryRepository);
+  }
+
+  @Bean
+  public ListRefundEvidencesUseCase listRefundEvidencesUseCase(
+      ClientApplicationContext clientApplicationContext,
+      RefundRepository refundRepository,
+      PaymentEvidenceRepository evidenceRepository) {
+    return new ListRefundEvidencesUseCase(
+        clientApplicationContext, refundRepository, evidenceRepository);
   }
 
   @Bean

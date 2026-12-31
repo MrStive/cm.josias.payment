@@ -26,6 +26,14 @@ import static cm.josias.payment.domain.Constants.PATH_PAYMENT_REQUEST_CANCEL;
 import static cm.josias.payment.domain.Constants.PATH_PAYMENT_REQUEST_HISTORY;
 import static cm.josias.payment.domain.Constants.PATH_PAYMENT_REQUEST_ID;
 import static cm.josias.payment.domain.Constants.PATH_PAYMENT_REQUEST_TRANSACTIONS;
+import static cm.josias.payment.domain.Constants.PATH_REFUNDS;
+import static cm.josias.payment.domain.Constants.PATH_REFUNDS_ELECTRONIC;
+import static cm.josias.payment.domain.Constants.PATH_REFUNDS_MANUAL;
+import static cm.josias.payment.domain.Constants.PATH_REFUND_CONFIRM;
+import static cm.josias.payment.domain.Constants.PATH_REFUND_EVIDENCES;
+import static cm.josias.payment.domain.Constants.PATH_REFUND_FAIL;
+import static cm.josias.payment.domain.Constants.PATH_REFUND_HISTORY;
+import static cm.josias.payment.domain.Constants.PATH_REFUND_ID;
 import static cm.josias.payment.domain.Constants.PATH_TRANSACTIONS;
 import static cm.josias.payment.domain.Constants.PATH_TRANSACTION_CANCEL;
 import static cm.josias.payment.domain.Constants.PATH_TRANSACTION_HISTORY;
@@ -143,6 +151,22 @@ public class SecurityConfig {
                     .hasAuthority(Scopes.MANUAL_PAYMENT_READ)
                     .requestMatchers(HttpMethod.GET, PATH_MANUAL_PAYMENT_RECEIPT)
                     .hasAuthority(Scopes.MANUAL_PAYMENT_READ)
+                    .requestMatchers(HttpMethod.POST, PATH_REFUNDS_ELECTRONIC)
+                    .hasAuthority(Scopes.REFUND_WRITE)
+                    .requestMatchers(HttpMethod.POST, PATH_REFUNDS_MANUAL)
+                    .hasAuthority(Scopes.REFUND_WRITE)
+                    .requestMatchers(HttpMethod.GET, PATH_REFUNDS)
+                    .hasAuthority(Scopes.REFUND_READ)
+                    .requestMatchers(HttpMethod.GET, PATH_REFUND_ID)
+                    .hasAuthority(Scopes.REFUND_READ)
+                    .requestMatchers(HttpMethod.POST, PATH_REFUND_CONFIRM)
+                    .hasAuthority(Scopes.REFUND_WRITE)
+                    .requestMatchers(HttpMethod.POST, PATH_REFUND_FAIL)
+                    .hasAuthority(Scopes.REFUND_WRITE)
+                    .requestMatchers(HttpMethod.GET, PATH_REFUND_HISTORY)
+                    .hasAuthority(Scopes.REFUND_READ)
+                    .requestMatchers(HttpMethod.GET, PATH_REFUND_EVIDENCES)
+                    .hasAuthority(Scopes.REFUND_READ)
                     .requestMatchers(HttpMethod.POST, PATH_ADMIN_PROVIDERS)
                     .hasAuthority(Scopes.ADMIN_PROVIDER_WRITE)
                     .requestMatchers(HttpMethod.GET, PATH_ADMIN_PROVIDERS)

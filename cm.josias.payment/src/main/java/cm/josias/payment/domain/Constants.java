@@ -42,4 +42,12 @@ public final class Constants {
       PATH_MANUAL_PAYMENT_ID + "/corrections";
   public static final String PATH_MANUAL_PAYMENT_HISTORY = PATH_MANUAL_PAYMENT_ID + "/history";
   public static final String PATH_MANUAL_PAYMENT_RECEIPT = PATH_MANUAL_PAYMENT_ID + "/receipt";
+  public static final String PATH_REFUNDS = "/refunds";
+  public static final String PATH_REFUNDS_ELECTRONIC = PATH_REFUNDS + "/electronic";
+  public static final String PATH_REFUNDS_MANUAL = PATH_REFUNDS + "/manual";
+  public static final String PATH_REFUND_ID = PATH_REFUNDS + "/{refundId}";
+  public static final String PATH_REFUND_CONFIRM = PATH_REFUND_ID + "/confirm";
+  public static final String PATH_REFUND_FAIL = PATH_REFUND_ID + "/fail";
+  public static final String PATH_REFUND_HISTORY = PATH_REFUND_ID + "/history";
+  public static final String PATH_REFUND_EVIDENCES = PATH_REFUND_ID + "/evidences";
 }
